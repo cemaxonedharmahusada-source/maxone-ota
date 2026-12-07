@@ -1,0 +1,6 @@
+ALTER TABLE settings
+  ADD COLUMN extra_bed_rate BIGINT UNSIGNED NOT NULL DEFAULT 0;
+
+ALTER TABLE room_bookings
+  ADD COLUMN extra_bed TINYINT(1) NOT NULL DEFAULT 0 AFTER bed_preference,
+  ADD COLUMN extra_bed_rate BIGINT UNSIGNED NOT NULL DEFAULT 0 AFTER extra_bed;

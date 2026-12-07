@@ -1,0 +1,4 @@
+config/.integration-key
+.env
+.env.*
+!.env.example

@@ -1,0 +1,7 @@
+USE maxone_ota;
+
+ALTER TABLE settings
+  ADD COLUMN visitor_athlete BIGINT UNSIGNED NOT NULL DEFAULT 250000 AFTER email,
+  ADD COLUMN visitor_business BIGINT UNSIGNED NOT NULL DEFAULT 400000 AFTER visitor_athlete,
+  ADD COLUMN visitor_government BIGINT UNSIGNED NOT NULL DEFAULT 200000 AFTER visitor_business,
+  ADD COLUMN visitor_health BIGINT UNSIGNED NOT NULL DEFAULT 150000 AFTER visitor_government;

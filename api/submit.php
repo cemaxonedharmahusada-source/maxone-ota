@@ -1,0 +1,7 @@
+<?php
+header('Content-Type: application/json; charset=utf-8');
+$cfg=require __DIR__.'/../config.php';try{$pdo=new PDO($cfg['dsn'],$cfg['user'],$cfg['password'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);}catch(Throwable $e){http_response_code(503);echo json_encode(['ok'=>false,'message'=>'Layanan booking belum tersedia.']);exit;}
+$d=json_decode(file_get_contents('php://input'),true)??[];$type=$d['type']??'';
+try{if($type==='booking'){$in=$d['checkin']??'';$out=$d['checkout']??'';if(!$in||!$out||$out<=$in)throw new Exception('Tanggal check-out harus setelah check-in.');$s=$pdo->prepare("INSERT INTO bookings(checkin,checkout,guests,rooms,booking_status) VALUES(?,?,?,?,'requested')");$s->execute([$in,$out,(int)($d['guests']??2),(int)($d['rooms']??1)]);$id=$pdo->lastInsertId();}
+elseif($type==='transport'){$s=$pdo->prepare('INSERT INTO transport_orders(guest_name,requested_at,route,passengers,notes) VALUES(?,?,?,?,?)');$s->execute([$d['name']??'Guest',$d['datetime']??date('Y-m-d H:i:s'),$d['route']??'',(int)($d['pax']??1),$d['notes']??'']);$id=$pdo->lastInsertId();}
+elseif($type==='food'){$s=$pdo->prepare('INSERT INTO restaurant_orders(guest,order_details,delivery_time,notes) VALUES(?,?,?,?)');$s->execute([$d['guest']??'Guest',$d['order']??'',$d['delivery']??'ASAP',$d['notes']??'']);$id=$pdo->lastInsertId();}else throw new Exception('Jenis permintaan tidak valid.');echo json_encode(['ok'=>true,'id'=>$id]);}catch(Throwable $e){http_response_code(400);echo json_encode(['ok'=>false,'message'=>$e->getMessage()]);}

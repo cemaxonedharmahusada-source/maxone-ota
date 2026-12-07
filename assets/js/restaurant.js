@@ -1,0 +1,441 @@
+const menuGrid=document.getElementById('restaurantMenuGrid');
+const menuCards=[...document.querySelectorAll('[data-menu-card]')];
+const menuSearch=document.getElementById('menuSearch');
+const menuResultCount=document.getElementById('menuResultCount');
+const menuEmpty=document.getElementById('restaurantMenuEmpty');
+const menuNoResults=document.getElementById('restaurantMenuNoResults');
+const quantityInputs=[...document.querySelectorAll('[data-food-item-id]')];
+const orderSummary=document.getElementById('restaurantOrderSummary');
+const clearCartButton=document.getElementById('restaurantClearCart');
+const cartBar=document.getElementById('restaurantCartBar');
+const cartBarCount=document.getElementById('restaurantCartBarCount');
+const cartBarTotal=document.getElementById('restaurantCartBarTotal');
+const headerCartCount=document.getElementById('restaurantHeaderCartCount');
+const orderSubtotal=document.getElementById('foodOrderSubtotal');
+const orderDiscountLabel=document.getElementById('foodOrderDiscountLabel');
+const orderDiscount=document.getElementById('foodOrderDiscount');
+const orderOriginalTotal=document.getElementById('foodOrderOriginalTotal');
+const orderTotal=document.getElementById('foodOrderTotal');
+const promoInput=document.getElementById('restaurantPromoCode');
+const promoApplyButton=document.getElementById('restaurantPromoApply');
+const promoRemoveButton=document.getElementById('restaurantPromoRemove');
+const promoStatus=document.getElementById('restaurantPromoStatus');
+const claimedVouchers=document.getElementById('restaurantClaimedVouchers');
+const checkoutStatus=document.getElementById('foodCheckoutStatus');
+const foodForm=document.getElementById('foodForm');
+const checkoutButton=foodForm?.querySelector('[type="submit"]');
+const csrfToken=document.querySelector('meta[name="csrf-token"]')?.content||'';
+const paymentReady=document.body.dataset.paymentReady==='true';
+let activePromo=null;
+let activeCategory='all';
+let checkoutInProgress=false;
+let promoRequestInProgress=false;
+const formatRupiah=value=>`Rp ${Math.max(0,Math.round(value)).toLocaleString('id-ID')}`;
+
+const collectItems=()=>{
+  const items={};
+  quantityInputs.forEach(input=>{
+    const quantity=Number.parseInt(input.value,10);
+    if(Number.isInteger(quantity)&&quantity>0)items[input.dataset.foodItemId]=Math.min(quantity,99);
+  });
+  return items;
+};
+const cartSignature=()=>JSON.stringify(collectItems());
+const currentSubtotal=()=>quantityInputs.reduce((sum,input)=>{
+  const quantity=Math.min(99,Math.max(0,Number.parseInt(input.value,10)||0));
+  return sum+quantity*(Number(input.dataset.foodItemPrice)||0);
+},0);
+const clearAppliedPromo=message=>{
+  if(!activePromo)return;
+  activePromo=null;
+  promoInput.disabled=false;
+  promoApplyButton.disabled=false;
+  promoRemoveButton.hidden=true;
+  if(message)promoStatus.textContent=message;
+};
+const renderOrderSummary=()=>{
+  const entries=quantityInputs.filter(input=>(Number.parseInt(input.value,10)||0)>0);
+  const heading=orderSummary.querySelector('.restaurant-order-summary-heading');
+  const list=document.createElement('ul');
+  entries.forEach(input=>{
+    const quantity=Math.min(99,Number.parseInt(input.value,10)||0);
+    const row=document.createElement('li');
+    const itemName=document.createElement('span');
+    itemName.textContent=`${input.dataset.foodItemName} × ${quantity}`;
+    const itemTotal=document.createElement('strong');
+    itemTotal.textContent=formatRupiah(quantity*(Number(input.dataset.foodItemPrice)||0));
+    row.append(itemName,itemTotal);
+    list.appendChild(row);
+  });
+  clearCartButton.hidden=entries.length===0;
+  if(entries.length){
+    orderSummary.replaceChildren(heading,list);
+  }else{
+    const empty=document.createElement('p');
+    empty.textContent='Belum ada menu yang dipilih.';
+    orderSummary.replaceChildren(heading,empty);
+  }
+};
+const setCheckoutStatus=(message,state='')=>{
+  checkoutStatus.textContent=message;
+  checkoutStatus.dataset.state=state;
+};
+const updateOrderTotals=()=>{
+  const subtotal=currentSubtotal();
+  if(activePromo&&activePromo.subtotal!==subtotal)clearAppliedPromo('Jumlah menu berubah. Terapkan kembali voucher.');
+  orderSubtotal.textContent=formatRupiah(subtotal);
+  const discount=activePromo?activePromo.discount_amount:0;
+  orderDiscountLabel.hidden=discount<1;
+  orderDiscount.hidden=discount<1;
+  orderOriginalTotal.hidden=discount<1;
+  orderDiscount.textContent=discount>0?`−${formatRupiah(discount)}`:'';
+  orderOriginalTotal.textContent=discount>0?formatRupiah(subtotal):'';
+  orderTotal.textContent=formatRupiah(subtotal-discount);
+  const itemCount=Object.values(collectItems()).reduce((sum,quantity)=>sum+quantity,0);
+  if(headerCartCount)headerCartCount.textContent=String(itemCount);
+  if(cartBarCount)cartBarCount.textContent=`${itemCount} item dipilih`;
+  if(cartBarTotal)cartBarTotal.textContent=formatRupiah(subtotal-discount);
+  if(cartBar)cartBar.hidden=itemCount===0;
+  if(checkoutButton){
+    checkoutButton.disabled=checkoutInProgress||promoRequestInProgress||itemCount===0||!paymentReady;
+    if(!checkoutInProgress&&checkoutStatus.dataset.state!=='error'){
+      if(!paymentReady)setCheckoutStatus('Pembayaran online belum tersedia. Silakan hubungi hotel.','hint');
+      else if(itemCount===0)setCheckoutStatus('Tambahkan minimal satu menu untuk melanjutkan.','hint');
+      else if(checkoutStatus.dataset.state==='hint')setCheckoutStatus('');
+    }
+  }
+  renderOrderSummary();
+};
+
+const filterMenu=()=>{
+  const query=(menuSearch?.value||'').trim().toLocaleLowerCase();
+  let visible=0;
+  menuCards.forEach(card=>{
+    const categoryMatches=activeCategory==='all'||card.dataset.category===activeCategory;
+    const searchMatches=query===''||(card.dataset.menuName||'').toLocaleLowerCase().includes(query);
+    card.hidden=!(categoryMatches&&searchMatches);
+    if(!card.hidden)visible+=1;
+  });
+  if(menuResultCount)menuResultCount.textContent=`${visible} menu`;
+  if(menuNoResults)menuNoResults.hidden=menuCards.length===0||visible>0;
+  if(menuEmpty)menuEmpty.hidden=menuCards.length>0;
+};
+document.querySelectorAll('[data-menu-category]').forEach(button=>{
+  button.addEventListener('click',()=>{
+    activeCategory=button.dataset.menuCategory;
+    document.querySelectorAll('[data-menu-category]').forEach(option=>{
+      option.setAttribute('aria-pressed',String(option===button));
+    });
+    filterMenu();
+  });
+});
+document.querySelectorAll('[data-menu-view]').forEach(button=>{
+  button.addEventListener('click',()=>{
+    const listMode=button.dataset.menuView==='list';
+    menuGrid?.classList.toggle('is-list',listMode);
+    document.querySelectorAll('[data-menu-view]').forEach(option=>{
+      option.setAttribute('aria-pressed',String(option===button));
+    });
+  });
+});
+menuSearch?.addEventListener('input',filterMenu);
+menuGrid?.addEventListener('click',event=>{
+  const button=event.target.closest('[data-quantity-step]');
+  if(!button)return;
+  const input=button.closest('.restaurant-quantity-control')?.querySelector('input');
+  if(!input)return;
+  input.value=String(Math.min(99,Math.max(0,(Number.parseInt(input.value,10)||0)+Number(button.dataset.quantityStep))));
+  input.dispatchEvent(new Event('input',{bubbles:true}));
+});
+menuGrid?.querySelectorAll('.restaurant-menu-photo img').forEach(image=>image.addEventListener('error',()=>{
+  image.hidden=true;
+  const fallback=image.parentElement?.querySelector('.restaurant-menu-photo-fallback');
+  if(fallback)fallback.hidden=false;
+},{once:true}));
+document.querySelector('.restaurant-brand img')?.addEventListener('error',event=>{
+  event.currentTarget.hidden=true;
+  const fallback=document.querySelector('[data-brand-fallback]');
+  if(fallback)fallback.hidden=false;
+},{once:true});
+quantityInputs.forEach(input=>input.addEventListener('input',()=>{
+  const value=Number.parseInt(input.value,10);
+  if(!Number.isInteger(value)||value<0)input.value='0';
+  if(value>99)input.value='99';
+  const promoWasApplied=activePromo!==null;
+  clearAppliedPromo();
+  if(promoWasApplied)promoStatus.textContent='Jumlah menu berubah. Terapkan kembali voucher.';
+  if(checkoutStatus.dataset.state==='error')setCheckoutStatus('');
+  updateOrderTotals();
+}));
+clearCartButton?.addEventListener('click',()=>{
+  quantityInputs.forEach(input=>{input.value='0';});
+  clearAppliedPromo();
+  promoInput.value='';
+  promoStatus.textContent='Keranjang dikosongkan.';
+  setCheckoutStatus('Tambahkan minimal satu menu untuk melanjutkan.','hint');
+  updateOrderTotals();
+  quantityInputs[0]?.focus();
+});
+
+const promoErrorMessage=code=>{
+  const messages={
+    invalid_promo_code:'Kode promo tidak valid atau tidak berlaku untuk restoran.',
+    promo_not_started:'Masa berlaku promo belum dimulai.',
+    promo_expired:'Masa berlaku promo telah berakhir.',
+    promo_minimum_not_met:'Subtotal belum memenuhi minimum transaksi promo.',
+    promo_total_quota_exceeded:'Kuota promo telah habis.',
+    promo_account_limit_reached:'Batas penggunaan promo akun ini telah tercapai.',
+    voucher_not_claimed:'Klaim voucher ini terlebih dahulu dari Profil Tamu.',
+    voucher_already_redeemed:'Voucher ini sudah digunakan atau sedang dipesan.',
+    new_user_only:'Voucher ini hanya tersedia untuk akun baru.',
+    account_required:'Masuk ke akun tamu untuk menggunakan voucher ini.',
+    voucher_already_claimed:'Voucher ini sudah diklaim.'
+  };
+  return messages[code]||'Kode promo tidak dapat diterapkan. Silakan coba lagi.';
+};
+const applyPromo=async code=>{
+  if(promoRequestInProgress||checkoutInProgress)return;
+  const normalizedCode=(code||promoInput.value).trim().toUpperCase();
+  if(!normalizedCode){
+    promoStatus.textContent='Masukkan kode promo terlebih dahulu.';
+    return;
+  }
+  const items=collectItems();
+  if(Object.keys(items).length===0){
+    promoStatus.textContent='Pilih menu sebelum menerapkan voucher.';
+    return;
+  }
+  const signature=JSON.stringify(items);
+  promoRequestInProgress=true;
+  promoApplyButton.disabled=true;
+  promoInput.disabled=true;
+  promoStatus.textContent='Memeriksa kode promo...';
+  try{
+    const response=await fetch('api/restaurant-promo.php',{
+      method:'POST',
+      credentials:'same-origin',
+      headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-Token':csrfToken},
+      body:JSON.stringify({items,promo_code:normalizedCode})
+    });
+    const result=await response.json();
+    if(signature!==cartSignature()){
+      promoStatus.textContent='Jumlah menu berubah. Terapkan kembali voucher.';
+      return;
+    }
+    if(!response.ok||result.ok!==true){
+      promoStatus.textContent=promoErrorMessage(result.code);
+      if(result.code==='account_required'){
+        const link=document.createElement('a');
+        link.href='guest-profile.php';
+        link.textContent=' Masuk ke Profil Tamu';
+        promoStatus.append(link);
+      }
+      return;
+    }
+    activePromo={
+      code:result.promo.code,
+      subtotal:Number(result.promo.subtotal),
+      discount_amount:Number(result.promo.discount_amount),
+      total_amount:Number(result.promo.total_amount)
+    };
+    promoInput.value=activePromo.code;
+    promoRemoveButton.hidden=false;
+    promoStatus.textContent=`Voucher ${activePromo.code} diterapkan. Hemat ${formatRupiah(activePromo.discount_amount)}.`;
+    updateOrderTotals();
+  }catch(error){
+    console.error('Unable to apply restaurant promo.',error);
+    promoStatus.textContent='Promo tidak dapat diperiksa. Periksa koneksi lalu coba lagi.';
+  }finally{
+    promoRequestInProgress=false;
+    if(!activePromo){
+      promoInput.disabled=false;
+      promoApplyButton.disabled=false;
+    }
+    updateOrderTotals();
+  }
+};
+promoApplyButton?.addEventListener('click',()=>void applyPromo());
+promoInput?.addEventListener('keydown',event=>{
+  if(event.key==='Enter'){
+    event.preventDefault();
+    void applyPromo();
+  }
+});
+promoRemoveButton?.addEventListener('click',()=>{
+  activePromo=null;
+  promoInput.value='';
+  promoInput.disabled=false;
+  promoApplyButton.disabled=false;
+  promoRemoveButton.hidden=true;
+  promoStatus.textContent='Voucher dihapus.';
+  updateOrderTotals();
+});
+claimedVouchers?.addEventListener('click',event=>{
+  const button=event.target.closest('[data-use-voucher]');
+  if(!button)return;
+  promoInput.value=button.dataset.useVoucher;
+  void applyPromo(button.dataset.useVoucher);
+});
+const loadClaimedVouchers=async()=>{
+  if(!claimedVouchers)return;
+  try{
+    const response=await fetch('api/booking-vouchers.php?scope=restaurant',{credentials:'same-origin',headers:{'Accept':'application/json'}});
+    if(response.status===401){
+      claimedVouchers.replaceChildren();
+      claimedVouchers.hidden=true;
+      return;
+    }
+    const result=await response.json();
+    if(!response.ok||result.ok!==true||!Array.isArray(result.vouchers)){
+      throw new Error(`Voucher request failed with status ${response.status}.`);
+    }
+    claimedVouchers.replaceChildren();
+    result.vouchers.filter(voucher=>voucher.status==='active').forEach(voucher=>{
+      const chip=document.createElement('span');
+      chip.className='restaurant-claimed-voucher';
+      chip.append(document.createTextNode(voucher.code));
+      const useButton=document.createElement('button');
+      useButton.type='button';
+      useButton.dataset.useVoucher=voucher.code;
+      useButton.textContent='Pakai';
+      chip.appendChild(useButton);
+      claimedVouchers.appendChild(chip);
+    });
+    claimedVouchers.hidden=claimedVouchers.childElementCount===0;
+  }catch(error){
+    console.error('Unable to load restaurant vouchers.',error);
+    const message=document.createElement('p');
+    message.className='restaurant-voucher-load-error';
+    message.textContent='Voucher akun belum dapat dimuat. Coba muat ulang halaman.';
+    claimedVouchers.replaceChildren(message);
+    claimedVouchers.hidden=false;
+  }
+};
+document.querySelectorAll('[data-claim-voucher]').forEach(button=>{
+  button.addEventListener('click',async()=>{
+    button.disabled=true;
+    const code=button.dataset.claimVoucher;
+    const status=document.getElementById('restaurantVoucherStatus');
+    if(status)status.textContent='Menyimpan voucher...';
+    try{
+      const response=await fetch('api/claim-voucher.php',{
+        method:'POST',
+        credentials:'same-origin',
+        headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-Token':csrfToken},
+        body:JSON.stringify({promo_code:code})
+      });
+      const result=await response.json();
+      if(response.status===401){
+        if(status){
+          status.textContent='Masuk ke akun tamu untuk mengklaim voucher.';
+          const link=document.createElement('a');
+          link.href='guest-profile.php';
+          link.textContent=' Masuk';
+          status.append(link);
+        }
+        button.disabled=false;
+        return;
+      }
+      if(!response.ok||result.ok!==true)throw new Error(result.code||'claim_failed');
+      button.textContent='Sudah diklaim';
+      button.disabled=true;
+      if(status)status.textContent=`Voucher ${code} tersimpan di Profil Tamu.`;
+      void loadClaimedVouchers();
+    }catch(error){
+      console.error('Unable to claim restaurant voucher.',error);
+      if(status)status.textContent='Voucher belum dapat diklaim. Silakan coba lagi.';
+      button.disabled=false;
+    }
+  });
+});
+
+foodForm?.addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(promoRequestInProgress){
+    setCheckoutStatus('Tunggu pemeriksaan voucher selesai sebelum melanjutkan.','hint');
+    return;
+  }
+  if(!paymentReady){
+    setCheckoutStatus('Pembayaran online belum tersedia. Silakan hubungi hotel.','error');
+    return;
+  }
+  const items=collectItems();
+  if(Object.keys(items).length===0){
+    setCheckoutStatus('Pilih minimal satu menu untuk dipesan.','error');
+    return;
+  }
+  const formData=new FormData(foodForm);
+  const payload={
+    guest:String(formData.get('guest')||'').trim(),
+    delivery:String(formData.get('delivery')||''),
+    notes:String(formData.get('notes')||'').trim(),
+    items,
+    promo_code:activePromo?activePromo.code:''
+  };
+  const busyControls=[...new Set([
+    ...foodForm.querySelectorAll('input,select,textarea,button'),
+    ...quantityInputs,
+    ...menuGrid?.querySelectorAll('[data-quantity-step]')||[],
+    clearCartButton
+  ].filter(Boolean))];
+  const disabledBeforeCheckout=new Map(busyControls.map(control=>[control,control.disabled]));
+  checkoutInProgress=true;
+  foodForm.setAttribute('aria-busy','true');
+  busyControls.forEach(control=>{control.disabled=true;});
+  setCheckoutStatus('Menyiapkan pembayaran...','pending');
+  try{
+    const response=await fetch('api/restaurant-checkout.php',{
+      method:'POST',
+      credentials:'same-origin',
+      headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-Token':csrfToken},
+      body:JSON.stringify(payload)
+    });
+    const result=await response.json();
+    if(!response.ok||result.ok!==true){
+      const promoErrors=[
+        'invalid_promo_code','promo_not_started','promo_expired','promo_minimum_not_met',
+        'promo_total_quota_exceeded','promo_account_limit_reached','voucher_already_redeemed',
+        'voucher_not_claimed','new_user_only','account_required'
+      ];
+      if(result.code==='payment_gateway_not_configured'){
+        setCheckoutStatus('Pembayaran online belum tersedia. Silakan hubungi hotel.','error');
+      }else if(result.code==='invalid_request_token'){
+        setCheckoutStatus('Sesi halaman berakhir. Muat ulang halaman lalu coba kembali.','error');
+      }else if(promoErrors.includes(result.code)){
+        clearAppliedPromo();
+        promoStatus.textContent=promoErrorMessage(result.code);
+        updateOrderTotals();
+        setCheckoutStatus('Status voucher berubah. Periksa voucher sebelum mencoba kembali.','error');
+      }else if(result.code==='invalid_order'){
+        setCheckoutStatus('Detail menu berubah. Muat ulang halaman, periksa keranjang, lalu coba kembali.','error');
+      }else if(result.code==='payment_provider_error'){
+        setCheckoutStatus('Pembayaran belum berhasil disiapkan. Pesanan belum dikonfirmasi; silakan coba lagi.','error');
+      }else{
+        setCheckoutStatus('Pesanan belum dapat dilanjutkan. Silakan coba lagi atau hubungi hotel.','error');
+      }
+      return;
+    }
+    const paymentUrl=new URL(result.payment_url,window.location.href);
+    if(paymentUrl.protocol!=='https:'||!/(^|\.)doku\.com$/i.test(paymentUrl.hostname)){
+      throw new Error('Checkout returned an unexpected payment destination.');
+    }
+    setCheckoutStatus('Mengalihkan ke halaman pembayaran...','pending');
+    window.location.assign(result.payment_url);
+  }catch(error){
+    console.error('Unable to complete restaurant checkout.',error);
+    setCheckoutStatus('Pesanan belum dapat dilanjutkan. Periksa koneksi lalu coba lagi.','error');
+  }finally{
+    if(checkoutStatus.dataset.state!=='pending'||checkoutStatus.textContent!=='Mengalihkan ke halaman pembayaran...'){
+      checkoutInProgress=false;
+      foodForm.removeAttribute('aria-busy');
+      busyControls.forEach(control=>{control.disabled=disabledBeforeCheckout.get(control);});
+      promoInput.disabled=activePromo!==null;
+      promoApplyButton.disabled=activePromo!==null;
+      updateOrderTotals();
+    }
+  }
+});
+
+filterMenu();
+updateOrderTotals();
+void loadClaimedVouchers();

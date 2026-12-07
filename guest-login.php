@@ -1,0 +1,71 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/includes/guest-auth.php';
+guest_auth_no_store();
+
+if (guest_auth_current_user($pdo) !== null) {
+    header('Location: index.php');
+    exit;
+}
+
+$error = '';
+$email = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    guest_auth_check_csrf();
+    $email = strtolower(trim(guest_auth_post_string('email')));
+    $password = guest_auth_post_string('password');
+    if (filter_var($email, FILTER_VALIDATE_EMAIL) === false || strlen($email) > 254) {
+        $error = guest_auth_translate('login_error');
+    } else {
+        $attemptKey = guest_auth_attempt_key($email);
+        if (guest_auth_is_rate_limited($pdo, $attemptKey)) {
+            $error = guest_auth_translate('login_limited');
+        } else {
+            $statement = $pdo->prepare('SELECT id, password_hash FROM guest_accounts WHERE email = ? LIMIT 1');
+            $statement->execute([$email]);
+            $account = $statement->fetch();
+            if (is_array($account) && strlen($password) <= 72 && password_verify($password, (string) $account['password_hash'])) {
+                guest_auth_clear_failed_logins($pdo, $attemptKey);
+                if (password_needs_rehash((string) $account['password_hash'], PASSWORD_DEFAULT)) {
+                    $replacementHash = password_hash($password, PASSWORD_DEFAULT);
+                    $pdo->prepare('UPDATE guest_accounts SET password_hash = ? WHERE id = ?')
+                        ->execute([$replacementHash, (int) $account['id']]);
+                }
+                session_regenerate_id(true);
+                $_SESSION['guest_id'] = (int) $account['id'];
+                $_SESSION['guest_success_notice'] = guest_auth_translate('login_success');
+                header('Location: index.php');
+                exit;
+            }
+            guest_auth_record_failed_login($pdo, $attemptKey);
+            $error = guest_auth_translate('login_error');
+        }
+    }
+}
+
+$guestPageTitle = guest_auth_translate('title_login');
+include __DIR__ . '/includes/guest-page-header.php';
+?>
+<section class="guest-account-card" aria-labelledby="guestLoginTitle">
+  <p class="guest-account-kicker"><?=h(guest_auth_translate('kicker'))?></p>
+  <h1 id="guestLoginTitle"><?=h(guest_auth_translate('login_heading'))?></h1>
+  <p class="guest-account-intro"><?=h(guest_auth_translate('login_intro'))?></p>
+  <?php if ($error !== ''): ?><p class="guest-account-message" role="alert"><?=h($error)?></p><?php endif; ?>
+  <form class="guest-account-form" method="post" action="guest-login.php">
+    <input type="hidden" name="csrf" value="<?=h(csrf())?>">
+    <label for="guestEmail"><?=h(guest_auth_translate('email'))?>
+      <input id="guestEmail" type="email" name="email" value="<?=h($email)?>" maxlength="254" autocomplete="username" required>
+    </label>
+    <label for="guestPassword"><?=h(guest_auth_translate('password'))?>
+      <span class="guest-password-control">
+        <input id="guestPassword" type="password" name="password" maxlength="72" autocomplete="current-password" required>
+        <button class="guest-password-toggle" type="button" data-password-toggle aria-controls="guestPassword" aria-pressed="false" data-show-label="<?=h(guest_auth_translate('show_password'))?>" data-hide-label="<?=h(guest_auth_translate('hide_password'))?>" aria-label="<?=h(guest_auth_translate('show_password'))?>"><?=h(guest_auth_translate('show_password'))?></button>
+      </span>
+    </label>
+    <button class="button" type="submit"><?=h(guest_auth_translate('login_submit'))?></button>
+  </form>
+  <p class="guest-account-links"><?=h(guest_auth_translate('register_question'))?> <a href="guest-register.php"><?=h(guest_auth_translate('register_link'))?></a></p>
+</section>
+<?php include __DIR__ . '/includes/guest-page-footer.php'; ?>
