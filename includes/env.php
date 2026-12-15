@@ -36,6 +36,9 @@ function maxone_load_env_file(string $path): void
         )) {
             $value = substr($value, 1, -1);
         }
+        if ($value !== '' && preg_match('/^DOKU_(?:SANDBOX_|LIVE_)?SECRET_KEY$/D', $name)) {
+            throw new RuntimeException('DOKU Secret Key harus disediakan melalui environment proses, bukan file .env.');
+        }
         if (getenv($name) === false) {
             if (!putenv($name . '=' . $value)) {
                 throw new RuntimeException('Variabel .env tidak dapat dimuat.');

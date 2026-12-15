@@ -15,14 +15,19 @@ if (!is_array($settings)) {
     throw new RuntimeException('Informasi restoran belum tersedia.');
 }
 $menuItems = $pdo->query(
-    'SELECT id, category, name, description, image, price
+    'SELECT id, category, name, description, image, price, is_special
      FROM restaurant_menu_items
      WHERE is_available=1
      ORDER BY category, sort_order, id'
 )->fetchAll(PDO::FETCH_ASSOC);
+$specialMenuItems = array_values(array_filter(
+    $menuItems,
+    static fn(array $item): bool => (int)$item['is_special'] === 1
+));
 $guest = guest_auth_current_user($pdo);
 $guestIsNew = $guest !== null && maxone_room_booking_guest_is_new($pdo, (int)$guest['id']);
-$paymentConfig = require __DIR__ . '/config/payment.php';
+require_once __DIR__ . '/includes/payment-config-loader.php';
+$paymentConfig = maxone_load_payment_config(__DIR__);
 $restaurantPaymentReady = in_array($paymentConfig['doku']['mode'] ?? null, ['sandbox', 'production'], true)
     && trim((string)($paymentConfig['doku']['client_id'] ?? '')) !== ''
     && trim((string)($paymentConfig['doku']['secret_key'] ?? '')) !== ''
@@ -57,6 +62,10 @@ $voucherSql .= "WHERE p.applies_to='restaurant' AND p.promo_type='voucher_claim'
 $voucherParams[] = $today;
 $voucherParams[] = $today;
 if ($guest !== null) {
+    $voucherSql .= " AND (p.audience<>'assigned_users' OR EXISTS (
+                       SELECT 1 FROM promo_voucher_assignments assignment
+                       WHERE assignment.promo_code_id=p.id AND assignment.guest_account_id=c.guest_account_id
+                     ))";
     $voucherSql .= " AND (p.audience='all_users' OR (p.audience='new_users' AND ?=1) OR c.id IS NOT NULL)";
     $voucherParams[] = $guestIsNew ? 1 : 0;
 } else {
@@ -66,9 +75,10 @@ $voucherSql .= ' ORDER BY p.id DESC LIMIT 12';
 $voucherQuery = $pdo->prepare($voucherSql);
 $voucherQuery->execute($voucherParams);
 $restaurantVouchers = $voucherQuery->fetchAll(PDO::FETCH_ASSOC);
+$hotelLogoUrl = trim((string)($settings['logo'] ?? ''));
 $restaurantLogo = trim((string)($settings['restaurant_logo'] ?? ''));
 if ($restaurantLogo === '') {
-    $restaurantLogo = trim((string)($settings['logo'] ?? ''));
+    $restaurantLogo = $hotelLogoUrl;
 }
 $restaurantLogoUrl = $restaurantLogo;
 $menuPdf = trim((string)($settings['menu_pdf'] ?? ''));
@@ -82,53 +92,161 @@ $csrfToken = csrf();
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#e9f4f2">
+  <meta name="theme-color" content="#2978ff">
   <meta name="csrf-token" content="<?=h($csrfToken)?>">
   <title>Restaurant &amp; Dining | <?=h($settings['hotel_name'])?></title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/restaurant.css?v=<?=filemtime(__DIR__ . '/assets/css/restaurant.css')?>">
+  <link rel="stylesheet" href="assets/css/restaurant-pending-payment.css?v=<?=filemtime(__DIR__ . '/assets/css/restaurant-pending-payment.css')?>">
+  <link rel="stylesheet" href="assets/css/typography.css?v=<?=filemtime(__DIR__ . '/assets/css/typography.css')?>">
+  <link rel="stylesheet" href="assets/css/mobile-ux.css?v=<?=filemtime(__DIR__ . '/assets/css/mobile-ux.css')?>">
 </head>
-<body data-payment-ready="<?=$restaurantPaymentReady ? 'true' : 'false'?>">
-  <header class="restaurant-header">
+<body class="restaurant-page" data-payment-ready="<?=$restaurantPaymentReady ? 'true' : 'false'?>">
+  <header class="restaurant-header restaurant-page-header">
     <a class="restaurant-brand" href="index.php#dining" aria-label="Kembali ke website hotel">
-      <?php if ($restaurantLogoUrl !== ''): ?>
-        <img src="<?=h($restaurantLogoUrl)?>" alt="<?=h($settings['hotel_name'])?> restaurant">
-        <span class="restaurant-brand-mark" data-brand-fallback hidden>M</span>
-      <?php else: ?>
-        <span class="restaurant-brand-mark">M</span>
+      <img class="restaurant-brand-logo-light" src="assets/images/maxone-restaurant-logo-light.png" alt="<?=h($settings['hotel_name'])?>">
+      <?php if ($hotelLogoUrl !== ''): ?>
+        <img class="restaurant-brand-logo-dark" src="<?=h($hotelLogoUrl)?>" alt="<?=h($settings['hotel_name'])?>">
       <?php endif; ?>
-      <span><strong><?=h($settings['hotel_name'])?></strong><small>RESTAURANT &amp; DINING</small></span>
     </a>
-    <nav>
-      <a class="restaurant-nav-menu" href="#menu">Menu</a>
-      <?php if ($restaurantVouchers !== []): ?><a class="restaurant-nav-promo" href="#restaurant-vouchers">Promo</a><?php endif; ?>
+    <nav aria-label="Navigasi restoran">
       <a class="restaurant-header-cart" href="#order" aria-label="Buka keranjang pesanan">
-        <span>Keranjang</span><strong id="restaurantHeaderCartCount" aria-live="polite">0</strong>
+        <span>KERANJANG</span><strong id="restaurantHeaderCartCount" aria-live="polite">0</strong>
       </a>
-      <?php if ($guest !== null): ?>
-        <a href="guest-profile.php">Profil</a>
-      <?php else: ?>
-        <a href="guest-profile.php">Masuk</a>
+      <?php if ($guest === null): ?>
+        <div class="restaurant-language-picker" aria-label="Pilih bahasa" translate="no">
+          <span>BAHASA</span>
+          <div>
+            <button type="button" data-google-language="id" aria-label="Bahasa Indonesia">ID</button>
+            <button type="button" data-google-language="th" aria-label="ภาษาไทย">TH</button>
+            <button type="button" data-google-language="ja" aria-label="日本語">JP</button>
+          </div>
+        </div>
       <?php endif; ?>
-      <a class="restaurant-back-link" href="index.php">← Kembali ke hotel</a>
+      <?php if ($guest !== null): ?>
+        <a href="guest-profile.php">PROFIL</a>
+      <?php else: ?>
+        <a href="guest-profile.php">MASUK</a>
+      <?php endif; ?>
+      <a class="restaurant-back-link" href="index.php">KEMBALI KE HOTEL</a>
+      <button class="restaurant-theme-toggle" type="button" data-theme-toggle aria-label="Aktifkan tema gelap" title="Aktifkan tema gelap" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 15.6A8.3 8.3 0 0 1 8.4 3.8 8.5 8.5 0 1 0 20.2 15.6Z"/></svg>
+        <span data-theme-toggle-label>GELAP</span>
+      </button>
     </nav>
   </header>
 
-  <main>
-    <section class="restaurant-hero">
-      <div class="restaurant-hero-copy">
-        <span class="restaurant-eyebrow">MAXONE DINING · SURABAYA</span>
-        <h1>Rasa yang pas,<br><em>di setiap momen.</em></h1>
-        <p>Pilih hidangan dan minuman favorit, tambahkan catatan khusus, lalu pesan dengan mudah.</p>
-        <a class="restaurant-primary-link" href="#menu">Jelajahi menu <span>↓</span></a>
+  <main class="restaurant-main">
+    <section class="restaurant-logo-showcase" aria-label="Restoran <?=h($settings['hotel_name'])?>">
+      <?php if ($restaurantLogoUrl !== ''): ?>
+        <h1>
+          <img class="restaurant-logo-light" src="<?=h($restaurantLogoUrl)?>" alt="Logo restoran <?=h($settings['hotel_name'])?>">
+          <img class="restaurant-logo-dark" src="assets/images/restaurant-logo-dark.png" alt="Logo Caridadamon Bistro">
+        </h1>
+      <?php else: ?>
+        <h1>
+          <span class="restaurant-logo-light">Restaurant &amp; Dining</span>
+          <img class="restaurant-logo-dark" src="assets/images/restaurant-logo-dark.png" alt="Logo Caridadamon Bistro">
+        </h1>
+      <?php endif; ?>
+    </section>
+
+    <section class="restaurant-best-menu" aria-label="Menu spesial">
+      <h2 class="sr-only">Pilihan menu spesial</h2>
+      <?php if ($specialMenuItems !== []): ?>
+        <div class="restaurant-best-menu-track">
+          <?php foreach ($specialMenuItems as $item): ?>
+            <?php $specialImage = trim((string)$item['image']); ?>
+            <article class="restaurant-feature-card<?=$specialImage !== '' ? ' has-image' : ''?>">
+              <div class="restaurant-feature-image">
+                <?php if ($specialImage !== ''): ?>
+                  <img src="<?=h($specialImage)?>" alt="" loading="lazy" decoding="async">
+                  <span class="restaurant-feature-image-placeholder" hidden aria-hidden="true"></span>
+                <?php else: ?>
+                  <span class="restaurant-feature-image-placeholder" aria-hidden="true"></span>
+                <?php endif; ?>
+              </div>
+              <div class="restaurant-feature-details">
+                <span><?=$item['category'] === 'beverage' ? 'BEVERAGE' : 'FOOD'?></span>
+                <h3><?=h($item['name'])?></h3>
+                <strong>Rp <?=number_format((int)$item['price'],0,',','.')?></strong>
+                <button type="button" data-special-add="<?=h($item['id'])?>" aria-label="Tambah <?=h($item['name'])?> ke keranjang">Tambah ke keranjang</button>
+              </div>
+            </article>
+          <?php endforeach; ?>
+        </div>
+      <?php else: ?>
+        <p class="restaurant-best-menu-empty">Menu spesial segera hadir.</p>
+      <?php endif; ?>
+    </section>
+
+    <section class="restaurant-menu-section" id="menu">
+      <h2 class="sr-only">Daftar menu restoran</h2>
+      <div class="restaurant-menu-toolbar">
+        <label class="restaurant-search">
+          <span aria-hidden="true">⌕</span>
+          <input id="menuSearch" type="search" placeholder="Cari nama menu..." autocomplete="off">
+        </label>
+        <button class="restaurant-search-submit" id="menuSearchSubmit" type="button">SEARCH</button>
+        <div class="restaurant-category-tabs" role="group" aria-label="Kategori menu">
+          <button type="button" data-menu-category="all" aria-pressed="true">ALL</button>
+          <button type="button" data-menu-category="food" aria-pressed="false">FOOD</button>
+          <button type="button" data-menu-category="beverage" aria-pressed="false">BEV</button>
+        </div>
+        <div class="restaurant-view-switch" role="group" aria-label="Tampilan menu">
+          <button type="button" data-menu-view="grid" aria-label="Tampilan grid" title="Tampilan grid" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg>
+          </button>
+          <button type="button" data-menu-view="list" aria-label="Tampilan daftar" title="Tampilan daftar" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5h11M9 12h11M9 19h11"/><circle cx="4.5" cy="5" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="19" r=".8"/></svg>
+          </button>
+        </div>
       </div>
-      <div class="restaurant-hero-glass" aria-hidden="true">
-        <span class="restaurant-hero-orbit"></span>
-        <span class="restaurant-hero-plate">✦</span>
-        <small>FRESHLY PREPARED</small>
+      <?php if ($menuPdfUrl !== ''): ?>
+        <a class="restaurant-menu-pdf-link" href="<?=h($menuPdfUrl)?>" target="_blank" rel="noopener">Lihat menu lengkap (PDF) ↗</a>
+      <?php endif; ?>
+      <p class="restaurant-menu-result-count" id="menuResultCount" aria-live="polite"></p>
+      <div class="restaurant-menu-grid" id="restaurantMenuGrid">
+        <?php foreach ($menuItems as $item): ?>
+          <article class="restaurant-menu-card" data-menu-card data-category="<?=h($item['category'])?>" data-menu-name="<?=h(mb_strtolower($item['name']))?>">
+            <div class="restaurant-menu-photo">
+              <?php if (trim((string)$item['image']) !== ''): ?>
+                <?php $menuImage = preg_match('~^https?://~i', (string)$item['image']) ? $item['image'] : (string)$item['image']; ?>
+                <img src="<?=h($menuImage)?>" alt="<?=h($item['name'])?>" loading="lazy" decoding="async">
+                <span class="restaurant-menu-photo-fallback" hidden>Foto menu belum tersedia</span>
+              <?php else: ?>
+                <span class="restaurant-menu-photo-placeholder">
+                  <strong aria-hidden="true"><?=$item['category'] === 'beverage' ? '◌' : '✦'?></strong>
+                  <span>Foto menu belum tersedia</span>
+                </span>
+              <?php endif; ?>
+              <span class="restaurant-menu-number">MENU #<?=h($item['id'])?></span>
+              <?php if ((int)$item['is_special'] === 1): ?><span class="restaurant-menu-special-badge">MENU SPESIAL</span><?php endif; ?>
+            </div>
+            <div class="restaurant-menu-card-body">
+              <span class="restaurant-menu-category"><?= $item['category'] === 'beverage' ? 'MINUMAN' : 'MAKANAN' ?></span>
+              <h3><?=h($item['name'])?></h3>
+              <p><?=h($item['description'] ?: 'Hidangan pilihan dari MAXONE Restaurant.')?></p>
+              <div class="restaurant-menu-card-footer">
+                <strong>Rp <?=number_format((int)$item['price'],0,',','.')?></strong>
+                <label class="restaurant-quantity-control">
+                  <span class="sr-only">Jumlah <?=h($item['name'])?></span>
+                  <button type="button" data-quantity-step="-1" aria-label="Kurangi <?=h($item['name'])?>">−</button>
+                  <input type="number" min="0" max="99" value="0" inputmode="numeric"
+                    data-food-item-id="<?=h($item['id'])?>"
+                    data-food-item-price="<?=h($item['price'])?>"
+                    data-food-item-name="<?=h($item['name'])?>">
+                  <button type="button" data-quantity-step="1" aria-label="Tambah <?=h($item['name'])?>">+</button>
+                </label>
+              </div>
+            </div>
+          </article>
+        <?php endforeach; ?>
       </div>
+      <p class="restaurant-menu-empty" id="restaurantMenuEmpty" <?=$menuItems === [] ? '' : 'hidden'?>>Menu belum tersedia. Silakan hubungi hotel.</p>
+      <p class="restaurant-menu-empty" id="restaurantMenuNoResults" hidden>Tidak ada menu yang cocok dengan pencarian.</p>
     </section>
 
     <?php if ($restaurantVouchers !== []): ?>
@@ -165,132 +283,80 @@ $csrfToken = csrf();
     </section>
     <?php endif; ?>
 
-    <section class="restaurant-menu-section section-shell" id="menu">
-      <div class="restaurant-section-heading">
-        <div><span class="restaurant-eyebrow">OUR MENU</span><h2>Temukan <em>favoritmu.</em></h2></div>
-        <p>Jelajahi makanan dan minuman pilihan dari restoran kami.</p>
-      </div>
-      <div class="restaurant-menu-toolbar">
-        <label class="restaurant-search">
-          <span aria-hidden="true">⌕</span>
-          <input id="menuSearch" type="search" placeholder="Cari nama menu..." autocomplete="off">
-        </label>
-        <div class="restaurant-category-tabs" role="group" aria-label="Kategori menu">
-          <button type="button" data-menu-category="all" aria-pressed="true">Semua</button>
-          <button type="button" data-menu-category="food" aria-pressed="false">Makanan</button>
-          <button type="button" data-menu-category="beverage" aria-pressed="false">Minuman</button>
-        </div>
-        <div class="restaurant-view-switch" role="group" aria-label="Tampilan menu">
-          <button type="button" data-menu-view="grid" aria-pressed="true" aria-label="Tampilan kolom">▦</button>
-          <button type="button" data-menu-view="list" aria-pressed="false" aria-label="Tampilan daftar">☷</button>
-        </div>
-      </div>
-      <?php if ($menuPdfUrl !== ''): ?>
-        <a class="restaurant-menu-pdf-link" href="<?=h($menuPdfUrl)?>" target="_blank" rel="noopener">Lihat menu lengkap (PDF) ↗</a>
-      <?php endif; ?>
-      <p class="restaurant-menu-result-count" id="menuResultCount" aria-live="polite"></p>
-      <div class="restaurant-menu-grid" id="restaurantMenuGrid">
-        <?php foreach ($menuItems as $item): ?>
-          <article class="restaurant-menu-card" data-menu-card data-category="<?=h($item['category'])?>" data-menu-name="<?=h(mb_strtolower($item['name']))?>">
-            <div class="restaurant-menu-photo">
-              <?php if (trim((string)$item['image']) !== ''): ?>
-                <?php $menuImage = preg_match('~^https?://~i', (string)$item['image']) ? $item['image'] : (string)$item['image']; ?>
-                <img src="<?=h($menuImage)?>" alt="<?=h($item['name'])?>" loading="lazy" decoding="async">
-                <span class="restaurant-menu-photo-fallback" hidden>Foto menu belum tersedia</span>
-              <?php else: ?>
-                <span class="restaurant-menu-photo-placeholder">
-                  <strong aria-hidden="true"><?=$item['category'] === 'beverage' ? '◌' : '✦'?></strong>
-                  <span>Foto menu belum tersedia</span>
-                </span>
-              <?php endif; ?>
-              <span class="restaurant-menu-number">MENU #<?=h($item['id'])?></span>
-            </div>
-            <div class="restaurant-menu-card-body">
-              <span class="restaurant-menu-category"><?= $item['category'] === 'beverage' ? 'MINUMAN' : 'MAKANAN' ?></span>
-              <h3><?=h($item['name'])?></h3>
-              <p><?=h($item['description'] ?: 'Hidangan pilihan dari MAXONE Restaurant.')?></p>
-              <div class="restaurant-menu-card-footer">
-                <strong>Rp <?=number_format((int)$item['price'],0,',','.')?></strong>
-                <label class="restaurant-quantity-control">
-                  <span class="sr-only">Jumlah <?=h($item['name'])?></span>
-                  <button type="button" data-quantity-step="-1" aria-label="Kurangi <?=h($item['name'])?>">−</button>
-                  <input type="number" min="0" max="99" value="0" inputmode="numeric"
-                    data-food-item-id="<?=h($item['id'])?>"
-                    data-food-item-price="<?=h($item['price'])?>"
-                    data-food-item-name="<?=h($item['name'])?>">
-                  <button type="button" data-quantity-step="1" aria-label="Tambah <?=h($item['name'])?>">+</button>
-                </label>
-              </div>
-            </div>
-          </article>
-        <?php endforeach; ?>
-      </div>
-      <p class="restaurant-menu-empty" id="restaurantMenuEmpty" <?=$menuItems === [] ? '' : 'hidden'?>>Menu belum tersedia. Silakan hubungi hotel.</p>
-      <p class="restaurant-menu-empty" id="restaurantMenuNoResults" hidden>Tidak ada menu yang cocok dengan pencarian.</p>
-    </section>
-
     <section class="restaurant-order-section section-shell" id="order">
       <div class="restaurant-section-heading">
         <div><span class="restaurant-eyebrow">YOUR ORDER</span><h2>Pesanan <em>kamu.</em></h2></div>
         <p>Periksa jumlah, catatan, dan total sebelum melanjutkan pembayaran.</p>
       </div>
-      <form class="restaurant-order-card" id="foodForm">
-        <div class="restaurant-order-fields">
-          <label>Nama / nomor kamar
-            <input name="guest" maxlength="120" required value="<?=h($guest['full_name'] ?? '')?>" placeholder="Nama atau nomor kamar">
-          </label>
-          <label>Waktu pengantaran
-            <select name="delivery">
-              <option value="ASAP">Secepatnya</option>
-              <option value="15 minutes">15 menit lagi</option>
-              <option value="30 minutes">30 menit lagi</option>
-              <option value="pickup">Ambil sendiri di restoran</option>
-            </select>
-          </label>
-        </div>
-        <label>Catatan pesanan
-          <textarea name="notes" maxlength="2000" rows="3" placeholder="Contoh: tingkat pedas, tanpa es, alergi bahan tertentu"></textarea>
-        </label>
-        <div class="restaurant-order-summary" id="restaurantOrderSummary" aria-live="polite">
-          <div class="restaurant-order-summary-heading">
-            <strong>Menu dipilih</strong>
-            <button type="button" id="restaurantClearCart" hidden>Kosongkan keranjang</button>
+      <form class="restaurant-order-card" id="foodForm" translate="no">
+        <div class="restaurant-order-layout">
+          <div class="restaurant-order-details">
+            <div class="restaurant-order-fields">
+              <label>Nama / nomor kamar
+                <input name="guest" maxlength="120" required value="<?=h($guest['full_name'] ?? '')?>" placeholder="Nama atau nomor kamar">
+              </label>
+              <label>Waktu pengantaran
+                <select name="delivery">
+                  <option value="ASAP">Secepatnya</option>
+                  <option value="15 minutes">15 menit lagi</option>
+                  <option value="30 minutes">30 menit lagi</option>
+                  <option value="pickup">Ambil sendiri di restoran</option>
+                </select>
+              </label>
+            </div>
+            <label>Catatan pesanan
+              <textarea name="notes" maxlength="2000" rows="3" placeholder="Contoh: tingkat pedas, tanpa es, alergi bahan tertentu"></textarea>
+            </label>
+            <div class="restaurant-promo-entry">
+              <label for="restaurantPromoCode">Kode promo restoran</label>
+              <div class="restaurant-promo-controls">
+                <input id="restaurantPromoCode" type="text" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="Masukkan kode voucher">
+                <button type="button" id="restaurantPromoApply">Terapkan</button>
+                <button type="button" id="restaurantPromoRemove" hidden>Hapus</button>
+              </div>
+              <p id="restaurantPromoStatus" role="status" aria-live="polite"></p>
+              <div class="restaurant-claimed-vouchers" id="restaurantClaimedVouchers" hidden></div>
+            </div>
           </div>
-          <p>Belum ada menu yang dipilih.</p>
-        </div>
-        <div class="restaurant-promo-entry">
-          <label for="restaurantPromoCode">Kode promo restoran</label>
-          <div class="restaurant-promo-controls">
-            <input id="restaurantPromoCode" type="text" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="Masukkan kode voucher">
-            <button type="button" id="restaurantPromoApply">Terapkan</button>
-            <button type="button" id="restaurantPromoRemove" hidden>Hapus</button>
+          <div class="restaurant-order-payment" aria-label="Ringkasan dan pembayaran">
+            <div class="restaurant-order-summary" id="restaurantOrderSummary" aria-live="polite">
+              <div class="restaurant-order-summary-heading">
+                <strong tabindex="-1">Menu dipilih</strong>
+                <button type="button" id="restaurantClearCart" hidden>Kosongkan keranjang</button>
+              </div>
+              <p>Belum ada menu yang dipilih.</p>
+            </div>
+            <div class="restaurant-order-total">
+              <span>Subtotal menu</span><strong id="foodOrderSubtotal">Rp 0</strong>
+              <span class="restaurant-order-discount-label" id="foodOrderDiscountLabel" hidden>Diskon voucher</span>
+              <strong class="restaurant-order-discount" id="foodOrderDiscount" hidden></strong>
+              <del id="foodOrderOriginalTotal" hidden></del>
+              <span>Total pembayaran</span><strong id="foodOrderTotal">Rp 0</strong>
+            </div>
+            <p class="restaurant-payment-notice <?=$restaurantPaymentReady ? 'is-ready' : 'is-unavailable'?>" id="restaurantPaymentNotice" role="status">
+              <?=$restaurantPaymentReady
+                ? 'Pembayaran online tersedia. Pesanan akan dikonfirmasi setelah pembayaran berhasil.'
+                : 'Pembayaran online sedang tidak tersedia. Silakan hubungi hotel untuk memesan.'?>
+            </p>
+            <p class="restaurant-checkout-status" id="foodCheckoutStatus" role="status" aria-live="polite"></p>
+            <button class="restaurant-checkout-button" type="submit" <?= $menuItems === [] || !$restaurantPaymentReady ? 'disabled' : '' ?>>Lanjutkan ke pembayaran <span>↗</span></button>
           </div>
-          <p id="restaurantPromoStatus" role="status" aria-live="polite"></p>
-          <div class="restaurant-claimed-vouchers" id="restaurantClaimedVouchers" hidden></div>
         </div>
-        <div class="restaurant-order-total">
-          <span>Subtotal menu</span><strong id="foodOrderSubtotal">Rp 0</strong>
-          <span class="restaurant-order-discount-label" id="foodOrderDiscountLabel" hidden>Diskon voucher</span>
-          <strong class="restaurant-order-discount" id="foodOrderDiscount" hidden></strong>
-          <del id="foodOrderOriginalTotal" hidden></del>
-          <span>Total pembayaran</span><strong id="foodOrderTotal">Rp 0</strong>
-        </div>
-        <p class="restaurant-payment-notice <?=$restaurantPaymentReady ? 'is-ready' : 'is-unavailable'?>" id="restaurantPaymentNotice" role="status">
-          <?=$restaurantPaymentReady
-            ? 'Pembayaran online tersedia. Pesanan akan dikonfirmasi setelah pembayaran berhasil.'
-            : 'Pembayaran online sedang tidak tersedia. Silakan hubungi hotel untuk memesan.'?>
-        </p>
-        <p class="restaurant-checkout-status" id="foodCheckoutStatus" role="status" aria-live="polite"></p>
-        <button class="restaurant-checkout-button" type="submit" <?= $menuItems === [] || !$restaurantPaymentReady ? 'disabled' : '' ?>>Lanjutkan ke pembayaran <span>↗</span></button>
       </form>
     </section>
   </main>
-  <a class="restaurant-cart-bar" id="restaurantCartBar" href="#order" hidden>
+  <?php include __DIR__ . '/includes/restaurant-pending-payment-panel.php'; ?>
+  <a class="restaurant-cart-bar" id="restaurantCartBar" href="#order" hidden translate="no">
     <span><strong id="restaurantCartBarCount">0 item</strong><small>Lihat pesanan</small></span>
     <strong id="restaurantCartBarTotal">Rp 0</strong>
     <span class="restaurant-cart-bar-arrow" aria-hidden="true">→</span>
   </a>
   <footer class="restaurant-footer"><span><?=h($settings['hotel_name'])?> · Restaurant &amp; Dining</span><a href="index.php">Kembali ke website hotel</a></footer>
+  <?php if ($guest === null): ?>
+    <div id="google_translate_element" class="google-translate-widget" aria-hidden="true"></div>
+    <script src="assets/js/google-translate-widget.js?v=<?=filemtime(__DIR__ . '/assets/js/google-translate-widget.js')?>"></script>
+  <?php endif; ?>
+  <script src="assets/js/restaurant-pending-payment.js?v=<?=filemtime(__DIR__ . '/assets/js/restaurant-pending-payment.js')?>" defer></script>
   <script src="assets/js/restaurant.js?v=<?=filemtime(__DIR__ . '/assets/js/restaurant.js')?>"></script>
 </body>
 </html>

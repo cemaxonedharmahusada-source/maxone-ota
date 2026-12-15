@@ -1,8 +1,11 @@
 document.addEventListener('click', event => {
+  if (!(event.target instanceof Element)) return;
+
   const button = event.target.closest('[data-password-toggle]');
   if (!button) return;
 
-  const input = document.getElementById(button.getAttribute('aria-controls'));
+  const inputId = button.getAttribute('aria-controls');
+  const input = inputId ? document.getElementById(inputId) : null;
   if (!(input instanceof HTMLInputElement)) return;
 
   const isVisible = input.type === 'password';
@@ -10,4 +13,4 @@ document.addEventListener('click', event => {
   button.setAttribute('aria-pressed', String(isVisible));
   button.setAttribute('aria-label', isVisible ? button.dataset.hideLabel : button.dataset.showLabel);
   button.textContent = isVisible ? button.dataset.hideLabel : button.dataset.showLabel;
-});
+}, true);

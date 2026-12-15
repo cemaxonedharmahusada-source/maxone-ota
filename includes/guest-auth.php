@@ -10,14 +10,14 @@ function guest_auth_language(): string
 function guest_auth_translate(string $key): string
 {
     static $messages = [
-        'title_login' => ['Masuk ke akun tamu', 'Guest sign in', '宾客登录'],
-        'title_register' => ['Daftar akun tamu', 'Create guest account', '注册宾客账户'],
+        'title_login' => ['Masuk', 'Sign in', '登录'],
+        'title_register' => ['Daftar', 'Create account', '注册'],
         'title_profile' => ['Profil tamu', 'Guest profile', '宾客资料'],
+        'title_phone_verification' => ['Verifikasi akun', 'Account verification', '账户验证'],
         'kicker' => ['Akun tamu MAXONE', 'MAXONE guest account', 'MAXONE 宾客账户'],
         'theme' => ['Tema', 'Theme', '主题'],
         'back_site' => ['Kembali ke website', 'Back to website', '返回酒店网站'],
         'login_heading' => ['Masuk', 'Sign in', '登录'],
-        'login_intro' => ['Masuk untuk mengelola profil tamu Anda. Anda tetap dapat mengunjungi situs tanpa akun.', 'Sign in to manage your guest profile. You can browse the website without an account.', '登录以管理宾客资料。无需账户也可浏览网站。'],
         'email' => ['Email', 'Email', '电子邮箱'],
         'password' => ['Kata sandi', 'Password', '密码'],
         'show_password' => ['Tampilkan', 'Show', '显示'],
@@ -26,16 +26,60 @@ function guest_auth_translate(string $key): string
         'register_question' => ['Belum punya akun?', 'New to MAXONE?', '还没有账户？'],
         'register_link' => ['Daftar di sini', 'Create an account', '创建账户'],
         'register_heading' => ['Buat akun', 'Create an account', '创建账户'],
-        'register_intro' => ['Akun bersifat opsional. Anda tetap dapat menjelajahi situs tanpa mendaftar.', 'Accounts are optional. You can browse the website without registering.', '账户为可选。无需注册即可浏览网站。'],
+        'verification_heading' => ['Verifikasi email', 'Verify your email', '验证电子邮箱'],
+        'verification_intro' => ['Masukkan kode OTP 6 digit yang dikirim ke email Anda. Kode berlaku selama 10 menit.', 'Enter the 6-digit OTP sent to your email. It expires in 10 minutes.', '请输入发送到邮箱的 6 位验证码，有效期为 10 分钟。'],
+        'verification_legacy_intro' => ['Anda membuka tautan verifikasi email yang masih berlaku. Konfirmasikan untuk mengaktifkan akun.', 'You opened a valid legacy email verification link. Confirm it to activate your account.', '您打开了仍有效的旧版邮箱验证链接，请确认以激活账户。'],
+        'verification_confirm' => ['Verifikasi email', 'Verify email', '验证邮箱'],
+        'verification_code' => ['Kode OTP 6 digit', '6-digit OTP', '6 位验证码'],
+        'verification_code_invalid' => ['Kode OTP tidak cocok. Periksa kembali dan coba lagi.', 'The OTP is incorrect. Check it and try again.', '验证码不正确，请检查后重试。'],
+        'verification_code_expired' => ['Kode OTP kedaluwarsa atau belum diminta. Kirim kode baru untuk melanjutkan.', 'The OTP expired or has not been requested. Send a new code to continue.', '验证码已过期或尚未申请，请重新发送。'],
+        'verification_attempt_limit' => ['Batas percobaan tercapai. Kirim kode baru untuk mencoba kembali.', 'The attempt limit was reached. Send a new code to try again.', '尝试次数已达上限，请重新发送验证码后再试。'],
+        'verification_otp_sent' => ['Kode OTP telah dikirim ke email Anda.', 'An OTP has been sent to your email.', '验证码已发送到您的邮箱。'],
+        'verification_resend_wait' => ['Kirim ulang kode dalam {time}', 'Resend code in {time}', '{time} 后重新发送'],
+        'verification_resend_limited' => ['Batas pengiriman kode tercapai. Silakan tunggu hingga hitung mundur selesai.', 'The code sending limit was reached. Wait until the countdown ends.', '验证码发送次数已达上限，请等待倒计时结束。'],
+        'verification_enter_code' => ['Masukkan kode dari email Anda.', 'Enter the code from your email.', '请输入邮件中的验证码。'],
+        'verification_success' => ['Email berhasil diverifikasi. Silakan masuk ke akun Anda.', 'Your email has been verified. Please sign in.', '电子邮箱验证成功，请登录。'],
+        'verification_invalid' => ['Tautan verifikasi lama tidak valid atau sudah kedaluwarsa. Minta kode baru untuk melanjutkan.', 'This legacy verification link is invalid or has expired. Request a new code to continue.', '旧验证链接无效或已过期，请申请新验证码。'],
+        'verification_required' => ['Verifikasi email Anda sebelum masuk.', 'Verify your email before signing in.', '请先验证电子邮箱再登录。'],
+        'phone_verification_heading' => ['Verifikasi akun', 'Account verification', '账户验证'],
+        'phone_verification_intro' => ['Masukkan kode 6 digit yang dikirim ke WhatsApp Anda. Kode berlaku selama 10 menit.', 'Enter the 6-digit code sent to your WhatsApp. It expires in 10 minutes.', '请输入发送到 WhatsApp 的 6 位验证码，有效期为 10 分钟。'],
+        'phone_verification_required' => ['Verifikasi nomor WhatsApp Anda sebelum masuk.', 'Verify your WhatsApp number before signing in.', '请先验证 WhatsApp 号码再登录。'],
+        'phone_verification_consent' => ['Dengan mengklik tombol ini, Anda setuju menerima kode verifikasi akun melalui WhatsApp.', 'By clicking this button, you agree to receive account verification codes via WhatsApp.', '点击此按钮即表示您同意通过 WhatsApp 接收账户验证码。'],
+        'phone_verification_send' => ['Kirim OTP', 'Send OTP', '发送验证码'],
+        'phone_verification_code' => ['Kode verifikasi 6 digit', '6-digit verification code', '6 位验证码'],
+        'phone_verification_verify' => ['Verifikasi nomor', 'Verify number', '验证号码'],
+        'phone_verification_resend' => ['Kirim ulang', 'Resend', '重新发送'],
+        'phone_verification_sent' => ['Kode verifikasi dikirim ke WhatsApp Anda.', 'A verification code was sent to your WhatsApp.', '验证码已发送到您的 WhatsApp。'],
+        'phone_verification_send_failed' => ['Kode WhatsApp belum dapat dikirim. Periksa nomor atau coba lagi nanti.', 'The WhatsApp code could not be sent. Check the number or try again later.', '无法发送 WhatsApp 验证码，请检查号码或稍后重试。'],
+        'phone_verification_cooldown' => ['Tunggu sebentar atau batas pengiriman kode harian telah tercapai. Coba kembali nanti.', 'Please wait, or try again later if the daily code limit was reached.', '请稍后再试；如果已达到每日验证码发送上限，请明天再试。'],
+        'phone_verification_invalid' => ['Kode tidak cocok. Periksa kembali dan coba lagi.', 'The code is incorrect. Check it and try again.', '验证码不正确，请检查后重试。'],
+        'phone_verification_expired' => ['Kode kedaluwarsa atau belum diminta. Kirim kode baru untuk melanjutkan.', 'The code expired or has not been requested. Send a new code to continue.', '验证码已过期或尚未申请，请重新发送。'],
+        'phone_verification_attempt_limit' => ['Batas percobaan tercapai. Kirim kode baru untuk mencoba kembali.', 'The attempt limit was reached. Send a new code to try again.', '尝试次数已达上限，请重新发送验证码后再试。'],
+        'phone_verification_success' => ['Nomor WhatsApp berhasil diverifikasi.', 'Your WhatsApp number has been verified.', 'WhatsApp 号码验证成功。'],
+        'phone_verification_email_pending' => ['Nomor WhatsApp terverifikasi. Verifikasi email Anda sebelum masuk.', 'Your WhatsApp number is verified. Verify your email before signing in.', 'WhatsApp 号码已验证，请先验证电子邮箱再登录。'],
+        'phone_verification_email_required' => ['Verifikasi email terlebih dahulu sebelum meminta kode WhatsApp.', 'Verify your email before requesting a WhatsApp code.', '请先验证电子邮箱，再申请 WhatsApp 验证码。'],
+        'phone_verification_already_done' => ['Nomor WhatsApp Anda sudah terverifikasi. Silakan masuk.', 'Your WhatsApp number is already verified. Please sign in.', 'WhatsApp 号码已验证，请登录。'],
+        'phone_verification_login_link' => ['Lanjut ke halaman masuk', 'Continue to sign in', '前往登录页面'],
+        'verification_status_verified' => ['Terverifikasi', 'Verified', '已验证'],
+        'verification_status_unverified' => ['Belum terverifikasi', 'Not verified', '未验证'],
+        'profile_email_verification' => ['Status email', 'Email status', '邮箱状态'],
+        'profile_phone_verification' => ['Nomor telepon', 'Phone number', '电话号码'],
+        'verification_sent' => ['Akun dibuat. Periksa email Anda untuk kode OTP konfirmasi.', 'Account created. Check your email for the confirmation OTP.', '账户已创建，请查收确认验证码。'],
+        'verification_send_failed' => ['Akun tersimpan, tetapi kode OTP belum dapat dikirim. Coba kirim ulang atau periksa konfigurasi email.', 'Your account was saved, but the OTP could not be sent. Try resending it or check the email configuration.', '账户已保存，但验证码无法发送，请重试或检查邮件配置。'],
+        'verification_email_changed' => ['Email berubah. Kode OTP telah dikirim ke alamat email baru. Verifikasi sebelum masuk kembali.', 'Your email has changed. An OTP was sent to the new address. Verify it before signing in again.', '邮箱已更改，验证码已发送到新邮箱。请验证后重新登录。'],
+        'verification_resend_intro' => ['Masukkan email yang digunakan saat mendaftar. Jika akun belum diverifikasi, kami akan mengirim kode OTP baru.', 'Enter the email used to register. If the account is unverified, we will send a new OTP.', '请输入注册时使用的电子邮箱。若账户尚未验证，我们会发送新验证码。'],
+        'verification_resend_notice' => ['Jika email cocok dengan akun yang belum diverifikasi, kode OTP akan dikirim. Periksa juga folder spam.', 'If the email matches an unverified account, an OTP will be sent. Check your spam folder too.', '如果该邮箱对应尚未验证的账户，我们会发送验证码。也请检查垃圾邮件文件夹。'],
+        'verification_resend_failed' => ['Kode OTP belum dapat dikirim. Periksa konfigurasi email atau coba lagi nanti.', 'The OTP could not be sent. Check the email configuration or try again later.', '验证码无法发送，请检查邮件配置或稍后重试。'],
+        'verification_resend' => ['Kirim ulang kode verifikasi', 'Resend verification code', '重新发送验证码'],
         'full_name' => ['Nama lengkap', 'Full name', '姓名'],
         'phone' => ['Nomor telepon', 'Phone number', '电话号码'],
         'phone_country_code' => ['Kode negara', 'Country code', '国家/地区代码'],
         'phone_placeholder' => ['812-3456-7890', '812-3456-7890', '812-3456-7890'],
         'address' => ['Alamat', 'Address', '地址'],
         'optional' => ['opsional', 'optional', '选填'],
-        'password_rule' => ['Kata sandi (12–72 karakter)', 'Password (12–72 characters)', '密码（12–72 个字符）'],
+        'password_rule' => ['Kata sandi (8–72 karakter)', 'Password (8–72 characters)', '密码（8–72 个字符）'],
         'password_repeat' => ['Ulangi kata sandi', 'Confirm password', '确认密码'],
-        'register_submit' => ['Buat akun', 'Create account', '创建账户'],
+        'register_submit' => ['Daftar', 'Register', '注册'],
         'existing_question' => ['Sudah punya akun?', 'Already have an account?', '已有账户？'],
         'login_link' => ['Masuk', 'Sign in', '登录'],
         'profile_heading' => ['Profil Anda', 'Your profile', '个人资料'],
@@ -51,6 +95,22 @@ function guest_auth_translate(string $key): string
         'password_change_help' => ['Isi kata sandi saat ini untuk mengubah email atau kata sandi.', 'Enter your current password to change your email or password.', '更改电子邮箱或密码时，请输入当前密码。'],
         'booking_tab' => ['Booking', 'Booking', '预订'],
         'vouchers_tab' => ['Voucher Saya', 'My Voucher', '我的优惠券'],
+        'room_payment_resume_kicker' => ['PEMBAYARAN BELUM SELESAI', 'PAYMENT NOT COMPLETED', '付款尚未完成'],
+        'room_payment_resume_title' => ['Booking menunggu pembayaran', 'Booking awaiting payment', '预订等待付款'],
+        'room_payment_resume_room' => ['Tipe kamar', 'Room type', '客房类型'],
+        'room_payment_resume_invoice' => ['Nomor booking', 'Booking number', '预订编号'],
+        'room_payment_resume_countdown' => ['Selesaikan pembayaran dalam {time}.', 'Complete payment within {time}.', '请在 {time} 内完成付款。'],
+        'room_payment_resume_agreement' => ['Saya menyatakan berusia di atas 18 tahun dan menyetujui Syarat & Ketentuan Pemesanan Kamar.', 'I confirm that I am over 18 and agree to the Room Booking Terms and Conditions.', '我确认已年满18岁并同意客房预订条款与条件。'],
+        'room_payment_resume_read_agreement' => ['Baca Syarat & Ketentuan', 'Read Terms and Conditions', '阅读条款与条件'],
+        'room_payment_resume_expired' => ['Waktu pembayaran telah berakhir.', 'The payment time has expired.', '付款时间已结束。'],
+        'room_payment_resume_pay' => ['Bayar sekarang', 'Pay now', '立即付款'],
+        'room_payment_resume_cancel' => ['Batalkan booking', 'Cancel booking', '取消预订'],
+        'room_payment_resume_checking' => ['Memeriksa status pembayaran...', 'Checking payment status...', '正在检查付款状态...'],
+        'room_payment_resume_canceling' => ['Membatalkan booking...', 'Cancelling booking...', '正在取消预订...'],
+        'room_payment_resume_cancelled' => ['Pesanan berhasil dibatalkan.', 'The order was cancelled.', '订单已取消。'],
+        'room_payment_resume_error' => ['Tindakan belum dapat diproses. Muat ulang halaman atau periksa status booking Anda.', 'This action could not be completed. Reload the page or check your booking status.', '无法完成此操作。请刷新页面或查看预订状态。'],
+        'room_payment_resume_paid' => ['Pembayaran sudah tercatat. Booking tidak perlu dibayar lagi.', 'Payment has been recorded. Do not pay for this booking again.', '付款已记录，请勿重复付款。'],
+        'room_payment_resume_expired_notice' => ['Waktu pembayaran berakhir. Periksa Profil Anda > Booking untuk status terbaru.', 'The payment time expired. Check Your Profile > Booking for the latest status.', '付款时间已结束。请在“个人资料 > 预订”查看最新状态。'],
         'edit_profile' => ['Edit profil', 'Edit profile', '编辑资料'],
         'cancel_edit' => ['Batal', 'Cancel', '取消'],
         'save_profile' => ['Simpan profil', 'Save profile', '保存资料'],
@@ -79,9 +139,10 @@ function guest_auth_translate(string $key): string
         'error_address' => ['Alamat maksimal 255 karakter.', 'Address must be 255 characters or fewer.', '地址不能超过 255 个字符。'],
         'error_email' => ['Masukkan alamat email yang valid.', 'Enter a valid email address.', '请输入有效的电子邮箱地址。'],
         'error_email_duplicate' => ['Email tersebut sudah digunakan akun lain.', 'That email is already used by another account.', '该电子邮箱已被其他账户使用。'],
+        'error_registration_email_duplicate' => ['Email tersebut sudah terdaftar, silakan login.', 'This email is already registered. Please sign in.', '该电子邮箱已注册，请登录。'],
         'error_current_password_required' => ['Masukkan kata sandi saat ini untuk mengubah email atau kata sandi.', 'Enter your current password to change your email or password.', '更改电子邮箱或密码时，请输入当前密码。'],
         'error_current_password' => ['Kata sandi saat ini tidak cocok.', 'The current password is incorrect.', '当前密码不正确。'],
-        'error_password' => ['Kata sandi harus terdiri dari 12 sampai 72 karakter.', 'Password must be 12 to 72 characters long.', '密码长度必须为 12 至 72 个字符。'],
+        'error_password' => ['Kata sandi harus terdiri dari 8 sampai 72 karakter.', 'Password must be 8 to 72 characters long.', '密码长度必须为 8 至 72 个字符。'],
         'error_password_confirm' => ['Konfirmasi kata sandi tidak sama.', 'The passwords do not match.', '两次输入的密码不一致。'],
         'error_register_duplicate' => ['Pendaftaran tidak berhasil. Coba masuk atau gunakan email lain.', 'Registration failed. Try signing in or use another email.', '注册失败，请尝试登录或使用其他邮箱。'],
     ];
@@ -114,11 +175,13 @@ function guest_auth_current_user(PDO $pdo): ?array
     }
 
     $statement = $pdo->prepare(
-        'SELECT id, full_name, email, phone, address, avatar_path FROM guest_accounts WHERE id = ? LIMIT 1'
+        'SELECT id, full_name, email, phone, address, avatar_path,
+                email_verified_at
+         FROM guest_accounts WHERE id = ? LIMIT 1'
     );
     $statement->execute([$guestId]);
     $user = $statement->fetch();
-    if (!is_array($user)) {
+    if (!is_array($user) || $user['email_verified_at'] === null) {
         unset($_SESSION['guest_id']);
         return null;
     }
@@ -233,7 +296,375 @@ function guest_auth_compose_phone(string $dialCode, string $localNumber): ?strin
         return null;
     }
 
-    return $dialCode . ' ' . trim($localNumber);
+    $localNumber = trim($localNumber);
+    if ($localNumber === '' || preg_match('/^[0-9 ()-]+$/D', $localNumber) !== 1) {
+        return null;
+    }
+    $localDigits = preg_replace('/\D/', '', $localNumber);
+    if (!is_string($localDigits) || $localDigits === '') {
+        return null;
+    }
+    $localDigits = ltrim($localDigits, '0');
+    $internationalDigits = substr($dialCode, 1) . $localDigits;
+    if (preg_match('/^[1-9][0-9]{7,14}$/D', $internationalDigits) !== 1) {
+        return null;
+    }
+
+    return $dialCode . ' ' . $localDigits;
+}
+
+function guest_auth_verification_base_url(): string
+{
+    $baseUrl = trim((string)(getenv('MAXONE_PUBLIC_URL') ?: ''));
+    $parts = $baseUrl !== '' ? parse_url($baseUrl) : false;
+    if (!is_array($parts)) {
+        throw new RuntimeException('MAXONE_PUBLIC_URL must be configured for guest email verification.');
+    }
+
+    $scheme = strtolower((string)($parts['scheme'] ?? ''));
+    $host = strtolower((string)($parts['host'] ?? ''));
+    $isLocalHost = in_array($host, ['localhost', '127.0.0.1', '::1'], true);
+    if (!in_array($scheme, ['https', 'http'], true)
+        || $host === ''
+        || ($scheme !== 'https' && !$isLocalHost)
+        || isset($parts['user'])
+        || isset($parts['pass'])
+        || isset($parts['query'])
+        || isset($parts['fragment'])
+        || preg_match('/[\r\n\x00-\x20]/', $baseUrl) === 1) {
+        throw new RuntimeException('MAXONE_PUBLIC_URL must be an HTTPS website URL.');
+    }
+
+    return rtrim($baseUrl, '/');
+}
+
+function guest_auth_email_verification_url(string $token): string
+{
+    if (preg_match('/^[a-f0-9]{64}$/D', $token) !== 1) {
+        throw new InvalidArgumentException('Email verification token is invalid.');
+    }
+    return guest_auth_verification_base_url() . '/verify-email.php?token=' . rawurlencode($token);
+}
+
+function guest_auth_create_email_verification(PDO $pdo, int $guestId): ?string
+{
+    $accountQuery = $pdo->prepare(
+        'SELECT email_verified_at, email_verification_sent_at FROM guest_accounts WHERE id = ? LIMIT 1'
+    );
+    $accountQuery->execute([$guestId]);
+    $account = $accountQuery->fetch();
+    if (!is_array($account) || $account['email_verified_at'] !== null) {
+        return null;
+    }
+
+    $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+    $lastSentAt = $account['email_verification_sent_at'] ?? null;
+    $cutoff = $now->modify('-15 minutes');
+    if (is_string($lastSentAt) && $lastSentAt !== '') {
+        $lastSent = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $lastSentAt, new DateTimeZone('UTC'));
+        if ($lastSent === false) {
+            throw new RuntimeException('Stored email verification send time is invalid.');
+        }
+        if ($lastSent > $cutoff) {
+            return null;
+        }
+    }
+
+    $token = bin2hex(random_bytes(32));
+    $nowValue = $now->format('Y-m-d H:i:s');
+    $statement = $pdo->prepare(
+        'UPDATE guest_accounts
+         SET email_verification_token_hash = ?, email_verification_expires_at = ?, email_verification_sent_at = ?
+         WHERE id = ? AND email_verified_at IS NULL
+           AND (email_verification_sent_at IS NULL OR email_verification_sent_at <= ?)'
+    );
+    $statement->execute([
+        hash('sha256', $token),
+        $now->modify('+24 hours')->format('Y-m-d H:i:s'),
+        $nowValue,
+        $guestId,
+        $cutoff->format('Y-m-d H:i:s'),
+    ]);
+
+    return $statement->rowCount() === 1 ? $token : null;
+}
+
+function guest_auth_email_verification_is_valid(PDO $pdo, string $token): bool
+{
+    if (preg_match('/^[a-f0-9]{64}$/D', $token) !== 1) {
+        return false;
+    }
+    $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
+    $statement = $pdo->prepare(
+        'SELECT id FROM guest_accounts
+         WHERE email_verification_token_hash = ? AND email_verified_at IS NULL
+           AND email_verification_expires_at > ? LIMIT 1'
+    );
+    $statement->execute([hash('sha256', $token), $now]);
+    return $statement->fetchColumn() !== false;
+}
+
+function guest_auth_consume_email_verification(PDO $pdo, string $token): bool
+{
+    if (preg_match('/^[a-f0-9]{64}$/D', $token) !== 1) {
+        return false;
+    }
+    $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
+    $statement = $pdo->prepare(
+        'UPDATE guest_accounts
+         SET email_verified_at = ?, email_verification_token_hash = NULL,
+             email_verification_expires_at = NULL, email_verification_sent_at = NULL,
+             email_verification_code_hash = NULL, email_verification_code_expires_at = NULL,
+             email_verification_attempts = 0, email_verification_code_sent_at = NULL,
+             email_verification_send_count = 0, email_verification_send_window_started_at = NULL
+         WHERE email_verification_token_hash = ? AND email_verified_at IS NULL
+           AND email_verification_expires_at > ?'
+    );
+    $statement->execute([$now, hash('sha256', $token), $now]);
+    return $statement->rowCount() === 1;
+}
+
+function guest_auth_create_email_otp(PDO $pdo, int $guestId): ?string
+{
+    $accountQuery = $pdo->prepare(
+        'SELECT email_verified_at, email_verification_code_sent_at,
+                email_verification_send_count, email_verification_send_window_started_at
+         FROM guest_accounts WHERE id=? LIMIT 1'
+    );
+    $accountQuery->execute([$guestId]);
+    $account = $accountQuery->fetch(PDO::FETCH_ASSOC);
+    if (!is_array($account) || $account['email_verified_at'] !== null) {
+        return null;
+    }
+
+    $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+    $cutoff = $now->modify('-60 seconds');
+    $windowStart = $account['email_verification_send_window_started_at'] ?? null;
+    $sendCount = (int)($account['email_verification_send_count'] ?? 0);
+    if (is_string($windowStart) && $windowStart !== '') {
+        $windowDate = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $windowStart, new DateTimeZone('UTC'));
+        if ($windowDate === false) {
+            throw new RuntimeException('Waktu batas kirim kode verifikasi email tersimpan tidak valid.');
+        }
+        if ($windowDate > $now->modify('-24 hours') && $sendCount >= 5) {
+            return null;
+        }
+    }
+
+    $lastSentAt = $account['email_verification_code_sent_at'] ?? null;
+    if (is_string($lastSentAt) && $lastSentAt !== '') {
+        $lastSent = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $lastSentAt, new DateTimeZone('UTC'));
+        if ($lastSent === false) {
+            throw new RuntimeException('Waktu kirim kode verifikasi email tersimpan tidak valid.');
+        }
+        if ($lastSent > $cutoff) {
+            return null;
+        }
+    }
+
+    $code = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+    $codeHash = password_hash($code, PASSWORD_DEFAULT);
+    $nowValue = $now->format('Y-m-d H:i:s');
+    $statement = $pdo->prepare(
+        'UPDATE guest_accounts
+         SET email_verification_code_hash=?, email_verification_code_expires_at=?,
+             email_verification_code_sent_at=?, email_verification_attempts=0,
+             email_verification_send_count=CASE WHEN email_verification_send_window_started_at IS NULL
+                 OR email_verification_send_window_started_at<=? THEN 1 ELSE email_verification_send_count+1 END,
+             email_verification_send_window_started_at=CASE WHEN email_verification_send_window_started_at IS NULL
+                 OR email_verification_send_window_started_at<=? THEN ? ELSE email_verification_send_window_started_at END,
+             email_verification_token_hash=NULL, email_verification_expires_at=NULL,
+             email_verification_sent_at=NULL
+         WHERE id=? AND email_verified_at IS NULL
+           AND (email_verification_send_window_started_at IS NULL
+                OR email_verification_send_window_started_at<=? OR email_verification_send_count<5)
+           AND (email_verification_code_sent_at IS NULL OR email_verification_code_sent_at<=?)'
+    );
+    $statement->execute([
+        $codeHash,
+        $now->modify('+10 minutes')->format('Y-m-d H:i:s'),
+        $nowValue,
+        $now->modify('-24 hours')->format('Y-m-d H:i:s'),
+        $now->modify('-24 hours')->format('Y-m-d H:i:s'),
+        $nowValue,
+        $guestId,
+        $now->modify('-24 hours')->format('Y-m-d H:i:s'),
+        $cutoff->format('Y-m-d H:i:s'),
+    ]);
+
+    return $statement->rowCount() === 1 ? $code : null;
+}
+
+function guest_auth_email_otp_resend_wait(PDO $pdo, int $guestId): int
+{
+    $statement = $pdo->prepare(
+        'SELECT email_verification_code_sent_at, email_verification_send_count,
+                email_verification_send_window_started_at
+         FROM guest_accounts WHERE id=? LIMIT 1'
+    );
+    $statement->execute([$guestId]);
+    $account = $statement->fetch(PDO::FETCH_ASSOC);
+    if (!is_array($account)) {
+        return 0;
+    }
+
+    $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+    $waitSeconds = 0;
+    $lastSentAt = $account['email_verification_code_sent_at'] ?? null;
+    if (is_string($lastSentAt) && $lastSentAt !== '') {
+        $lastSent = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $lastSentAt, new DateTimeZone('UTC'));
+        if ($lastSent === false) {
+            throw new RuntimeException('Waktu kirim kode verifikasi email tersimpan tidak valid.');
+        }
+        $waitSeconds = max($waitSeconds, 60 - ($now->getTimestamp() - $lastSent->getTimestamp()));
+    }
+
+    $windowStart = $account['email_verification_send_window_started_at'] ?? null;
+    if ((int)$account['email_verification_send_count'] >= 5
+        && is_string($windowStart)
+        && $windowStart !== '') {
+        $windowDate = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $windowStart, new DateTimeZone('UTC'));
+        if ($windowDate === false) {
+            throw new RuntimeException('Waktu batas kirim kode verifikasi email tersimpan tidak valid.');
+        }
+        $dailyWindowSeconds = 86400 - ($now->getTimestamp() - $windowDate->getTimestamp());
+        $waitSeconds = max($waitSeconds, $dailyWindowSeconds);
+    }
+
+    return max(0, $waitSeconds);
+}
+
+function guest_auth_verify_email_otp(PDO $pdo, string $email, string $code): string
+{
+    $email = strtolower(trim($email));
+    if (filter_var($email, FILTER_VALIDATE_EMAIL) === false
+        || strlen($email) > 254
+        || preg_match('/^[0-9]{6}$/D', $code) !== 1) {
+        return 'invalid';
+    }
+
+    $accountQuery = $pdo->prepare(
+        'SELECT id, email_verified_at, email_verification_code_hash,
+                email_verification_code_expires_at, email_verification_attempts
+         FROM guest_accounts WHERE email=? LIMIT 1'
+    );
+    $accountQuery->execute([$email]);
+    $account = $accountQuery->fetch(PDO::FETCH_ASSOC);
+    if (!is_array($account)) {
+        return 'invalid';
+    }
+    if ($account['email_verified_at'] !== null) {
+        return 'already_verified';
+    }
+    $codeHash = $account['email_verification_code_hash'] ?? null;
+    $expiresAt = $account['email_verification_code_expires_at'] ?? null;
+    if (!is_string($codeHash) || !is_string($expiresAt)) {
+        return 'expired';
+    }
+    $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
+    if ($expiresAt <= $now) {
+        $pdo->prepare(
+            'UPDATE guest_accounts SET email_verification_code_hash=NULL,
+                email_verification_code_expires_at=NULL, email_verification_attempts=0
+             WHERE id=? AND email_verification_code_hash=? AND email_verified_at IS NULL'
+        )->execute([(int)$account['id'], $codeHash]);
+        return 'expired';
+    }
+
+    $attempts = (int)$account['email_verification_attempts'];
+    if ($attempts >= 5) {
+        return 'attempt_limit';
+    }
+    if (!password_verify($code, $codeHash)) {
+        $incrementQuery = $pdo->prepare(
+            'UPDATE guest_accounts
+             SET email_verification_attempts=email_verification_attempts+1,
+                 email_verification_code_hash=CASE WHEN email_verification_attempts+1>=5 THEN NULL ELSE email_verification_code_hash END,
+                 email_verification_code_expires_at=CASE WHEN email_verification_attempts+1>=5 THEN NULL ELSE email_verification_code_expires_at END
+             WHERE id=? AND email_verified_at IS NULL AND email_verification_code_expires_at>?
+               AND email_verification_code_hash=? AND email_verification_attempts<5'
+        );
+        $incrementQuery->execute([(int)$account['id'], $now, $codeHash]);
+        return $incrementQuery->rowCount() === 1 && $attempts + 1 >= 5
+            ? 'attempt_limit'
+            : 'invalid';
+    }
+
+    $consumeQuery = $pdo->prepare(
+        'UPDATE guest_accounts
+         SET email_verified_at=?, email_verification_token_hash=NULL,
+             email_verification_expires_at=NULL, email_verification_sent_at=NULL,
+             email_verification_code_hash=NULL, email_verification_code_expires_at=NULL,
+             email_verification_attempts=0, email_verification_code_sent_at=NULL,
+             email_verification_send_count=0, email_verification_send_window_started_at=NULL
+         WHERE id=? AND email_verified_at IS NULL AND email_verification_code_expires_at>?
+           AND email_verification_code_hash=?'
+    );
+    $consumeQuery->execute([$now, (int)$account['id'], $now, $codeHash]);
+    if ($consumeQuery->rowCount() === 1) {
+        return 'verified';
+    }
+
+    $statusQuery = $pdo->prepare('SELECT email_verified_at FROM guest_accounts WHERE id=?');
+    $statusQuery->execute([(int)$account['id']]);
+    $verifiedAt = $statusQuery->fetchColumn();
+    return $verifiedAt !== false && $verifiedAt !== null ? 'already_verified' : 'expired';
+}
+
+function guest_auth_send_email_otp(PDO $pdo, string $email, string $code): void
+{
+    if (preg_match('/^[0-9]{6}$/D', $code) !== 1) {
+        throw new InvalidArgumentException('Email verification code must contain six digits.');
+    }
+    require_once __DIR__ . '/smtp-mailer.php';
+    $messages = [
+        'id' => [
+            'subject' => 'Kode OTP akun MAXONE',
+            'message' => 'Kode konfirmasi pendaftaran MAXONE Anda adalah: ' . $code
+                . "\n\nKode berlaku selama 10 menit. Jangan bagikan kode ini kepada siapa pun."
+                . "\n\nJika Anda tidak membuat akun ini, abaikan email ini.",
+        ],
+        'en' => [
+            'subject' => 'Your MAXONE account verification code',
+            'message' => 'Your MAXONE registration confirmation code is: ' . $code
+                . "\n\nThis code expires in 10 minutes. Do not share it with anyone."
+                . "\n\nIf you did not create this account, you can ignore this email.",
+        ],
+        'zh' => [
+            'subject' => 'MAXONE 账户验证码',
+            'message' => '您的 MAXONE 注册确认码为：' . $code
+                . "\n\n验证码将在 10 分钟后失效。请勿与任何人分享。"
+                . "\n\n如果您没有创建此账户，请忽略此邮件。",
+        ],
+    ];
+    $copy = $messages[guest_auth_language()];
+    maxone_smtp_send($pdo, $email, $copy['subject'], $copy['message']);
+}
+
+function guest_auth_send_email_verification(PDO $pdo, string $email, string $token): void
+{
+    require_once __DIR__ . '/smtp-mailer.php';
+    $languages = [
+        'id' => [
+            'subject' => 'Verifikasi akun MAXONE',
+            'message' => 'Untuk mengaktifkan akun MAXONE Anda, buka tautan berikut dalam 24 jam:',
+            'ignore' => 'Jika Anda tidak membuat akun ini, abaikan email ini.',
+        ],
+        'en' => [
+            'subject' => 'Verify your MAXONE account',
+            'message' => 'To activate your MAXONE account, open the following link within 24 hours:',
+            'ignore' => 'If you did not create this account, you can ignore this email.',
+        ],
+        'zh' => [
+            'subject' => '验证 MAXONE 账户',
+            'message' => '请在 24 小时内打开以下链接以激活 MAXONE 账户：',
+            'ignore' => '如果您没有创建此账户，请忽略此邮件。',
+        ],
+    ];
+    $copy = $languages[guest_auth_language()];
+    $url = guest_auth_email_verification_url($token);
+    $message = $copy['message'] . "\n\n" . $url . "\n\n" . $copy['ignore'];
+    maxone_smtp_send($pdo, $email, $copy['subject'], $message);
 }
 
 function guest_auth_text_length(string $value): int

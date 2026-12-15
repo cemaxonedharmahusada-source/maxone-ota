@@ -53,8 +53,16 @@ try {
         $search['guests'],
         $search['include_breakfast'],
         $search['transport_addon'],
-        $search['extra_bed']
+        $search['extra_bed'],
+        $search['transport_vehicle'] ?? 'avanza',
+        $search['adults'],
+        null,
+        $search['special_greetings'],
+        $search['special_greetings_notes']
     );
+    if (!$quote['adult_capacity_ok']) {
+        room_promo_response(409, ['ok' => false, 'code' => 'adult_capacity_exceeded']);
+    }
     if ($quote['available_rooms'] < $search['rooms']) {
         room_promo_response(409, ['ok' => false, 'code' => 'room_no_longer_available']);
     }
@@ -71,7 +79,10 @@ try {
             'price_per_night' => $quote['price_per_night'],
             'room_amount' => $quote['room_amount'],
             'breakfast_rate' => $quote['breakfast_rate'],
+            'breakfast_guest_count' => $quote['breakfast_guest_count'],
             'transport_rate' => $quote['transport_rate'],
+            'transport_rates' => $quote['transport_rates'],
+            'transport_vehicle' => $quote['transport_vehicle'],
             'total_amount' => $quote['total_amount'],
             'available_rooms' => $quote['available_rooms'],
         ],
@@ -80,7 +91,6 @@ try {
             'promo_type' => $quote['promo_type'],
             'discount_type' => $quote['promo_discount_type'],
             'discount_value' => $quote['promo_discount_value'],
-            'maximum_discount_amount' => $quote['promo_maximum_discount_amount'],
             'discount_amount' => $quote['promo_discount_amount'],
         ],
     ]);

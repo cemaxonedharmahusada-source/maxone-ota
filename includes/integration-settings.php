@@ -6,6 +6,8 @@ function maxone_integration_column(string $section): string
     $columns = [
         'payment' => 'payment_config_encrypted',
         'channel' => 'channel_config_encrypted',
+        'email' => 'email_config_encrypted',
+        'whatsapp' => 'whatsapp_config_encrypted',
     ];
     if (!isset($columns[$section])) {
         throw new InvalidArgumentException('Jenis konfigurasi integrasi tidak dikenal.');
@@ -126,12 +128,20 @@ function maxone_decrypt_integration_config(?string $payload): array
     return $config;
 }
 
+function maxone_sanitize_integration_config(string $section, array $config): array
+{
+    return $config;
+}
+
 function maxone_load_integration_config(PDO $pdo, string $section): array
 {
     $column = maxone_integration_column($section);
     $statement = $pdo->query('SELECT `' . $column . '` FROM integration_settings WHERE id=1');
     $payload = $statement->fetchColumn();
-    return maxone_decrypt_integration_config(is_string($payload) ? $payload : null);
+    return maxone_sanitize_integration_config(
+        $section,
+        maxone_decrypt_integration_config(is_string($payload) ? $payload : null)
+    );
 }
 
 function maxone_save_integration_config(PDO $pdo, string $section, array $config): void

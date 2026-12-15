@@ -117,7 +117,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($error === '' && (filter_var($values['email'], FILTER_VALIDATE_EMAIL) === false || strlen($values['email']) > 254)) {
             $error = guest_auth_translate('error_email');
         }
-        if ($error === '' && $newPassword !== '' && (guest_auth_text_length($newPassword) < 12 || strlen($newPassword) > 72)) {
+        if ($error === '' && $newPassword !== '' && (guest_auth_text_length($newPassword) < 8 || strlen($newPassword) > 72)) {
             $error = guest_auth_translate('error_password');
         }
         if ($error === '' && !hash_equals($newPassword, $passwordConfirmation)) {
@@ -167,9 +167,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $values['address'] !== '' ? $values['address'] : null,
                     $avatarPath,
                 ];
+                $emailChanged = $values['email'] !== (string)$user['email'];
+                if ($emailChanged) {
+                    $updateSql .= ', email_verified_at = NULL, email_verification_token_hash = NULL,
+                        email_verification_expires_at = NULL, email_verification_sent_at = NULL,
+                        email_verification_code_hash = NULL, email_verification_code_expires_at = NULL,
+                        email_verification_attempts = 0, email_verification_code_sent_at = NULL,
+                        email_verification_send_count = 0, email_verification_send_window_started_at = NULL';
+                }
                 if ($newPassword !== '') {
                     $updateSql .= ', password_hash = ?';
                     $updateParameters[] = password_hash($newPassword, PASSWORD_DEFAULT);
+                }
+                $phoneChanged = $phone !== (string)$user['phone'];
+                if ($phoneChanged) {
+                    $updateSql .= ', phone_verified_at = NULL, phone_whatsapp_opted_in_at = NULL, phone_verification_code_hash = NULL, phone_verification_expires_at = NULL, phone_verification_sent_at = NULL, phone_verification_attempts = 0, phone_verification_send_count = 0, phone_verification_send_window_started_at = NULL';
                 }
                 $updateSql .= ' WHERE id = ?';
                 $updateParameters[] = (int)$user['id'];
@@ -193,11 +205,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $user['email'] = $values['email'];
                 $user['phone'] = $phone;
                 $user['address'] = $values['address'];
+                if ($emailChanged) {
+                    $user['email_verified_at'] = null;
+                }
                 $user['avatar_path'] = $avatarPath;
                 if ($currentAvatarPath !== $avatarPath) {
                     guest_profile_delete_avatar($currentAvatarPath);
                 }
-                $success = guest_auth_translate('profile_updated');
+                if ($emailChanged) {
+                    $_SESSION['pending_email'] = $values['email'];
+                    try {
+                        $code = guest_auth_create_email_otp($pdo, (int)$user['id']);
+                        if ($code === null) {
+                            throw new RuntimeException('Could not create an email verification code.');
+                        }
+                        guest_auth_send_email_otp($pdo, $values['email'], $code);
+                        $success = guest_auth_translate('verification_email_changed');
+                    } catch (RuntimeException $exception) {
+                        $pdo->prepare(
+                            'UPDATE guest_accounts SET email_verification_code_hash=NULL,
+                                email_verification_code_expires_at=NULL
+                             WHERE id=? AND email_verified_at IS NULL'
+                        )->execute([(int)$user['id']]);
+                        error_log('Guest email OTP delivery failed after profile email change: ' . $exception->getMessage());
+                        $success = guest_auth_translate('verification_send_failed');
+                    }
+                    $_SESSION['email_otp_notice'] = $success;
+                    unset($_SESSION['guest_id']);
+                    header('Location: verify-email.php');
+                    exit;
+                } else {
+                    $success = guest_auth_translate('profile_updated');
+                }
             }
         }
     } else {
@@ -209,9 +248,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $today = (new DateTimeImmutable('today', new DateTimeZone('Asia/Jakarta')))->format('Y-m-d');
 $guestIsNew = maxone_room_booking_guest_is_new($pdo, (int)$user['id']);
 $voucherQuery = $pdo->prepare(
-    "SELECT p.id, p.code, p.audience, p.applies_to, p.discount_type, p.discount_value, p.maximum_discount_amount,
+    "SELECT p.id, p.code, p.promo_type, p.audience, p.applies_to, p.discount_type, p.discount_value, p.maximum_discount_amount,
             p.minimum_transaction_amount, p.valid_until, p.total_quota,
-            pc.id AS claim_id, pc.redeemed_booking_id, pc.redeemed_restaurant_order_id,
+            pc.id AS claim_id, assignment.id AS assignment_id,
+            pc.redeemed_booking_id, pc.redeemed_restaurant_order_id,
             redeemed.payment_status AS redeemed_payment_status,
             redeemed.booking_status AS redeemed_booking_status,
             redeemed.payment_expires_at AS redeemed_payment_expires_at,
@@ -220,17 +260,24 @@ $voucherQuery = $pdo->prepare(
             (SELECT COUNT(*) FROM promo_claims claims WHERE claims.promo_code_id=p.id) AS claimed_count
      FROM promo_codes p
      LEFT JOIN promo_claims pc ON pc.promo_code_id=p.id AND pc.guest_account_id=?
+     LEFT JOIN promo_voucher_assignments assignment
+       ON assignment.promo_code_id=p.id AND assignment.guest_account_id=?
      LEFT JOIN room_bookings redeemed ON redeemed.id=pc.redeemed_booking_id
      LEFT JOIN restaurant_orders restaurant_redeemed ON restaurant_redeemed.id=pc.redeemed_restaurant_order_id
-     WHERE p.promo_type='voucher_claim' AND p.is_active=1
+     WHERE p.is_active=1
        AND (p.valid_from IS NULL OR p.valid_from<=?)
        AND (p.valid_until IS NULL OR p.valid_until>=?)
-       AND (pc.id IS NOT NULL OR p.audience='all_users' OR ?=1)
+       AND (
+         (p.promo_type='voucher_claim'
+           AND (p.audience<>'assigned_users' OR assignment.id IS NOT NULL)
+           AND (pc.id IS NOT NULL OR p.audience='all_users' OR (p.audience='new_users' AND ?=1)))
+         OR (p.promo_type='promo_code' AND p.audience='assigned_users' AND assignment.id IS NOT NULL)
+       )
      ORDER BY p.valid_until IS NULL, p.valid_until, p.id DESC"
 );
-$voucherQuery->execute([(int)$user['id'], $today, $today, $guestIsNew ? 1 : 0]);
+$voucherQuery->execute([(int)$user['id'], (int)$user['id'], $today, $today, $guestIsNew ? 1 : 0]);
 $vouchers = $voucherQuery->fetchAll();
-$vouchersByAudience = ['new_users' => [], 'all_users' => []];
+$vouchersByAudience = ['assigned_users' => [], 'new_users' => [], 'all_users' => []];
 foreach ($vouchers as $voucher) {
     if (!array_key_exists($voucher['audience'], $vouchersByAudience)) {
         throw new UnexpectedValueException('Promo voucher has an unknown audience.');
@@ -240,11 +287,12 @@ foreach ($vouchers as $voucher) {
 
 $roomBookingsQuery = $pdo->prepare(
     "SELECT b.invoice_number, COALESCE(NULLIF(b.room_name_snapshot, ''), p.title) AS room_name,
-            b.checkin, b.checkout, b.room_count, b.guests, b.room_preference, b.bed_preference, b.extra_bed, b.special_requests,
+            b.checkin, b.checkout, b.room_count, b.guests, b.adults, b.children, b.room_preference, b.bed_preference, b.extra_bed, b.special_requests,
             b.include_breakfast, b.transport_addon,
-            b.transport_capacity, b.transport_pickup_name, b.transport_pickup_address, b.transport_pickup_time, b.transport_maps_pin,
+            b.transport_capacity, b.transport_pickup_name, b.transport_pickup_whatsapp, b.transport_pickup_address, b.transport_pickup_time, b.transport_maps_pin,
+            b.special_greetings_json,
             b.promo_code_snapshot,
-            b.amount, b.currency, b.payment_status, b.booking_status,
+            b.amount, b.currency, b.payment_status, b.booking_status, b.cancellation_status,
             b.payment_provider, b.created_at
      FROM room_bookings b
      LEFT JOIN promos p ON p.id = b.room_type_id
@@ -266,7 +314,7 @@ $guestNavigationTarget = $guestProfileDrawer ? ' target="_top"' : '';
 $guestProfilePage = true;
 $guestUseAvatarCropper = true;
 $guestPageTitle = guest_auth_translate('title_profile');
-$guestBodyClass = $guestProfileDrawer ? 'guest-profile-drawer-page' : '';
+$guestBodyClass = ($guestProfileDrawer ? 'guest-profile-drawer-page ' : '') . 'guest-profile-page';
 include __DIR__ . '/includes/guest-page-header.php';
 ?>
 <section class="guest-account-card guest-account-shell-wide" aria-labelledby="guestProfileTitle">
@@ -276,6 +324,7 @@ include __DIR__ . '/includes/guest-page-header.php';
       <h1 id="guestProfileTitle"><?=h(guest_auth_translate('profile_heading'))?></h1>
     </div>
   </div>
+  <?php $roomPendingInvoice = ''; include __DIR__ . '/includes/room-pending-payment-modal.php'; ?>
   <nav class="guest-profile-nav" role="tablist" aria-label="<?=h(guest_auth_translate('title_profile'))?>">
     <a id="guest-profile-tab" class="is-active" role="tab" href="#guest-profile" aria-controls="guest-profile" aria-selected="true" tabindex="0"><?=h(guest_auth_translate('profile_tab'))?></a>
     <a id="guest-bookings-tab" role="tab" href="#guest-bookings" aria-controls="guest-bookings" aria-selected="false" tabindex="-1"><?=h(guest_auth_translate('booking_tab'))?></a>
@@ -295,6 +344,7 @@ include __DIR__ . '/includes/guest-page-header.php';
       <div class="guest-profile-summary-details">
         <h2><?=h($user['full_name'])?></h2>
         <p><?=h($user['email'])?></p>
+        <p><?=h(guest_auth_translate('profile_email_verification'))?>: <?=h($user['email_verified_at'] !== null ? guest_auth_translate('verification_status_verified') : guest_auth_translate('verification_status_unverified'))?></p>
         <p><?=h($user['phone'])?></p>
         <?php if (trim((string)($user['address'] ?? '')) !== ''): ?><p><?=h($user['address'])?></p><?php endif; ?>
       </div>
@@ -329,39 +379,39 @@ include __DIR__ . '/includes/guest-page-header.php';
     <label for="guestEmail"><?=h(guest_auth_translate('email'))?>
       <input id="guestEmail" type="email" name="email" value="<?=h($values['email'])?>" maxlength="254" autocomplete="email" required>
     </label>
-    <label class="guest-phone-field"><?=h(guest_auth_translate('phone'))?>
+    <div class="guest-phone-field">
+      <span class="guest-phone-label"><?=h(guest_auth_translate('phone'))?></span>
       <span class="guest-phone-controls">
-        <select id="guestPhoneCountry" name="phone_country_code" autocomplete="tel-country-code" aria-label="<?=h(guest_auth_translate('phone_country_code'))?>" required>
-          <?php foreach (guest_auth_phone_countries() as $dialCode => $countryName): ?>
-            <option value="<?=h($dialCode)?>" <?=$values['phone_country_code'] === $dialCode ? 'selected' : ''?>><?=h($countryName)?> (<?=h($dialCode)?>)</option>
-          <?php endforeach; ?>
-        </select>
+        <?php $phoneCountryCode = $values['phone_country_code']; $phoneCountrySelectId = 'guestPhoneCountry'; include __DIR__ . '/includes/guest-phone-country-select.php'; ?>
         <input id="guestPhone" type="tel" name="phone_local" value="<?=h($values['phone_local'])?>" maxlength="34" autocomplete="tel-national" aria-label="<?=h(guest_auth_translate('phone'))?>" placeholder="<?=h(guest_auth_translate('phone_placeholder'))?>" required>
       </span>
-    </label>
+    </div>
     <label for="guestAddress"><?=h(guest_auth_translate('address'))?> <span>(<?=h(guest_auth_translate('optional'))?>)</span>
       <textarea id="guestAddress" name="address" maxlength="255" autocomplete="street-address"><?=h($values['address'])?></textarea>
     </label>
     <div class="guest-profile-password-fields">
       <p><?=h(guest_auth_translate('password_change_help'))?></p>
-      <label for="guestCurrentPassword"><?=h(guest_auth_translate('current_password'))?>
+      <div class="guest-password-field">
+        <label for="guestCurrentPassword"><?=h(guest_auth_translate('current_password'))?></label>
         <span class="guest-password-control">
           <input id="guestCurrentPassword" type="password" name="current_password" maxlength="72" autocomplete="current-password">
           <button class="guest-password-toggle" type="button" data-password-toggle aria-controls="guestCurrentPassword" aria-pressed="false" data-show-label="<?=h(guest_auth_translate('show_password'))?>" data-hide-label="<?=h(guest_auth_translate('hide_password'))?>" aria-label="<?=h(guest_auth_translate('show_password'))?>"><?=h(guest_auth_translate('show_password'))?></button>
         </span>
-      </label>
-      <label for="guestNewPassword"><?=h(guest_auth_translate('password_rule'))?>
+      </div>
+      <div class="guest-password-field">
+        <label for="guestNewPassword"><?=h(guest_auth_translate('password_rule'))?></label>
         <span class="guest-password-control">
-          <input id="guestNewPassword" type="password" name="new_password" minlength="12" maxlength="72" autocomplete="new-password">
+          <input id="guestNewPassword" type="password" name="new_password" minlength="8" maxlength="72" autocomplete="new-password">
           <button class="guest-password-toggle" type="button" data-password-toggle aria-controls="guestNewPassword" aria-pressed="false" data-show-label="<?=h(guest_auth_translate('show_password'))?>" data-hide-label="<?=h(guest_auth_translate('hide_password'))?>" aria-label="<?=h(guest_auth_translate('show_password'))?>"><?=h(guest_auth_translate('show_password'))?></button>
         </span>
-      </label>
-      <label for="guestPasswordConfirmation"><?=h(guest_auth_translate('password_repeat'))?>
+      </div>
+      <div class="guest-password-field">
+        <label for="guestPasswordConfirmation"><?=h(guest_auth_translate('password_repeat'))?></label>
         <span class="guest-password-control">
-          <input id="guestPasswordConfirmation" type="password" name="password_confirmation" minlength="12" maxlength="72" autocomplete="new-password">
+          <input id="guestPasswordConfirmation" type="password" name="password_confirmation" minlength="8" maxlength="72" autocomplete="new-password">
           <button class="guest-password-toggle" type="button" data-password-toggle aria-controls="guestPasswordConfirmation" aria-pressed="false" data-show-label="<?=h(guest_auth_translate('show_password'))?>" data-hide-label="<?=h(guest_auth_translate('hide_password'))?>" aria-label="<?=h(guest_auth_translate('show_password'))?>"><?=h(guest_auth_translate('show_password'))?></button>
         </span>
-      </label>
+      </div>
     </div>
     <div class="guest-profile-form-actions">
       <button class="button" type="submit"><?=h(guest_auth_translate('save_profile'))?></button>
@@ -381,7 +431,7 @@ include __DIR__ . '/includes/guest-page-header.php';
   </div>
   <section id="guest-vouchers" class="guest-profile-section" aria-labelledby="guest-vouchers-tab" role="tabpanel" tabindex="0">
     <h2 id="guestVouchersTitle"><?=h(guest_auth_translate('vouchers_tab'))?></h2>
-    <p>Voucher yang diklaim tersimpan di akun ini dan hanya dapat digunakan satu kali. Redeem code dari media sosial dapat dimasukkan langsung saat reservasi.</p>
+    <p>Voucher yang diklaim atau diberikan khusus tersimpan di akun ini. Redeem Code khusus dapat langsung dimasukkan saat pemesanan.</p>
     <?php if ($vouchers === []): ?>
       <p>Belum ada Voucher Klaim yang tersedia.</p>
     <?php else: ?>
@@ -389,10 +439,10 @@ include __DIR__ . '/includes/guest-page-header.php';
         if ($audienceVouchers === []) continue;
       ?>
         <div class="guest-voucher-group">
-          <h3><?=$audience === 'new_users' ? 'Khusus user baru (akun dibuat dalam 30 hari terakhir)' : 'Untuk semua user'?></h3>
+          <h3><?=$audience === 'assigned_users' ? 'Voucher khusus untuk akun ini' : ($audience === 'new_users' ? 'Khusus user baru (akun dibuat dalam 30 hari terakhir)' : 'Untuk semua user')?></h3>
           <div class="room-booking-history">
           <?php foreach ($audienceVouchers as $voucher):
-          $voucherClaimed = $voucher['claim_id'] !== null;
+          $voucherClaimed = $voucher['promo_type'] === 'promo_code' || $voucher['claim_id'] !== null;
           $voucherRedeemed = $voucher['redeemed_booking_id'] !== null
             && (
               ($voucher['redeemed_payment_status'] === 'paid' && $voucher['redeemed_booking_status'] === 'confirmed')
@@ -421,7 +471,7 @@ include __DIR__ . '/includes/guest-page-header.php';
             ? 'restaurant.php#order'
             : 'index.php?promo=' . rawurlencode((string)$voucher['code']) . '#booking';
           ?>
-          <article class="room-booking-history-item">
+          <article class="room-booking-history-item" data-voucher-code="<?=h($voucher['code'])?>">
             <div>
               <strong><?=h($voucherClaimed ? $voucher['code'] : ($voucher['applies_to']==='restaurant'?'Voucher restoran':'Voucher reservasi kamar'))?></strong>
               <span>Berlaku untuk <?= $voucher['applies_to']==='restaurant' ? 'pesanan restoran' : 'reservasi kamar' ?></span>
@@ -434,8 +484,8 @@ include __DIR__ . '/includes/guest-page-header.php';
               <?php if ($voucherRedeemed): ?>
                 <span class="room-booking-history-status">Sudah digunakan</span>
               <?php elseif ($voucherClaimed): ?>
-                <span class="room-booking-history-status">Diklaim</span>
-                <a href="<?=h($voucherUseUrl)?>"<?=$guestNavigationTarget?>><?= $voucher['applies_to']==='restaurant' ? 'Gunakan di restoran' : 'Gunakan saat reservasi' ?></a>
+                <span class="room-booking-history-status"><?=$voucher['promo_type']==='promo_code'?'Redeem Code khusus — masukkan saat pemesanan':($voucher['assignment_id'] !== null ? 'Diberikan oleh hotel' : 'Diklaim')?></span>
+                <?php if($voucher['promo_type']!=='promo_code'):?><a href="<?=h($voucherUseUrl)?>"<?=$guestNavigationTarget?>><?= $voucher['applies_to']==='restaurant' ? 'Gunakan di restoran' : 'Gunakan saat reservasi' ?></a><?php endif;?>
               <?php elseif ($voucherQuotaFull): ?>
                 <span class="room-booking-history-status">Kuota habis</span>
               <?php else: ?>
@@ -462,28 +512,33 @@ include __DIR__ . '/includes/guest-page-header.php';
       <div class="room-booking-history">
         <?php foreach ($roomBookings as $roomBooking):
           $bookingPaid = $roomBooking['payment_status'] === 'paid' && $roomBooking['booking_status'] === 'confirmed';
+          $bookingCancelled = $roomBooking['cancellation_status'] === 'cancelled';
+          $specialGreetings = maxone_room_booking_decode_special_greetings_snapshot(
+            is_string($roomBooking['special_greetings_json'] ?? null) ? $roomBooking['special_greetings_json'] : null
+          );
         ?>
           <article class="room-booking-history-item">
             <div>
               <strong><?=h($roomBooking['room_name'] ?: 'Kamar')?></strong>
-              <span><?=h($roomBooking['checkin'])?> – <?=h($roomBooking['checkout'])?> · <?=h($roomBooking['room_count'])?> kamar · <?=h($roomBooking['guests'])?> tamu</span>
+              <span><?=h($roomBooking['checkin'])?> – <?=h($roomBooking['checkout'])?> · <?=h($roomBooking['room_count'])?> kamar · <?=h($roomBooking['guests'])?> tamu (<?=h($roomBooking['adults'])?> dewasa, <?=h($roomBooking['children'])?> anak)</span>
               <span><?= (int)$roomBooking['include_breakfast'] === 1 ? 'Include Breakfast' : 'Room Only' ?><?= (int)$roomBooking['transport_addon'] === 1 ? (maxone_room_transport_has_pickup_details($roomBooking) ? ' · Penjemputan ke hotel' : ' · Antar-jemput pulang-pergi') : '' ?><?= $roomBooking['promo_code_snapshot'] ? ' · Promo '.h($roomBooking['promo_code_snapshot']) : '' ?></span>
-              <?php if ((int)$roomBooking['transport_addon'] === 1 && maxone_room_transport_has_pickup_details($roomBooking)): ?><span>Nama: <?=h($roomBooking['transport_pickup_name'])?><?= (int)($roomBooking['transport_capacity'] ?? 0) > 0 ? ' · Mobil maks. '.(int)$roomBooking['transport_capacity'].' orang' : '' ?> · <?=h((new DateTimeImmutable($roomBooking['checkin']))->format('d/m/Y'))?> pukul <?=h(substr((string)$roomBooking['transport_pickup_time'], 0, 5))?> · <?=h($roomBooking['transport_pickup_address'])?></span><?php endif; ?>
-              <span>Bed: <?=h(maxone_room_bed_preference_label($roomBooking['bed_preference'] !== null ? (string)$roomBooking['bed_preference'] : null))?></span>
+              <?php if ((int)$roomBooking['transport_addon'] === 1 && maxone_room_transport_has_pickup_details($roomBooking)): ?><span>Nama: <?=h($roomBooking['transport_pickup_name'])?><?= !empty($roomBooking['transport_pickup_whatsapp']) ? ' · WhatsApp: '.h($roomBooking['transport_pickup_whatsapp']) : '' ?><?= (int)($roomBooking['transport_capacity'] ?? 0) > 0 ? ' · Mobil maks. '.(int)$roomBooking['transport_capacity'].' orang' : '' ?> · <?=h((new DateTimeImmutable($roomBooking['checkin']))->format('d/m/Y'))?> pukul <?=h(substr((string)$roomBooking['transport_pickup_time'], 0, 5))?> · <?=h($roomBooking['transport_pickup_address'])?></span><?php endif; ?>
+              <?php if ($roomBooking['bed_preference'] !== null): ?><span>Bed: <?=h(maxone_room_bed_preference_label((string)$roomBooking['bed_preference']))?></span><?php endif; ?>
               <?php if ((int)$roomBooking['extra_bed'] === 1): ?><span>Extra bed · <?=h($roomBooking['room_count'])?> kamar</span><?php endif; ?>
-              <span>Preferensi: <?= $roomBooking['room_preference'] === 'smoking' ? 'Smoking' : 'Non-Smoking' ?></span>
+              <?php if ($roomBooking['room_preference'] === 'smoking'): ?><span>Preferensi: Smoking</span><?php endif; ?>
               <?php if ($roomBooking['special_requests']): ?><span>Permintaan khusus: <?=h($roomBooking['special_requests'])?></span><?php endif; ?>
+              <?php if ($specialGreetings !== []): ?><span>Special Greetings: <?=implode(' · ', array_map(static fn(array $option): string => h($option['name']) . (trim((string)($option['note'] ?? '')) !== '' ? ' — Catatan: ' . h($option['note']) : ''), $specialGreetings))?></span><?php endif; ?>
               <span>Invoice <?=h($roomBooking['invoice_number'])?></span>
             </div>
             <div class="room-booking-history-meta">
               <strong>Rp <?=number_format((int)$roomBooking['amount'], 0, ',', '.')?></strong>
-              <span class="room-booking-history-status"><?=$bookingPaid ? 'Lunas' : h($roomPaymentStatusLabels[$roomBooking['payment_status']] ?? 'Status tidak tersedia')?></span>
+              <span class="room-booking-history-status" data-room-booking-status><?=$bookingCancelled ? 'Dibatalkan' : ($bookingPaid ? 'Lunas' : h($roomPaymentStatusLabels[$roomBooking['payment_status']] ?? 'Status tidak tersedia'))?></span>
               <?php if ($bookingPaid): ?>
                 <a href="room-booking-bill.php?invoice=<?=rawurlencode($roomBooking['invoice_number'])?>"<?=$guestNavigationTarget?>>Lihat / cetak bill</a>
-              <?php elseif ($roomBooking['payment_status'] === 'pending' && $roomBooking['payment_provider'] === 'simulation'): ?>
+              <?php elseif (!$bookingCancelled && $roomBooking['payment_status'] === 'pending' && $roomBooking['payment_provider'] === 'simulation'): ?>
                 <a href="room-test-payment.php?invoice=<?=rawurlencode($roomBooking['invoice_number'])?>"<?=$guestNavigationTarget?>>Lanjutkan simulasi lokal</a>
-              <?php elseif ($roomBooking['payment_status'] === 'pending'): ?>
-                <a href="room-payment-status.php?invoice=<?=rawurlencode($roomBooking['invoice_number'])?>"<?=$guestNavigationTarget?>>Cek status pembayaran</a>
+              <?php elseif (!$bookingCancelled && $roomBooking['payment_status'] === 'pending'): ?>
+                <a data-room-booking-payment-action href="room-payment-status.php?invoice=<?=rawurlencode($roomBooking['invoice_number'])?>"<?=$guestNavigationTarget?>>Cek status pembayaran</a>
               <?php endif; ?>
             </div>
           </article>
@@ -549,5 +604,13 @@ include __DIR__ . '/includes/guest-page-header.php';
     if(window.location.hash!==nextTab.hash)history.pushState(null,'',nextTab.hash);
   });
   window.addEventListener('popstate',selectGuestProfileTabFromHash);
+  window.addEventListener('room-pending-payment-cancelled',event=>{
+    document.querySelectorAll('[data-room-booking-invoice]').forEach(booking=>{
+      if(booking.dataset.roomBookingInvoice!==event.detail.invoice)return;
+      const status=booking.querySelector('[data-room-booking-status]');
+      if(status)status.textContent='Dibatalkan';
+      booking.querySelector('[data-room-booking-payment-action]')?.remove();
+    });
+  });
 </script>
 <?php include __DIR__ . '/includes/guest-page-footer.php'; ?>

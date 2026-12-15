@@ -55,12 +55,18 @@ try {
             $search['guests'],
             $search['include_breakfast'],
             $search['transport_addon'],
-            $search['extra_bed']
+            $search['extra_bed'],
+            $search['transport_vehicle'] ?? 'avanza',
+            $search['adults'],
+            null,
+            $search['special_greetings'],
+            $search['special_greetings_notes']
         );
-        $available = $quote['available_rooms'] >= $search['rooms'];
+        $available = $quote['available_rooms'] >= $search['rooms'] && $quote['adult_capacity_ok'];
         availability_response(200, [
             'ok' => true,
             'available' => $available,
+            'adults_allowed' => $quote['adult_capacity_ok'],
             'quote' => $quote,
             'results' => [$quote],
         ]);
@@ -74,6 +80,7 @@ try {
     $roomTypeQuery->execute();
     $results = [];
     $hasBookableRoom = false;
+    $hasAdultCapacity = false;
     foreach ($roomTypeQuery->fetchAll(PDO::FETCH_COLUMN) as $roomTypeId) {
         try {
             $quote = maxone_room_booking_quote(
@@ -86,20 +93,29 @@ try {
                 $search['guests'],
                 $search['include_breakfast'],
                 $search['transport_addon'],
-                $search['extra_bed']
+                $search['extra_bed'],
+                $search['transport_vehicle'] ?? 'avanza',
+                $search['adults'],
+                null,
+                $search['special_greetings'],
+                $search['special_greetings_notes']
             );
         } catch (DomainException $e) {
             error_log('Availability search omitted unbookable room type ' . (int)$roomTypeId . ': ' . $e->getMessage());
             continue;
         }
         $results[] = $quote;
-        if ($quote['available_rooms'] >= $search['rooms']) {
+        if ($quote['adult_capacity_ok']) {
+            $hasAdultCapacity = true;
+        }
+        if ($quote['available_rooms'] >= $search['rooms'] && $quote['adult_capacity_ok']) {
             $hasBookableRoom = true;
         }
     }
     availability_response(200, [
         'ok' => true,
         'available' => $hasBookableRoom,
+        'adults_allowed' => $hasAdultCapacity,
         'results' => $results,
     ]);
 } catch (InvalidArgumentException $e) {

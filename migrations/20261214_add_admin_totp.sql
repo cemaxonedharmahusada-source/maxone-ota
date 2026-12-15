@@ -1,0 +1,7 @@
+USE maxone_ota;
+
+ALTER TABLE admins
+  ADD COLUMN IF NOT EXISTS totp_secret_encrypted TEXT NULL,
+  ADD COLUMN IF NOT EXISTS totp_enabled_at DATETIME NULL,
+  ADD COLUMN IF NOT EXISTS totp_failed_attempts TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS totp_locked_until DATETIME NULL;

@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../config.php';
-admin_only();
+require_once __DIR__ . '/../includes/admin-permissions.php';
+maxone_admin_require_permission($pdo, 'd_edge.manage');
 require_once __DIR__ . '/../includes/integration-settings.php';
 
 function channel_setting_secret(array $existing, string $key, string $field, string $clearField): string
@@ -206,13 +207,15 @@ include __DIR__ . '/layout-header.php';
             <input type="hidden" name="csrf" value="<?=h(csrf())?>">
             <div class="form-group admin-form-wide">
               <label for="cmSyncEnabled">Sinkronisasi D-EDGE</label>
-              <div class="form-check form-switch">
-                <input type="hidden" name="cm_sync_enabled" value="0">
-                <input class="form-check-input" id="cmSyncEnabled" name="cm_sync_enabled" type="checkbox" role="switch" value="1" <?=$syncEnabled ? 'checked' : ''?>>
-                <label class="form-check-label" for="cmSyncEnabled">Aktifkan sinkronisasi D-EDGE</label>
-                <span class="badge <?=$syncEnabled ? 'bg-success' : 'bg-secondary'?>" id="cmSyncEnabledStatus" role="status" aria-live="polite"><?=$syncEnabled ? 'Aktif' : 'Nonaktif'?></span>
+              <div class="admin-checkbox-with-help">
+                <div class="form-check form-switch">
+                  <input type="hidden" name="cm_sync_enabled" value="0">
+                  <input class="form-check-input" id="cmSyncEnabled" name="cm_sync_enabled" type="checkbox" role="switch" value="1" <?=$syncEnabled ? 'checked' : ''?>>
+                  <label class="form-check-label" for="cmSyncEnabled">Aktifkan sinkronisasi D-EDGE</label>
+                  <span class="badge <?=$syncEnabled ? 'bg-success' : 'bg-secondary'?>" id="cmSyncEnabledStatus" role="status" aria-live="polite"><?=$syncEnabled ? 'Aktif' : 'Nonaktif'?></span>
+                </div>
+                <small class="form-text text-muted">Default nonaktif. Saat adapter tersedia, operasi sinkronisasi harus melewati gerbang konfigurasi ini.</small>
               </div>
-              <small class="form-text text-muted">Default nonaktif. Saat adapter tersedia, operasi sinkronisasi harus melewati gerbang konfigurasi ini.</small>
             </div>
             <div class="form-group"><label for="cmMode">Mode D-EDGE</label><select class="form-control" id="cmMode" name="cm_mode" required><option value="sandbox" <?=$channelMode === 'sandbox' ? 'selected' : ''?>>Sandbox</option><option value="live" <?=$channelMode === 'live' ? 'selected' : ''?>>Live</option></select><small class="form-text text-muted">Mode ini belum membuat koneksi sampai adapter tersedia.</small></div>
             <div class="form-group"><label for="cmHotelId">Hotel Code / Property ID</label><input class="form-control" id="cmHotelId" name="cm_hotel_id" maxlength="160" value="<?=h($formValues['cm_hotel_id'] ?? $hotelIdValue)?>"></div>

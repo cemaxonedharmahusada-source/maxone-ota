@@ -10,17 +10,20 @@ $guestUseAvatarCropper = !empty($guestUseAvatarCropper);
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#1494c6">
+  <meta name="theme-color" content="#2978ff">
   <title><?=h($guestPageTitle)?> | MAXONE</title>
   <script>if(localStorage.getItem('maxone-theme')==='dark'){document.documentElement.dataset.theme='dark';}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="stylesheet" href="assets/css/theme.css?v=<?=filemtime(__DIR__ . '/../assets/css/theme.css')?>">
   <link rel="stylesheet" href="assets/css/guest-account.css?v=<?=filemtime(__DIR__ . '/../assets/css/guest-account.css')?>">
+  <link rel="stylesheet" href="assets/css/room-pending-payment.css?v=<?=filemtime(__DIR__ . '/../assets/css/room-pending-payment.css')?>">
   <link rel="stylesheet" href="assets/css/notifications.css?v=<?=filemtime(__DIR__ . '/../assets/css/notifications.css')?>">
   <?php if ($guestUseAvatarCropper): ?><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css"><?php endif; ?>
+  <link rel="stylesheet" href="assets/css/typography.css?v=<?=filemtime(__DIR__ . '/../assets/css/typography.css')?>">
+  <link rel="stylesheet" href="assets/css/mobile-ux.css?v=<?=filemtime(__DIR__ . '/../assets/css/mobile-ux.css')?>">
 </head>
 <body class="guest-account-page<?= $guestBodyClass !== '' ? ' ' . h($guestBodyClass) : '' ?>">
   <?php if (!$guestProfileDrawer): ?>

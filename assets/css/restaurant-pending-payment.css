@@ -1,0 +1,232 @@
+.restaurant-pending-payment {
+  position: fixed;
+  z-index: 80;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 72px);
+  display: grid;
+  width: min(390px, calc(100vw - 32px));
+  max-height: min(72vh, 520px);
+  gap: 10px;
+  overflow: auto;
+  padding: 16px;
+  border: 1px solid rgba(var(--brand-blue-rgb, 41, 120, 255), .24);
+  border-radius: 17px;
+  background: var(--paper, #fff);
+  color: var(--ink, #262626);
+  box-shadow: 0 16px 44px rgba(20, 54, 48, .24);
+}
+
+.restaurant-pending-payment--index {
+  top: max(96px, calc(env(safe-area-inset-top) + 76px));
+  bottom: auto;
+}
+
+.restaurant-pending-payment[hidden] {
+  display: none;
+}
+
+.restaurant-pending-payment.is-visible {
+  animation: restaurantPendingPaymentIn .3s ease-out both;
+}
+
+.restaurant-pending-payment-head,
+.restaurant-pending-payment-summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.restaurant-pending-payment-head p {
+  margin: 0;
+  color: var(--brand-blue, #2978ff);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.restaurant-pending-payment-head strong {
+  color: var(--brand-blue, #2978ff);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.restaurant-pending-payment-summary {
+  align-items: baseline;
+}
+
+.restaurant-pending-payment-summary > strong {
+  font-size: 17px;
+}
+
+.restaurant-pending-payment-summary > span {
+  color: var(--muted, #666);
+  font-size: 9px;
+}
+
+.restaurant-pending-payment-summary b {
+  color: var(--ink, #262626);
+}
+
+.restaurant-pending-payment-items {
+  display: grid;
+  max-height: 100px;
+  gap: 5px;
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.restaurant-pending-payment-items li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted, #666);
+  font-size: 9px;
+}
+
+.restaurant-pending-payment-items strong {
+  color: var(--ink, #262626);
+  white-space: nowrap;
+}
+
+.restaurant-pending-payment-message {
+  margin: 0;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: rgba(var(--brand-blue-rgb, 41, 120, 255), .08);
+  color: var(--ink, #262626);
+  font-size: 9px;
+  line-height: 1.55;
+}
+
+.restaurant-pending-payment-agreement {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: var(--muted, #666);
+  font-size: 10px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.restaurant-pending-payment-agreement input {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--brand-blue, #2978ff);
+}
+
+.restaurant-pending-payment-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.restaurant-pending-payment-actions a,
+.restaurant-pending-payment-actions button {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 10px;
+  border: 1px solid rgba(var(--brand-blue-rgb, 41, 120, 255), .28);
+  border-radius: 10px;
+  background: var(--paper, #fff);
+  color: var(--brand-blue, #2978ff);
+  font: 700 9px Poppins, Arial, sans-serif;
+  text-align: center;
+  cursor: pointer;
+}
+
+.restaurant-pending-payment-actions .restaurant-pending-payment-resume {
+  grid-column: 1 / -1;
+  background: var(--brand-blue, #2978ff);
+  color: #fff;
+}
+
+.restaurant-pending-payment-actions .restaurant-pending-payment-cancel {
+  border-color: rgba(160, 55, 55, .35);
+  color: #9b3232;
+}
+
+.restaurant-pending-payment-actions [hidden] {
+  display: none;
+}
+
+.restaurant-pending-payment-actions button:disabled {
+  cursor: wait;
+  opacity: .65;
+}
+
+.restaurant-pending-payment-toast {
+  position: fixed;
+  z-index: 10001;
+  bottom: 18px;
+  left: 18px;
+  width: min(420px, calc(100% - 36px));
+  padding: 13px 16px;
+  border: 1px solid rgba(var(--brand-blue-rgb, 41, 120, 255), .24);
+  border-radius: 12px;
+  background: var(--paper, #fff);
+  color: var(--ink, #262626);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, .2);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+:root[data-theme="dark"] .restaurant-pending-payment,
+:root[data-theme="dark"] .restaurant-pending-payment-toast {
+  background: #1f1f1f;
+  color: #e6e6e6;
+}
+
+:root[data-theme="dark"] .restaurant-pending-payment-summary > strong,
+:root[data-theme="dark"] .restaurant-pending-payment-summary b,
+:root[data-theme="dark"] .restaurant-pending-payment-items strong,
+:root[data-theme="dark"] .restaurant-pending-payment-message {
+  color: #e6e6e6;
+}
+
+:root[data-theme="dark"] .restaurant-pending-payment-items li,
+:root[data-theme="dark"] .restaurant-pending-payment-summary > span,
+:root[data-theme="dark"] .restaurant-pending-payment-agreement {
+  color: #b7c1c4;
+}
+
+:root[data-theme="dark"] .restaurant-pending-payment-actions a,
+:root[data-theme="dark"] .restaurant-pending-payment-actions button:not(.restaurant-pending-payment-resume) {
+  background: #1f1f1f;
+}
+
+@keyframes restaurantPendingPaymentIn {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 560px) {
+  .restaurant-pending-payment {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 70px);
+    width: calc(100vw - 24px);
+  }
+
+  .restaurant-pending-payment--index {
+    top: max(82px, calc(env(safe-area-inset-top) + 64px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .restaurant-pending-payment.is-visible {
+    animation: none;
+  }
+}

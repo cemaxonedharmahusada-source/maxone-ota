@@ -51,6 +51,14 @@ try {
          LEFT JOIN restaurant_orders restaurant_redeemed ON restaurant_redeemed.id=c.redeemed_restaurant_order_id
          WHERE p.promo_type='voucher_claim'
            AND p.applies_to=?
+           AND (
+             p.audience<>'assigned_users'
+             OR EXISTS (
+               SELECT 1 FROM promo_voucher_assignments assignment
+               WHERE assignment.promo_code_id=p.id
+                 AND assignment.guest_account_id=c.guest_account_id
+             )
+           )
            AND (p.valid_until IS NULL OR DATE_ADD(p.valid_until, INTERVAL 1 MONTH)>=?)
            AND (
              (p.applies_to='room' AND (

@@ -41,7 +41,7 @@ try {
     $pdo->exec(
         'CREATE TABLE promo_codes (
             id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT, promo_type TEXT,
-            audience TEXT NOT NULL DEFAULT \'all_users\', discount_type TEXT,
+            audience TEXT NOT NULL DEFAULT \'all_users\', applies_to TEXT NOT NULL DEFAULT \'room\', discount_type TEXT,
             discount_value INTEGER, maximum_discount_amount INTEGER, valid_from TEXT, valid_until TEXT,
             minimum_transaction_amount INTEGER, total_quota INTEGER, per_account_limit INTEGER, is_active INTEGER
         )'
@@ -91,7 +91,9 @@ try {
     $insert->execute(['VOUCHER_REDEEMED', 'voucher_claim', 'fixed', 1000, null, null, null, 0, null, null, 1]);
     $redeemedPromoId = (int)$pdo->lastInsertId();
     $insert->execute(['NEWONLY', 'voucher_claim', 'fixed', 2000, null, null, null, 0, null, null, 1]);
+    $insert->execute(['NEWCODE', 'promo_code', 'fixed', 2000, null, null, null, 0, null, null, 1]);
     $pdo->exec("UPDATE promo_codes SET audience='new_users' WHERE code='NEWONLY'");
+    $pdo->exec("UPDATE promo_codes SET audience='new_users' WHERE code='NEWCODE'");
 
     $quote = ['room_amount' => 20000, 'total_amount' => 100000];
     promo_test_assert(!maxone_room_booking_guest_is_new($pdo, 11), 'Accounts older than 30 days should not be treated as new.');
@@ -99,9 +101,9 @@ try {
     $valid = maxone_room_booking_apply_promo($pdo, 'VALID25', $quote, 7);
     promo_test_assert($valid['promo_discount_amount'] === 5000, 'Percentage discount should use the room subtotal.');
     promo_test_assert($valid['total_amount'] === 95000, 'Discount should reduce the booking total.');
-    $capped = maxone_room_booking_apply_promo($pdo, 'CAPPED25', $quote, 7);
-    promo_test_assert($capped['promo_discount_amount'] === 3000, 'Percentage discounts should respect the maximum cap.');
-    promo_test_assert($capped['promo_maximum_discount_amount'] === 3000, 'The applied promo should expose its configured cap.');
+    $previouslyCapped = maxone_room_booking_apply_promo($pdo, 'CAPPED25', $quote, 7);
+    promo_test_assert($previouslyCapped['promo_discount_amount'] === 5000, 'Stored legacy caps should not limit percentage discounts.');
+    promo_test_assert(!array_key_exists('promo_maximum_discount_amount', $previouslyCapped), 'Applied promos should not expose a maximum discount cap.');
     promo_test_rejects($pdo, 'FUTURE', 7, $quote, 'promo_not_started');
     promo_test_rejects($pdo, 'EXPIRED', 7, $quote, 'promo_expired');
     promo_test_rejects($pdo, 'MINIMUM', 7, $quote, 'promo_minimum_not_met');
@@ -134,7 +136,7 @@ try {
     promo_test_claim_rejects($pdo, 'VOUCHER', 11, 'voucher_already_claimed');
     promo_test_claim_rejects($pdo, 'VOUCHER', 12, 'promo_total_quota_exceeded');
     $claimedVoucher = maxone_room_booking_apply_promo($pdo, 'VOUCHER', $quote, 11);
-    promo_test_assert($claimedVoucher['promo_discount_amount'] === 2500, 'Claim vouchers should apply their discount cap.');
+    promo_test_assert($claimedVoucher['promo_discount_amount'] === 4000, 'Claim vouchers should apply the full percentage discount.');
     $bookingInsert->execute(['unrelated', 'pending', 'pending', '2099-01-01 00:00:00', 12]);
     $activeBookingId = (int)$pdo->lastInsertId();
     $pdo->prepare('UPDATE promo_claims SET redeemed_booking_id=? WHERE promo_code_id=? AND guest_account_id=?')
@@ -150,6 +152,10 @@ try {
 
     promo_test_claim_rejects($pdo, 'NEWONLY', 11, 'new_user_only');
     promo_test_rejects($pdo, 'NEWONLY', 11, $quote, 'new_user_only');
+    promo_test_rejects($pdo, 'NEWCODE', null, $quote, 'account_required');
+    promo_test_rejects($pdo, 'NEWCODE', 11, $quote, 'new_user_only');
+    $newUserPromoCode = maxone_room_booking_apply_promo($pdo, 'NEWCODE', $quote, 14);
+    promo_test_assert($newUserPromoCode['promo_discount_amount'] === 2000, 'New users should be able to redeem a targeted promo code.');
     promo_test_assert(
         maxone_room_booking_claim_voucher($pdo, 'NEWONLY', 14) === 'NEWONLY',
         'Accounts created within 30 days should be able to claim new-user vouchers.'

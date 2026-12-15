@@ -1,5 +1,5 @@
 .page-loader{display:none;position:fixed;inset:0;z-index:10000;overflow:hidden;opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0);transition:opacity .42s cubic-bezier(.22,.75,.25,1),transform .42s cubic-bezier(.22,.75,.25,1),visibility .42s ease}
-.page-loader:before{position:absolute;z-index:20;top:0;left:0;width:25%;height:3px;content:"";background:#1494c6;animation:page-loader-progress 1.4s ease-in-out infinite}
+.page-loader:before{position:absolute;z-index:20;top:0;left:0;width:25%;height:3px;content:"";background:#2978ff;animation:page-loader-progress 1.4s ease-in-out infinite}
 html.has-page-loader{overflow:hidden}
 html.has-page-loader .page-loader{display:block}
 .page-loader--hidden{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-5px)}
@@ -14,18 +14,17 @@ html.has-page-loader .page-loader{display:block}
 .page-loader--landing .loader-landing-copy{animation-delay:.06s}
 .page-loader--landing .loader-landing-booking{animation-delay:.12s}
 .page-loader--landing .loader-landing-section{animation-delay:.18s}
-.loader-landing-header{position:relative;z-index:1;display:flex;align-items:center;gap:28px;height:76px;padding:0 max(24px,calc((100% - 1160px)/2));background:#1494c6}
+.loader-landing-header{position:relative;z-index:1;display:flex;align-items:center;gap:28px;height:76px;padding:0 max(24px,calc((100% - 1160px)/2));background:#2978ff}
 .loader-brand{width:128px;height:34px;background:rgba(255,255,255,.17)}
 .loader-landing-nav{display:flex;justify-content:center;gap:22px;margin-left:auto}
 .loader-landing-nav .page-skeleton{width:56px;height:9px;background:rgba(255,255,255,.2)}
 .loader-header-button{width:112px;height:34px;border-radius:999px;background:rgba(255,255,255,.2)}
 .loader-header-button.loader-profile-button{width:42px;height:42px;border-radius:50%}
 .loader-language{width:68px}
-.loader-landing-hero{height:510px;padding:102px max(24px,calc((100% - 1160px)/2));background:#1494c6}
+.loader-landing-hero{height:510px;padding:102px max(24px,calc((100% - 1160px)/2));background:#2978ff}
 .loader-landing-copy{width:min(470px,100%);padding-top:35px}
 .loader-eyebrow{width:128px;height:9px;margin-bottom:24px;background:rgba(255,255,255,.22)}
-.loader-hero-title{width:min(420px,90%);height:45px;margin-bottom:11px;background:rgba(255,255,255,.28)}
-.loader-hero-title-short{width:min(330px,75%);margin-bottom:23px}
+.loader-hero-title-image{width:min(460px,100%);aspect-ratio:16/9;margin-bottom:22px;background:rgba(255,255,255,.28)}
 .loader-hero-text{width:min(410px,90%);height:11px;margin-bottom:10px;background:rgba(255,255,255,.18)}
 .loader-hero-text-short{width:min(300px,70%)}
 .loader-hero-actions{display:flex;gap:18px;margin-top:27px}
@@ -46,7 +45,7 @@ html.has-page-loader .page-loader{display:block}
 .loader-admin-menu{width:20px;height:20px;background:#e5ecee}
 .loader-admin-link{width:92px;height:10px;margin-left:auto;background:#e5ecee}
 .loader-admin-link+.loader-admin-link{width:62px;margin-left:0}
-.loader-admin-sidebar{position:absolute;top:0;bottom:0;left:0;width:250px;padding:18px 16px;background:#1494c6}
+.loader-admin-sidebar{position:absolute;top:0;bottom:0;left:0;width:250px;padding:18px 16px;background:#2978ff}
 .loader-admin-brand{width:155px;height:20px;margin:6px 0 34px 12px;background:rgba(255,255,255,.18)}
 .loader-admin-nav{height:39px;margin:9px 0;border-radius:10px;background:rgba(255,255,255,.12)}
 .loader-admin-content{min-height:100vh;margin-left:250px;padding:92px 28px 32px}
@@ -62,7 +61,7 @@ html.has-page-loader .page-loader{display:block}
 
 .page-loader--admin-login{display:grid;place-items:center;padding:24px;background:#f4f4f4}
 .loader-login-card{display:grid;grid-template-columns:1fr 1fr;width:min(900px,100%);min-height:480px;overflow:hidden;border-radius:24px;background:#fff;box-shadow:0 20px 60px rgba(0,0,0,.12)}
-.loader-login-intro{display:flex;flex-direction:column;justify-content:center;padding:48px;background:#1494c6}
+.loader-login-intro{display:flex;flex-direction:column;justify-content:center;padding:48px;background:#2978ff}
 .loader-login-mark{width:46px;height:46px;margin-bottom:42px;border-radius:14px;background:rgba(255,255,255,.22)}
 .loader-login-heading{width:86%;height:28px;margin-bottom:14px;background:rgba(255,255,255,.24)}
 .loader-login-copy{width:100%;height:10px;margin:5px 0;background:rgba(255,255,255,.16)}
@@ -93,7 +92,7 @@ html.has-page-loader .page-loader{display:block}
   .loader-language{width:55px;margin-left:0}
   .loader-landing-hero{height:510px;padding:112px 20px 70px}
   .loader-landing-copy{padding-top:15px}
-  .loader-hero-title{height:37px}
+  .loader-hero-title-image{width:min(360px,100%)}
   .loader-landing-booking{width:calc(100% - 34px);gap:9px;padding:12px}
   .loader-landing-booking .page-skeleton{height:57px}
   .loader-landing-section{width:calc(100% - 34px);margin-top:30px}

@@ -1,0 +1,238 @@
+.room-pending-payment-banner {
+  position: fixed;
+  z-index: 24;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 52px);
+  display: flex;
+  width: min(360px, calc(100vw - 36px));
+  min-height: 230px;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 7px;
+  overflow: visible;
+  padding: 12px 14px;
+  border: 1px solid rgba(var(--brand-blue-rgb, 41,120,255), .25);
+  border-radius: 13px;
+  background: var(--paper, #fff);
+  color: var(--ink, #262626);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .22);
+}
+
+.room-pending-payment-banner[hidden] {
+  display: none;
+}
+
+.room-pending-payment-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.room-pending-payment-kicker {
+  max-width: 55%;
+  margin: 0;
+  color: var(--brand-blue, #2978ff);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  line-height: 1.35;
+}
+
+.room-pending-payment-countdown {
+  margin: 0;
+  color: var(--brand-blue-deep, #2978ff);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: right;
+}
+
+.room-pending-payment-summary {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.room-pending-payment-room {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.room-pending-payment-room span {
+  flex: none;
+  color: var(--muted, #5b666b);
+  font-size: 9px;
+}
+
+.room-pending-payment-room strong {
+  min-width: 0;
+  color: var(--ink, #262626);
+  font: 800 16px/1.25 Poppins, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.room-pending-payment-invoice {
+  color: var(--muted, #5b666b);
+  font-size: 10px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.room-pending-payment-invoice b {
+  color: var(--ink, #262626);
+  font-weight: 700;
+}
+
+.room-pending-payment-message {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(var(--brand-blue-rgb, 41,120,255), .08);
+  color: var(--ink, #262626);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.room-pending-payment-agreement {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: var(--muted, #5b666b);
+  font-size: 10px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.room-pending-payment-agreement-wrap {
+  display: grid;
+  gap: 3px;
+}
+
+.room-pending-payment-agreement input {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--brand-blue, #2978ff);
+}
+
+.room-pending-payment-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.room-pending-payment-actions .button {
+  min-height: 34px;
+  margin: 0;
+  padding: 8px 10px;
+  font-size: 10px;
+}
+
+.room-pending-payment-cancel {
+  min-height: 34px;
+  padding: 7px 9px;
+  border: 1px solid rgba(160, 55, 55, .35);
+  border-radius: 9px;
+  background: transparent;
+  color: #9b3232;
+  font: 700 10px 'Inter', sans-serif;
+  cursor: pointer;
+}
+
+.room-pending-payment-actions button:disabled {
+  cursor: wait;
+  opacity: .65;
+}
+
+.room-pending-payment-banner.is-visible {
+  animation: roomPendingPaymentSlideIn .38s cubic-bezier(.2, .8, .25, 1) both;
+}
+
+.room-pending-payment-toast {
+  position: fixed;
+  z-index: 10001;
+  right: 18px;
+  bottom: 18px;
+  width: min(420px, calc(100% - 36px));
+  padding: 13px 16px;
+  border: 1px solid rgba(var(--brand-blue-rgb, 41,120,255), .24);
+  border-radius: 12px;
+  background: var(--paper, #fff);
+  color: var(--ink, #262626);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, .2);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+:root[data-theme="dark"] .room-pending-payment-banner,
+:root[data-theme="dark"] .room-pending-payment-toast {
+  background: #1f1f1f;
+  color: #e6e6e6;
+}
+
+:root[data-theme="dark"] .room-pending-payment-room strong,
+:root[data-theme="dark"] .room-pending-payment-invoice b {
+  color: #e6e6e6;
+}
+
+:root[data-theme="dark"] .room-pending-payment-kicker,
+:root[data-theme="dark"] .room-pending-payment-countdown {
+  color: #2978ff;
+}
+
+:root[data-theme="dark"] .room-pending-payment-room span,
+:root[data-theme="dark"] .room-pending-payment-invoice {
+  color: #b7c1c4;
+}
+
+:root[data-theme="dark"] .room-pending-payment-message {
+  color: #e6e6e6;
+}
+
+@keyframes roomPendingPaymentSlideIn {
+  from {
+    transform: translateX(calc(100% + 24px));
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 650px) {
+  .room-pending-payment-banner {
+    right: max(14px, env(safe-area-inset-right));
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 50px);
+    width: min(360px, calc(100vw - 28px));
+    min-height: 220px;
+    padding: 10px 12px;
+  }
+
+  .room-pending-payment-actions {
+    gap: 6px;
+  }
+}
+
+@media (max-width: 360px) {
+  .room-pending-payment-room strong {
+    font-size: 14px;
+  }
+
+  .room-pending-payment-actions .button,
+  .room-pending-payment-cancel {
+    padding-right: 5px;
+    padding-left: 5px;
+    font-size: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room-pending-payment-banner.is-visible {
+    animation: none;
+  }
+}

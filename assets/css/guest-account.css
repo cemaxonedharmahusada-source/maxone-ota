@@ -1,7 +1,7 @@
 .guest-account-page{display:flex;min-height:100vh;flex-direction:column;background:var(--paper);color:var(--ink)}
 .guest-account-topbar{position:relative;top:auto;left:auto;z-index:1;display:flex;width:100%;height:auto;min-height:72px;align-items:center;justify-content:space-between;gap:16px;padding:12px clamp(18px,4vw,48px);border:0;background:var(--deep);color:#fff}
-.guest-account-brand{font:800 16px/1.2 Manrope,sans-serif;letter-spacing:.04em}
-.guest-account-brand span{display:block;margin-top:4px;font:500 9px/1.2 'DM Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.72}
+.guest-account-brand{font:800 16px/1.2 Poppins,sans-serif;letter-spacing:.04em}
+.guest-account-brand span{display:block;margin-top:4px;font:500 9px/1.2 'Inter',sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.72}
 .guest-account-topbar-actions{display:flex;align-items:center;gap:14px}
 .guest-account-back-top{margin-right:auto}
 .guest-account-theme{min-height:36px;padding:7px 11px;font-size:10px}
@@ -15,6 +15,7 @@
 .guest-account-intro{margin:0 0 24px;color:var(--muted);font-size:13px;line-height:1.65}
 .guest-account-form{display:grid;gap:15px}
 .guest-account-form label{display:grid;min-width:0;gap:7px;color:var(--ink);font-size:11px;font-weight:700}
+.guest-password-field{display:grid;min-width:0;gap:7px}
 .guest-account-form input,.guest-account-form textarea{min-width:0;width:100%;padding:12px 13px;border:1px solid #d5e1e4;border-radius:10px;background:#fff;color:#262626;font-size:13px}
 .guest-password-control{position:relative;display:block;min-width:0}
 .guest-password-control input{padding-right:5.5rem}
@@ -25,6 +26,19 @@
 .guest-account-form select:focus{border-color:var(--brand-blue);outline:0;box-shadow:0 0 0 3px rgba(var(--brand-blue-rgb),.13)}
 .guest-phone-controls{display:grid;grid-template-columns:minmax(128px,42%) minmax(0,1fr);gap:8px}
 .guest-phone-controls input,.guest-phone-controls select{min-width:0}
+.guest-account-form .guest-phone-field{display:grid;gap:7px;min-width:0;color:var(--ink);font-size:11px;font-weight:700}
+.guest-phone-label{color:inherit}
+.guest-phone-controls-with-send{grid-template-columns:minmax(0,1fr) auto;align-items:start}
+.guest-phone-controls-registration{grid-template-columns:74px minmax(0,1fr) auto}
+.guest-phone-send-button{width:auto!important;min-width:76px;min-height:44px!important;margin:0!important;padding:10px 12px;white-space:nowrap}
+.guest-phone-consent-note{margin:0;color:var(--muted);font-size:10px;line-height:1.5}
+.guest-phone-country-select{position:relative;display:block;min-width:0}
+.guest-phone-country-toggle{width:100%;min-height:44px;padding:10px;border:1px solid #d5e1e4;border-radius:10px;background:#fff;color:#262626;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.guest-phone-country-toggle:focus-visible,.guest-phone-country-option:focus-visible{outline:2px solid var(--brand-blue);outline-offset:2px}
+.guest-phone-country-menu{position:absolute;top:calc(100% + 5px);left:0;z-index:30;display:grid;width:min(280px,80vw);max-height:240px;overflow:auto;padding:5px;border:1px solid #d5e1e4;border-radius:10px;background:#fff;box-shadow:0 12px 30px rgba(0,0,0,.18)}
+.guest-phone-country-menu[hidden]{display:none}
+.guest-phone-country-option{width:100%;padding:8px 10px;border:0;border-radius:6px;background:transparent;color:#262626;font:inherit;font-size:11px;text-align:left;cursor:pointer}
+.guest-phone-country-option:hover,.guest-phone-country-option[aria-checked="true"]{background:rgba(var(--brand-blue-rgb),.1);color:var(--brand-blue-deep)}
 .guest-account-form textarea{min-height:86px;resize:vertical}
 .guest-account-form .button{width:100%;min-height:46px;margin-top:3px}
 .guest-account-message{margin:0 0 16px;padding:11px 13px;border:1px solid #f1c7c7;border-radius:10px;background:#fff1f1;color:#8e2d2d;font-size:12px;line-height:1.5}
@@ -39,7 +53,7 @@
 .guest-profile-summary-avatar img{width:100%;height:100%;object-fit:cover}
 .guest-profile-summary-avatar svg{width:38px;height:38px;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 .guest-profile-summary-details{display:grid;gap:4px;min-width:0}
-.guest-profile-summary-details h2{margin:0 0 2px;color:var(--ink);font:700 16px/1.3 Manrope,sans-serif;overflow-wrap:anywhere}
+.guest-profile-summary-details h2{margin:0 0 2px;color:var(--ink);font:700 16px/1.3 Poppins,sans-serif;overflow-wrap:anywhere}
 .guest-profile-summary-details p{margin:0;color:var(--muted);font-size:11px;line-height:1.45;overflow-wrap:anywhere}
 .guest-profile-edit-button{grid-column:2;justify-self:start;min-height:40px;padding:9px 16px}
 .guest-profile-avatar-field{grid-column:1/-1}
@@ -56,7 +70,7 @@
 .guest-avatar-crop-dialog{width:min(560px,calc(100vw - 28px));max-height:90vh;padding:0;border:1px solid rgba(var(--brand-blue-rgb),.2);border-radius:18px;background:var(--paper);color:var(--ink);box-shadow:0 24px 80px rgba(0,0,0,.4)}
 .guest-avatar-crop-dialog::backdrop{background:rgba(0,0,0,.68);backdrop-filter:blur(4px)}
 .guest-avatar-crop-box{display:grid;gap:16px;padding:20px}
-.guest-avatar-crop-box h2{margin:0;font:700 18px/1.3 Manrope,sans-serif}
+.guest-avatar-crop-box h2{margin:0;font:700 18px/1.3 Poppins,sans-serif}
 .guest-avatar-crop-viewport{height:min(58vh,460px);min-height:230px;overflow:hidden;background:#171717}
 .guest-avatar-crop-viewport img{display:block;max-width:100%}
 .guest-avatar-crop-actions{display:flex;justify-content:flex-end;gap:10px}
@@ -65,10 +79,10 @@
 body.guest-profile-drawer-page .guest-account-main{padding:18px 14px 26px}
 body.guest-profile-drawer-page .guest-account-shell{margin:auto}
 .guest-profile-section{margin-top:22px;padding-top:22px;border-top:1px solid rgba(var(--brand-blue-rgb),.15)}
-.guest-profile-section h2{margin:0 0 8px;color:var(--ink);font:700 17px/1.3 Manrope,sans-serif}
+.guest-profile-section h2{margin:0 0 8px;color:var(--ink);font:700 17px/1.3 Poppins,sans-serif}
 .guest-profile-section p{margin:0;color:var(--muted);font-size:12px;line-height:1.65}
 .guest-voucher-group{margin-top:18px}
-.guest-voucher-group h3{margin:0;color:var(--ink);font:700 13px/1.4 Manrope,sans-serif}
+.guest-voucher-group h3{margin:0;color:var(--ink);font:700 13px/1.4 Poppins,sans-serif}
 .guest-profile-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:22px}
 .guest-profile-actions .button{min-height:42px}
 .guest-logout-form{margin:0}
@@ -78,10 +92,12 @@ body.guest-profile-drawer-page .guest-account-shell{margin:auto}
 :root[data-theme="dark"] .guest-account-card h1,:root[data-theme="dark"] .guest-profile-section h2,:root[data-theme="dark"] .guest-account-form label{color:#e6e6e6}
 :root[data-theme="dark"] .guest-voucher-group h3{color:#e6e6e6}
 :root[data-theme="dark"] .guest-account-form input,:root[data-theme="dark"] .guest-account-form textarea,:root[data-theme="dark"] .guest-account-form select{border-color:#4b4b4b;background:#1f1f1f;color:#e6e6e6}
-:root[data-theme="dark"] .guest-password-toggle{color:#1494c6}
-:root[data-theme="dark"] .guest-account-links a,:root[data-theme="dark"] .guest-account-card a,:root[data-theme="dark"] .guest-logout-button{color:#1494c6}
+:root[data-theme="dark"] .guest-password-toggle{color:#2978ff}
+:root[data-theme="dark"] .guest-account-links a,:root[data-theme="dark"] .guest-account-card a,:root[data-theme="dark"] .guest-logout-button{color:#2978ff}
 :root[data-theme="dark"] .guest-account-message{border-color:#754444;background:#382326;color:#ffd9d9}
 :root[data-theme="dark"] .guest-account-success{border-color:#315c48;background:#1b3429;color:#b9e8cf}
+:root[data-theme="dark"] .guest-phone-country-toggle,:root[data-theme="dark"] .guest-phone-country-menu{border-color:#4b4b4b;background:#1f1f1f;color:#e6e6e6}
+:root[data-theme="dark"] .guest-phone-country-option{color:#e6e6e6}
 .room-booking-history{display:grid;gap:10px;margin-top:14px}
 .room-booking-history-item{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:14px;border:1px solid rgba(var(--brand-blue-rgb),.15);border-radius:12px;background:rgba(255,255,255,.55)}
 .room-booking-history-item>div,.room-booking-history-meta{display:grid;gap:5px}
@@ -95,22 +111,22 @@ body.guest-profile-drawer-page .guest-account-shell{margin:auto}
 .room-document-heading-copy{display:grid;min-width:0;gap:20px}
 .room-document-brand{display:flex;min-width:0;align-items:center;gap:16px}
 .room-document-logo{display:block;width:auto;max-width:150px;height:auto;max-height:64px;object-fit:contain}
-.room-document-hotel-name{margin:0 0 4px;color:var(--ink);font:800 13px/1.35 Manrope,sans-serif}
+.room-document-hotel-name{margin:0 0 4px;color:var(--ink);font:800 13px/1.35 Poppins,sans-serif}
 .room-document-hotel-contact{margin:0;color:var(--muted);font-size:10px;line-height:1.55;overflow-wrap:anywhere}
 .room-document-title{padding-top:17px;border-top:1px solid rgba(var(--brand-blue-rgb),.16)}
 .room-document-kicker{margin:0 0 5px;color:var(--brand-blue);font-size:9px;font-weight:800;letter-spacing:.16em}
-.room-document-title h1{margin:0;color:var(--ink);font:800 clamp(25px,4vw,34px)/1.15 Manrope,sans-serif;letter-spacing:-.04em}
+.room-document-title h1{margin:0;color:var(--ink);font:800 clamp(25px,4vw,34px)/1.15 Poppins,sans-serif;letter-spacing:-.04em}
 .room-document-subtitle{margin:7px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
 .room-document-reference{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0 0 24px;padding:15px 18px;border:1px solid rgba(var(--brand-blue-rgb),.16);border-radius:12px;background:rgba(var(--brand-blue-rgb),.04)}
 .room-document-reference>div{display:grid;gap:5px;min-width:0}
 .room-document-reference span{color:var(--muted);font-size:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
 .room-document-reference strong{color:var(--ink);font-size:12px;overflow-wrap:anywhere}
 .room-document-section{margin-top:22px}
-.room-document-section-title{margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid rgba(var(--brand-blue-rgb),.16);color:var(--ink);font:800 14px/1.35 Manrope,sans-serif}
+.room-document-section-title{margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid rgba(var(--brand-blue-rgb),.16);color:var(--ink);font:800 14px/1.35 Poppins,sans-serif}
 .room-document-payment-section{margin-top:20px}
 .room-transport-whatsapp-notice{display:grid;gap:10px;margin:0 0 22px;padding:22px;border:1px solid #9ed5b5;border-left:6px solid #27814f;border-radius:16px;background:#edf8f1;color:#214d32;box-shadow:0 10px 28px rgba(39,129,79,.12)}
 .room-transport-notice-kicker{font-size:10px;font-weight:800;letter-spacing:.12em}
-.room-transport-whatsapp-notice h2{margin:0;font:800 clamp(18px,3vw,24px)/1.25 Manrope,sans-serif}
+.room-transport-whatsapp-notice h2{margin:0;font:800 clamp(18px,3vw,24px)/1.25 Poppins,sans-serif}
 .room-transport-whatsapp-notice p{margin:0;font-size:12px;line-height:1.55}
 .room-transport-whatsapp-notice .button{width:max-content;max-width:100%;margin-top:4px}
 .room-transport-whatsapp-notice .button span{margin-left:7px}
@@ -160,7 +176,7 @@ body.guest-profile-drawer-page .guest-account-shell{margin:auto}
   body.room-document-page .room-document-section-title{break-after:avoid;page-break-after:avoid}
   body.room-document-page .room-document-table thead{display:table-header-group}
 }
-@media(max-width:520px){.guest-account-topbar{min-height:64px;padding:10px 15px}.guest-account-topbar-actions{gap:8px}.guest-account-theme{padding:7px 9px}.guest-account-back{font-size:10px}.guest-profile-heading{display:block}.guest-profile-actions{align-items:stretch;flex-direction:column}.guest-logout-form,.guest-logout-button{width:100%}.guest-phone-controls{grid-template-columns:minmax(118px,45%) minmax(0,1fr);gap:6px}}
+@media(max-width:520px){.guest-account-topbar{min-height:64px;padding:10px 15px}.guest-account-topbar-actions{gap:8px}.guest-account-theme{padding:7px 9px}.guest-account-back{font-size:10px}.guest-profile-heading{display:block}.guest-profile-actions{align-items:stretch;flex-direction:column}.guest-logout-form,.guest-logout-button{width:100%}.guest-phone-controls{grid-template-columns:minmax(0,1fr) auto;gap:6px}.guest-phone-controls-registration{grid-template-columns:68px minmax(0,1fr) auto}.guest-phone-send-button{min-width:68px;padding:9px 8px;font-size:10px}}
 .guest-account-shell-wide{width:min(920px,100%)}
 .guest-profile-nav{position:sticky;top:10px;z-index:5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 22px;padding:6px;border:1px solid rgba(var(--brand-blue-rgb),.14);border-radius:14px;background:rgba(255,255,255,.92);box-shadow:0 8px 24px rgba(0,0,0,.07);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .guest-profile-nav a{display:flex;min-width:0;min-height:44px;align-items:center;justify-content:center;padding:9px 12px;border-radius:10px;color:var(--muted);font-size:12px;font-weight:700;text-align:center;text-decoration:none;transition:background .18s ease,color .18s ease,box-shadow .18s ease}
@@ -179,7 +195,7 @@ body.guest-profile-drawer-page .guest-account-shell{margin:auto}
 .guest-profile-form[hidden],.guest-profile-section[hidden]{display:none!important}
 :root[data-theme="dark"] .guest-profile-nav,:root[data-theme="dark"] .guest-profile-form,:root[data-theme="dark"] .guest-profile-section,:root[data-theme="dark"] .guest-profile-summary{border-color:#4b4b4b;background:#242424}
 :root[data-theme="dark"] .guest-profile-summary-details h2{color:#e6e6e6}
-:root[data-theme="dark"] .guest-profile-edit-cancel{color:#1494c6}
+:root[data-theme="dark"] .guest-profile-edit-cancel{color:#2978ff}
 :root[data-theme="dark"] .guest-profile-nav a.is-active,:root[data-theme="dark"] .guest-profile-nav a:focus-visible{background:var(--brand-blue);color:#fff}
 @media(max-width:620px){
   .guest-profile-nav{gap:4px;padding:5px}

@@ -15,7 +15,7 @@ Dokumen ini menggunakan `AI_HOLD_30MIN_FINAL_REVIEW.md` dan `AI_IMPLEMENTATION_R
 | **Belum diverifikasi** | Status runtime terkini di luar pemeriksaan sebelumnya, audit hardcoded-secret seluruh project/`.env`, penggunaan kedua SQLite, apakah password awal admin masih aktif, ketersediaan HTTPS callback publik dan hasil callback DOKU end-to-end. |
 | **Belum disetujui/dilakukan pada tahap ini** | Mengubah source, schema/data DB, menjalankan migration, mengubah konfigurasi, membuat task, membuat transaksi DOKU, atau menghosting website. Izin memakai `maxone_ota` sebagai lingkungan lokal tidak mengizinkan penghapusan/reset data. |
 
-Database lokal `maxone_ota` adalah target eksperimen yang disetujui untuk tahap implementasi berikutnya; tidak ada kewajiban membuat staging lebih dahulu. Karena DB berisi data operasional, backup penuh wajib dibuat sebelum perubahan berisiko. Restore-check ke schema/instance terpisah tetap direkomendasikan untuk membuktikan backup dapat dipulihkan, tetapi bukan prasyarat untuk memulai eksperimen non-destruktif pada `maxone_ota`.
+Keputusan terbaru pengguna menggantikan batasan pada readiness report terdahulu yang melarang tes terhadap database aktif: database lokal `maxone_ota` adalah target eksperimen yang disetujui; tidak ada kewajiban membuat staging lebih dahulu. Temuan readiness lain (backup, permission, callback, legacy dan Task Scheduler) tetap berlaku kecuali diverifikasi ulang. Karena DB berisi data operasional, backup penuh wajib dibuat sebelum perubahan berisiko. Restore-check ke schema/instance terpisah tetap direkomendasikan untuk membuktikan backup dapat dipulihkan, tetapi bukan prasyarat untuk memulai eksperimen non-destruktif pada `maxone_ota`.
 
 ## 1. Tahapan Pekerjaan
 
@@ -172,7 +172,7 @@ Urutan yang direncanakan:
   - `data\maxone.sqlite` tidak tercakup aturan SQLite di `database\.gitignore`; berpotensi ikut masuk Git.
   - `uploads\` (20 file, termasuk PDF) dan `assets\uploads\` tidak diabaikan pada root `.gitignore`.
   - Belum ada aturan untuk folder backup/dump, cache, tmp, log, atau file archive. Backup harus tetap berada di luar repo.
-  - `config.php` tidak diabaikan dan perlu pemeriksaan secret sebelum staging. `config\payment.php`/`channel_manager.php` harus ditinjau sebelum di-commit karena memuat konfigurasi sensitif.
+  - `config.php` tidak diabaikan dan perlu pemeriksaan secret sebelum Git. `config\payment.php`/`channel_manager.php` harus ditinjau sebelum di-commit karena memuat konfigurasi sensitif.
   - Jangan menambah aturan global `*.sql`: `database.sql`, `database\schema.sql`, dan migrations adalah file schema/source yang perlu dipertahankan. Dump disimpan di luar repo atau di direktori backup yang dikecualikan.
 - Cache/tmp/log tidak ditemukan saat pemeriksaan; tambahkan aturan pencegahan agar artefak berikutnya tidak masuk baseline.
 - Pemeriksaan read-only berbasis pola pada `config.php` dan file PHP dalam `config\` dilakukan tanpa mencetak string literal. Hit pada `config.php:22` adalah pemeriksaan CSRF; hit pada `config\channel_manager.php:96` menggunakan konstanta; hit pada `config\payment.php:130,149,154,164` mengambil konfigurasi/profile runtime, bukan menunjukkan secret literal pada baris tersebut. Ini bukan audit seluruh source/`.env` dan bukan bukti semua credential aman. Sebelum Git, lakukan review menyeluruh lokal tanpa mencetak value; catat hanya file/line dan status temuan yang telah disamarkan.
@@ -330,7 +330,7 @@ schtasks.exe /Query /TN '\MAXONE-OTA-Expire-Room-Holds' /V /FO LIST
 
 | Risiko | Dampak | Mitigasi |
 |---|---|---|
-| Backup tidak lengkap atau tidak dapat dipulihkan | Kehilangan data booking, payment config, upload atau key | Backup penuh + dump SQL + escrow secret; hash dan restore test wajib sebelum migration. |
+| Backup tidak lengkap atau tidak dapat dipulihkan | Kehilangan data booking, payment config, upload atau key | Backup penuh + dump SQL + escrow secret; hash/validasi wajib sebelum perubahan berisiko; restore test direkomendasikan sebelum migration berisiko tinggi. |
 | Restore/test salah sasaran | Database aktif tertimpa atau data operasional rusak | Jangan menjalankan reset/drop; cek host/schema sebelum command; restore-check hanya ke target terisolasi; backup sebelum perubahan berisiko. |
 | Secret masuk Git | Kebocoran berlanjut di seluruh history | Audit `.gitignore`, `git check-ignore`, dry-run `git add -n`, review staged diff. |
 | `config/.integration-key` tidak cocok dengan dump | Konfigurasi encrypted tidak bisa dipulihkan | Catat pasangan snapshot/key melalui secret custodian; verifikasi dekripsi pada restore-check terisolasi. |

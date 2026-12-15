@@ -12,6 +12,179 @@ class RoomPromoUnavailableException extends RuntimeException
     }
 }
 
+function maxone_room_booking_special_greetings_defaults(): array
+{
+    return [
+        'cake' => [
+            'id' => 'cake',
+            'name' => 'Cake',
+            'description' => 'Kue untuk melengkapi kejutan spesial di kamar.',
+            'price' => 0,
+            'active' => false,
+            'sort_order' => 10,
+        ],
+        'art_towel' => [
+            'id' => 'art_towel',
+            'name' => 'Art Towel',
+            'description' => 'Dekorasi handuk artistik yang disiapkan di kamar.',
+            'price' => 0,
+            'active' => false,
+            'sort_order' => 20,
+        ],
+        'mirror_message' => [
+            'id' => 'mirror_message',
+            'name' => 'Tulisan di Kaca',
+            'description' => 'Ucapan khusus yang ditulis pada kaca kamar.',
+            'price' => 0,
+            'active' => false,
+            'sort_order' => 30,
+        ],
+    ];
+}
+
+function maxone_room_booking_special_greetings_limit(): int
+{
+    return 50;
+}
+
+function maxone_room_booking_special_greetings_catalog(?string $storedOptions): array
+{
+    $options = $storedOptions === null || $storedOptions === ''
+        ? maxone_room_booking_special_greetings_defaults()
+        : json_decode($storedOptions, true, 512, JSON_THROW_ON_ERROR);
+    if (!is_array($options) || count($options) > maxone_room_booking_special_greetings_limit()) {
+        throw new RuntimeException('Konfigurasi Special Greetings tidak valid.');
+    }
+
+    $catalog = [];
+    foreach ($options as $id => $option) {
+        if (!is_string($id)
+            || preg_match('/^[a-z][a-z0-9_-]{1,39}$/D', $id) !== 1
+            || !is_array($option)
+            || (isset($option['id']) && (!is_string($option['id']) || $option['id'] !== $id))
+            || !is_string($option['name'] ?? null)
+            || !is_string($option['description'] ?? null)
+            || !is_int($option['price'] ?? null)
+            || !is_bool($option['active'] ?? null)
+            || (isset($option['sort_order']) && !is_int($option['sort_order']))) {
+            throw new RuntimeException('Konfigurasi opsi Special Greetings tidak valid.');
+        }
+        $name = trim($option['name']);
+        $description = trim($option['description']);
+        $sortOrder = $option['sort_order'] ?? (maxone_room_booking_special_greetings_defaults()[$id]['sort_order'] ?? 0);
+        if ($name === '' || mb_strlen($name) > 80 || preg_match('/[\x00-\x1F\x7F]/', $name)
+            || $description === '' || mb_strlen($description) > 500
+            || preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', $description)
+            || $option['price'] < 0 || $option['price'] > 999999999999
+            || !is_int($sortOrder) || $sortOrder < 0 || $sortOrder > 9999) {
+            throw new RuntimeException('Konfigurasi nama, deskripsi, atau harga Special Greetings tidak valid.');
+        }
+        $catalog[$id] = [
+            'id' => $id,
+            'name' => $name,
+            'description' => $description,
+            'price' => $option['price'],
+            'active' => $option['active'],
+            'sort_order' => $sortOrder,
+        ];
+    }
+
+    uasort($catalog, static fn(array $left, array $right): int =>
+        ($left['sort_order'] <=> $right['sort_order']) ?: strcmp($left['id'], $right['id'])
+    );
+
+    return $catalog;
+}
+
+function maxone_room_booking_special_greetings_options(?string $storedOptions): array
+{
+    return array_values(array_filter(
+        maxone_room_booking_special_greetings_catalog($storedOptions),
+        static fn(array $option): bool => $option['active']
+    ));
+}
+
+function maxone_room_booking_parse_special_greetings_notes($notes, array $selectedIds): array
+{
+    if (!is_array($notes) || count($notes) > maxone_room_booking_special_greetings_limit()) {
+        throw new InvalidArgumentException('Catatan Special Greetings tidak valid.');
+    }
+
+    $normalizedNotes = [];
+    foreach ($notes as $id => $noteValue) {
+        if (!is_string($id)
+            || preg_match('/^[a-z][a-z0-9_-]{1,39}$/D', $id) !== 1
+            || !in_array($id, $selectedIds, true)
+            || !is_string($noteValue)) {
+            throw new InvalidArgumentException('Catatan Special Greetings tidak valid.');
+        }
+        $note = preg_replace('/\s*\n\s*/', ' ', str_replace(["\r\n", "\r"], "\n", trim($noteValue)));
+        if (!is_string($note)) {
+            throw new InvalidArgumentException('Catatan Special Greetings tidak valid.');
+        }
+        if (mb_strlen($note) > 250 || preg_match('/[\x00-\x09\x0B\x0C\x0E-\x1F\x7F]/', $note) === 1) {
+            throw new InvalidArgumentException('Catatan Special Greetings terlalu panjang atau berisi karakter tidak valid.');
+        }
+        if ($note !== '') {
+            $normalizedNotes[$id] = $note;
+        }
+    }
+
+    return $normalizedNotes;
+}
+
+function maxone_room_booking_decode_special_greetings_snapshot(?string $snapshot): array
+{
+    if ($snapshot === null || $snapshot === '') {
+        return [];
+    }
+    $decoded = json_decode($snapshot, false, 512, JSON_THROW_ON_ERROR);
+    if (!is_array($decoded) || count($decoded) > maxone_room_booking_special_greetings_limit()) {
+        throw new RuntimeException('Snapshot Special Greetings reservasi tidak valid.');
+    }
+    $items = [];
+    $seenIds = [];
+    foreach ($decoded as $option) {
+        if (!$option instanceof stdClass) {
+            throw new RuntimeException('Snapshot Special Greetings reservasi tidak valid.');
+        }
+        $item = (array)$option;
+        if (!is_string($item['id'] ?? null)
+            || preg_match('/^[a-z][a-z0-9_-]{1,39}$/D', $item['id']) !== 1
+            || isset($seenIds[$item['id']])
+            || !is_string($item['name'] ?? null)
+            || trim($item['name']) === ''
+            || !is_string($item['description'] ?? null)
+            || !is_int($item['price'] ?? null)
+            || !is_int($item['quantity'] ?? null)
+            || !is_int($item['amount'] ?? null)
+            || (isset($item['note']) && !is_string($item['note']))
+            || $item['price'] < 0
+            || $item['price'] > 999999999999
+            || $item['quantity'] < 1
+            || $item['quantity'] > 102
+            || $item['amount'] !== $item['price'] * $item['quantity']) {
+            throw new RuntimeException('Snapshot Special Greetings reservasi tidak valid.');
+        }
+        $note = preg_replace(
+            '/\s*\n\s*/',
+            ' ',
+            str_replace(["\r\n", "\r"], "\n", trim((string)($item['note'] ?? '')))
+        );
+        if (!is_string($note)) {
+            throw new RuntimeException('Snapshot Special Greetings reservasi tidak valid.');
+        }
+        if (mb_strlen($note) > 250 || preg_match('/[\x00-\x09\x0B\x0C\x0E-\x1F\x7F]/', $note) === 1) {
+            throw new RuntimeException('Snapshot Special Greetings reservasi tidak valid.');
+        }
+        $item['note'] = $note;
+        $seenIds[$item['id']] = true;
+        $items[] = $item;
+    }
+
+    return $items;
+}
+
 function maxone_room_booking_guest_is_new(PDO $pdo, int $guestAccountId): bool
 {
     if ($guestAccountId < 1) {
@@ -34,6 +207,15 @@ function maxone_room_booking_guest_is_new(PDO $pdo, int $guestAccountId): bool
     return $query->fetchColumn() !== false;
 }
 
+function maxone_guest_voucher_is_assigned(PDO $pdo, int $promoCodeId, int $guestAccountId): bool
+{
+    $query = $pdo->prepare(
+        'SELECT id FROM promo_voucher_assignments WHERE promo_code_id=? AND guest_account_id=? LIMIT 1'
+    );
+    $query->execute([$promoCodeId, $guestAccountId]);
+    return $query->fetchColumn() !== false;
+}
+
 function maxone_room_booking_claim_voucher(PDO $pdo, string $code, int $guestAccountId): string
 {
     $code = strtoupper(trim($code));
@@ -52,6 +234,12 @@ function maxone_room_booking_claim_voucher(PDO $pdo, string $code, int $guestAcc
         $promo = $promoQuery->fetch();
         if (!is_array($promo) || (int)$promo['is_active'] !== 1 || $promo['promo_type'] !== 'voucher_claim') {
             throw new RoomPromoUnavailableException('Voucher klaim tidak ditemukan atau tidak aktif.');
+        }
+        if ($promo['audience'] === 'assigned_users') {
+            throw new RoomPromoUnavailableException(
+                'Voucher khusus hanya diberikan melalui akun tamu yang dipilih.',
+                'voucher_assigned_only'
+            );
         }
         if ($promo['audience'] === 'new_users' && !maxone_room_booking_guest_is_new($pdo, $guestAccountId)) {
             throw new RoomPromoUnavailableException(
@@ -131,11 +319,39 @@ function maxone_room_transport_pickup_coordinates_from_pin(string $mapsPin): ?ar
     return ['lat' => $latitude, 'lng' => $longitude];
 }
 
+function maxone_room_transport_pickup_whatsapp_number(string $countryCode, string $nationalNumber): ?string
+{
+    $countryCodes = [
+        '+1', '+7', '+27', '+31', '+33', '+34', '+39', '+41', '+44', '+49',
+        '+60', '+61', '+62', '+63', '+64', '+65', '+66', '+81', '+82', '+84',
+        '+86', '+91', '+95', '+673', '+852', '+855', '+856', '+886', '+966', '+971',
+    ];
+    if (!in_array($countryCode, $countryCodes, true)
+        || strlen($nationalNumber) > 24
+        || preg_match('/^[0-9 .()-]{5,24}$/D', $nationalNumber) !== 1) {
+        return null;
+    }
+
+    $nationalDigits = preg_replace('/\D+/', '', $nationalNumber);
+    if (!is_string($nationalDigits)) {
+        return null;
+    }
+    $nationalDigits = ltrim($nationalDigits, '0');
+    $internationalDigits = substr($countryCode, 1) . $nationalDigits;
+    if (preg_match('/^[1-9][0-9]{7,14}$/D', $internationalDigits) !== 1) {
+        return null;
+    }
+
+    return '+' . $internationalDigits;
+}
+
 function maxone_room_booking_parse_request(array $request): array
 {
     $checkin = $request['checkin'] ?? null;
     $checkout = $request['checkout'] ?? null;
     $guests = filter_var($request['guests'] ?? null, FILTER_VALIDATE_INT);
+    $adults = filter_var($request['adults'] ?? $request['guests'] ?? null, FILTER_VALIDATE_INT);
+    $children = filter_var($request['children'] ?? 0, FILTER_VALIDATE_INT);
     $rooms = filter_var($request['rooms'] ?? 1, FILTER_VALIDATE_INT);
     $roomTypeValue = $request['room_type'] ?? null;
     $roomType = $roomTypeValue === null || $roomTypeValue === ''
@@ -144,7 +360,29 @@ function maxone_room_booking_parse_request(array $request): array
     $includeBreakfast = $request['include_breakfast'] ?? false;
     $transportAddon = $request['transport_addon'] ?? false;
     $extraBed = $request['extra_bed'] ?? false;
+    $specialGreetingsValue = $request['special_greetings'] ?? [];
+    $specialGreetingIds = [];
+    if (!is_array($specialGreetingsValue)
+        || count($specialGreetingsValue) > maxone_room_booking_special_greetings_limit()
+        || array_values($specialGreetingsValue) !== $specialGreetingsValue) {
+        throw new InvalidArgumentException('Pilihan Special Greetings tidak valid.');
+    }
+    foreach ($specialGreetingsValue as $specialGreetingId) {
+        if (!is_string($specialGreetingId)
+            || preg_match('/^[a-z][a-z0-9_-]{1,39}$/D', $specialGreetingId) !== 1
+            || in_array($specialGreetingId, $specialGreetingIds, true)) {
+            throw new InvalidArgumentException('Pilihan Special Greetings tidak valid.');
+        }
+        $specialGreetingIds[] = $specialGreetingId;
+    }
+    $specialGreetingNotes = maxone_room_booking_parse_special_greetings_notes(
+        $request['special_greetings_notes'] ?? [],
+        $specialGreetingIds
+    );
     $transportPickupNameValue = $request['transport_pickup_name'] ?? '';
+    $transportPickupCountryCodeValue = $request['transport_pickup_country_code'] ?? '';
+    $transportPickupWhatsappValue = $request['transport_pickup_whatsapp'] ?? '';
+    $transportVehicleValue = $request['transport_vehicle'] ?? '';
     $transportCapacityValue = $request['transport_capacity'] ?? null;
     $transportPickupAddressValue = $request['transport_pickup_address'] ?? '';
     $transportTimePeriodValue = $request['transport_time_period'] ?? '';
@@ -152,6 +390,12 @@ function maxone_room_booking_parse_request(array $request): array
     $transportMapsPinValue = $request['transport_maps_pin'] ?? '';
     $transportAreaConfirmed = $request['transport_area_confirmed'] ?? false;
     $transportPickupName = is_string($transportPickupNameValue) ? trim($transportPickupNameValue) : null;
+    $transportPickupCountryCode = is_string($transportPickupCountryCodeValue) ? trim($transportPickupCountryCodeValue) : null;
+    $transportPickupWhatsappValue = is_string($transportPickupWhatsappValue) ? trim($transportPickupWhatsappValue) : null;
+    $transportPickupWhatsapp = $transportPickupCountryCode !== null && $transportPickupWhatsappValue !== null
+        ? maxone_room_transport_pickup_whatsapp_number($transportPickupCountryCode, $transportPickupWhatsappValue)
+        : null;
+    $transportVehicle = is_string($transportVehicleValue) ? trim($transportVehicleValue) : null;
     $transportCapacity = filter_var($transportCapacityValue, FILTER_VALIDATE_INT);
     $transportPickupAddress = is_string($transportPickupAddressValue) ? trim($transportPickupAddressValue) : null;
     $transportTimePeriod = is_string($transportTimePeriodValue) ? trim($transportTimePeriodValue) : null;
@@ -164,10 +408,21 @@ function maxone_room_booking_parse_request(array $request): array
         ($transportTimePeriod === 'day' && $transportPickupHour >= 6 && $transportPickupHour < 18)
         || ($transportTimePeriod === 'night' && ($transportPickupHour < 6 || $transportPickupHour >= 18))
     );
-    $transportCapacityValid = $transportCapacity !== false
-        && in_array($transportCapacity, [6, 16], true)
+    $transportVehicleCapacities = [
+        'avanza' => [4, 6],
+        'hiace' => [13, 16],
+    ];
+    $transportVehicleMaximumCapacity = ['avanza' => 6, 'hiace' => 16];
+    $transportCapacityOmitted = $transportCapacityValue === null || $transportCapacityValue === '';
+    $transportCapacityValid = $transportVehicle !== null
+        && isset($transportVehicleCapacities[$transportVehicle], $transportVehicleMaximumCapacity[$transportVehicle])
         && $guests !== false
-        && $transportCapacity >= $guests;
+        && (
+            ($transportCapacityOmitted && $guests <= $transportVehicleMaximumCapacity[$transportVehicle])
+            || ($transportCapacity !== false
+                && in_array($transportCapacity, $transportVehicleCapacities[$transportVehicle], true)
+                && $transportCapacity >= $guests)
+        );
     $transportMapsPinValid = $transportMapsPin !== null
         && strlen($transportMapsPin) <= 1000
         && filter_var($transportMapsPin, FILTER_VALIDATE_URL) !== false
@@ -177,6 +432,9 @@ function maxone_room_booking_parse_request(array $request): array
         && $transportPickupName !== ''
         && mb_strlen($transportPickupName) <= 160
         && !preg_match('/[\x00-\x1F\x7F]/', $transportPickupName)
+        && $transportPickupWhatsapp !== null
+        && $transportVehicle !== null
+        && isset($transportVehicleCapacities[$transportVehicle])
         && $transportCapacityValid
         && $transportPickupAddress !== null
         && $transportPickupAddress !== ''
@@ -204,8 +462,11 @@ function maxone_room_booking_parse_request(array $request): array
         !$checkoutDate || $checkoutDate->format('Y-m-d') !== $checkout ||
         $checkinDate < $today || $checkoutDate <= $checkinDate ||
         $checkoutDate->diff($checkinDate)->days > 365 ||
-        $guests === false || $guests < 1 || $guests > 20 ||
-        $rooms === false || $rooms < 1 || $rooms > 10 ||
+        $guests === false || $guests < 1 || $guests > 11 ||
+        $adults === false || $adults < 1 || $adults > 6 ||
+        $children === false || $children < 0 || $children > 5 ||
+        $guests !== $adults + $children ||
+        $rooms === false || $rooms < 1 || $rooms > 102 ||
         !is_bool($includeBreakfast) || !is_bool($transportAddon) || !is_bool($extraBed) ||
         !is_bool($transportAreaConfirmed) || !$transportPickupValid ||
         !in_array($roomPreference, ['non_smoking', 'smoking'], true) ||
@@ -222,13 +483,19 @@ function maxone_room_booking_parse_request(array $request): array
         'checkin' => $checkinDate,
         'checkout' => $checkoutDate,
         'guests' => $guests,
+        'adults' => $adults,
+        'children' => $children,
         'rooms' => $rooms,
         'room_type' => $roomType,
         'include_breakfast' => $includeBreakfast,
         'transport_addon' => $transportAddon,
+        'transport_vehicle' => $transportAddon ? $transportVehicle : null,
         'extra_bed' => $extraBed,
+        'special_greetings' => $specialGreetingIds,
+        'special_greetings_notes' => $specialGreetingNotes,
         'transport_pickup_name' => $transportAddon ? $transportPickupName : null,
-        'transport_capacity' => $transportAddon ? $transportCapacity : null,
+        'transport_pickup_whatsapp' => $transportAddon ? $transportPickupWhatsapp : null,
+        'transport_capacity' => $transportAddon && $transportCapacity !== false ? $transportCapacity : null,
         'transport_pickup_address' => $transportAddon ? $transportPickupAddress : null,
         'transport_time_period' => $transportAddon ? $transportTimePeriod : null,
         'transport_pickup_time' => $transportAddon ? $transportPickupTime . ':00' : null,
@@ -239,6 +506,32 @@ function maxone_room_booking_parse_request(array $request): array
         'promo_code' => $promoCode,
         'nights' => (int)$checkoutDate->diff($checkinDate)->days,
     ];
+}
+
+function maxone_room_booking_reschedule_dates(
+    string $checkinValue,
+    string $checkoutValue,
+    ?DateTimeImmutable $today = null
+): array {
+    $timezone = new DateTimeZone('Asia/Jakarta');
+    $checkin = DateTimeImmutable::createFromFormat('!Y-m-d', $checkinValue, $timezone);
+    $checkout = DateTimeImmutable::createFromFormat('!Y-m-d', $checkoutValue, $timezone);
+    if (!$checkin || $checkin->format('Y-m-d') !== $checkinValue
+        || !$checkout || $checkout->format('Y-m-d') !== $checkoutValue) {
+        throw new InvalidArgumentException('Format tanggal reschedule tidak valid.');
+    }
+
+    $today = $today === null
+        ? new DateTimeImmutable('today', $timezone)
+        : $today->setTimezone($timezone)->setTime(0, 0);
+    if ($checkin <= $today || $checkout <= $checkin) {
+        throw new InvalidArgumentException('Tanggal check-in baru harus setelah hari ini dan check-out harus sesudah check-in.');
+    }
+    if ($checkout->diff($checkin)->days > 365) {
+        throw new InvalidArgumentException('Durasi reschedule tidak boleh lebih dari 365 malam.');
+    }
+
+    return ['checkin' => $checkin, 'checkout' => $checkout];
 }
 
 function maxone_room_transport_has_pickup_details(array $booking): bool
@@ -287,20 +580,25 @@ function maxone_room_transport_whatsapp_url(array $booking, array $hotelIdentity
     $coordinateText = $coordinates !== null
         ? number_format($coordinates['lat'], 6, '.', '') . ', ' . number_format($coordinates['lng'], 6, '.', '')
         : 'lihat tautan Google Maps';
-    $message = implode("\n", [
+    $messageLines = [
         'PERMINTAAN PENJEMPUTAN KE HOTEL MAXONE',
         'Invoice: ' . (string)($booking['invoice_number'] ?? ''),
         'Nama pemesan: ' . (string)($booking['full_name'] ?? ''),
         'Telepon pemesan: ' . (string)($booking['phone'] ?? ''),
         'Nama: ' . (string)($booking['transport_pickup_name'] ?? ''),
-        'Kapasitas mobil: ' . ((int)($booking['transport_capacity'] ?? 0) > 0
-            ? 'Maks. ' . (int)$booking['transport_capacity'] . ' orang'
-            : 'Belum dicantumkan'),
-        'Pilihan bed: ' . maxone_room_bed_preference_label(
-            isset($booking['bed_preference']) ? (string)$booking['bed_preference'] : null
-        ),
-        'Extra bed: ' . ((int)($booking['extra_bed'] ?? 0) === 1 ? 'Ya' : 'Tidak'),
-        'Preferensi kamar: ' . ((string)($booking['room_preference'] ?? '') === 'smoking' ? 'Smoking' : 'Non-Smoking'),
+        'Kendaraan: ' . (string)($booking['transport_vehicle'] ?? 'Belum dicantumkan'),
+        'Paket kamar: ' . ((int)($booking['include_breakfast'] ?? 0) === 1 ? 'With Breakfast' : 'Room Only'),
+    ];
+    $pickupWhatsapp = $booking['transport_pickup_whatsapp'] ?? null;
+    if (is_string($pickupWhatsapp) && preg_match('/^\+[1-9][0-9]{7,14}$/D', $pickupWhatsapp) === 1) {
+        $messageLines[] = 'WhatsApp penjemputan: ' . $pickupWhatsapp;
+    }
+    $transportCapacity = (int)($booking['transport_capacity'] ?? 0);
+    if ($transportCapacity > 0) {
+        $messageLines[] = 'Kapasitas mobil: Maks. ' . $transportCapacity . ' orang'
+            . (in_array($transportCapacity, [4, 13], true) ? ' dengan koper' : ' tanpa koper');
+    }
+    $messageLines = array_merge($messageLines, [
         'Tanggal penjemputan: ' . (string)($booking['checkin'] ?? ''),
         'Jam penjemputan: ' . substr((string)($booking['transport_pickup_time'] ?? ''), 0, 5),
         'Alamat penjemputan: ' . (string)($booking['transport_pickup_address'] ?? ''),
@@ -310,6 +608,7 @@ function maxone_room_transport_whatsapp_url(array $booking, array $hotelIdentity
             . ' — ' . (string)($hotelIdentity['address'] ?? ''),
         'Layanan hanya penjemputan satu arah ke hotel di area Surabaya; tidak termasuk pengantaran.',
     ]);
+    $message = implode("\n", $messageLines);
 
     return 'https://wa.me/' . $phone . '?text=' . rawurlencode($message);
 }
@@ -321,7 +620,6 @@ function maxone_room_booking_apply_promo(PDO $pdo, string $promoCode, array $quo
         return array_merge($quote, [
             'promo_code' => '',
             'promo_type' => null,
-            'promo_maximum_discount_amount' => null,
             'promo_discount_amount' => 0,
             'promo_discount_type' => null,
             'promo_discount_value' => 0,
@@ -333,7 +631,7 @@ function maxone_room_booking_apply_promo(PDO $pdo, string $promoCode, array $quo
     }
 
     $query = $pdo->prepare(
-        'SELECT id, code, promo_type, audience, applies_to, discount_type, discount_value, maximum_discount_amount, valid_from, valid_until,
+        'SELECT id, code, promo_type, audience, applies_to, discount_type, discount_value, valid_from, valid_until,
                 minimum_transaction_amount, total_quota, per_account_limit
          FROM promo_codes WHERE code=? AND applies_to=\'room\' AND is_active=1'
         . ($pdo->inTransaction() ? ' FOR UPDATE' : '')
@@ -371,6 +669,13 @@ function maxone_room_booking_apply_promo(PDO $pdo, string $promoCode, array $quo
         if ($guestAccountId === null || $guestAccountId < 1) {
             throw new RoomPromoUnavailableException('Masuk ke akun tamu untuk menggunakan voucher klaim ini.', 'account_required');
         }
+        if ($promo['audience'] === 'assigned_users'
+            && !maxone_guest_voucher_is_assigned($pdo, (int)$promo['id'], $guestAccountId)) {
+            throw new RoomPromoUnavailableException(
+                'Voucher ini tidak diberikan kepada akun Anda.',
+                'voucher_not_assigned'
+            );
+        }
         $claimQuery = $pdo->prepare(
             'SELECT redeemed_booking_id FROM promo_claims WHERE promo_code_id=? AND guest_account_id=?'
             . ($pdo->inTransaction() ? ' FOR UPDATE' : '')
@@ -388,7 +693,8 @@ function maxone_room_booking_apply_promo(PDO $pdo, string $promoCode, array $quo
         }
         if ($claim['redeemed_booking_id'] !== null) {
             $redeemedQuery = $pdo->prepare(
-                'SELECT payment_status, booking_status, payment_expires_at
+                'SELECT payment_status, booking_status, payment_expires_at,
+                        (payment_expires_at > UTC_TIMESTAMP()) AS hold_active
                  FROM room_bookings WHERE id=?'
                 . ($pdo->inTransaction() ? ' FOR UPDATE' : '')
             );
@@ -396,15 +702,37 @@ function maxone_room_booking_apply_promo(PDO $pdo, string $promoCode, array $quo
             $redeemedBooking = $redeemedQuery->fetch();
             if (is_array($redeemedBooking)) {
                 $isPaid = $redeemedBooking['payment_status'] === 'paid' && $redeemedBooking['booking_status'] === 'confirmed';
-                $isPending = $redeemedBooking['payment_status'] === 'pending'
+                $isPending = in_array($redeemedBooking['payment_status'], ['pending', 'unknown'], true)
                     && $redeemedBooking['booking_status'] === 'pending'
-                    && strtotime((string)$redeemedBooking['payment_expires_at'] . ' UTC') > time();
+                    && (int)$redeemedBooking['hold_active'] === 1;
                 if ($isPaid || $isPending) {
                     throw new RoomPromoUnavailableException('Voucher klaim ini sudah digunakan atau sedang dipesan.', 'voucher_already_redeemed');
                 }
             }
         }
-    } elseif ($promo['promo_type'] !== 'promo_code') {
+    } elseif ($promo['promo_type'] === 'promo_code') {
+        if ($promo['audience'] === 'assigned_users') {
+            if ($guestAccountId === null || $guestAccountId < 1) {
+                throw new RoomPromoUnavailableException('Masuk ke akun tamu untuk menggunakan kode promo ini.', 'account_required');
+            }
+            if (!maxone_guest_voucher_is_assigned($pdo, (int)$promo['id'], $guestAccountId)) {
+                throw new RoomPromoUnavailableException(
+                    'Kode promo ini tidak diberikan kepada akun Anda.',
+                    'voucher_not_assigned'
+                );
+            }
+        } elseif ($promo['audience'] === 'new_users') {
+            if ($guestAccountId === null || $guestAccountId < 1) {
+                throw new RoomPromoUnavailableException('Masuk ke akun tamu untuk menggunakan kode promo ini.', 'account_required');
+            }
+            if (!maxone_room_booking_guest_is_new($pdo, $guestAccountId)) {
+                throw new RoomPromoUnavailableException(
+                    'Kode promo ini hanya tersedia untuk akun yang dibuat dalam 30 hari terakhir.',
+                    'new_user_only'
+                );
+            }
+        }
+    } else {
         throw new RoomPromoUnavailableException('Jenis promo tidak valid.');
     }
 
@@ -414,7 +742,7 @@ function maxone_room_booking_apply_promo(PDO $pdo, string $promoCode, array $quo
              WHERE promo_code_snapshot=?
                AND (
                  (payment_status='paid' AND booking_status='confirmed')
-                 OR (payment_status='pending' AND booking_status='pending' AND payment_expires_at>UTC_TIMESTAMP())
+                 OR (payment_status IN ('pending','unknown') AND booking_status='pending' AND payment_expires_at>UTC_TIMESTAMP())
                )"
             . ($pdo->inTransaction() ? ' FOR UPDATE' : '')
         );
@@ -440,9 +768,6 @@ function maxone_room_booking_apply_promo(PDO $pdo, string $promoCode, array $quo
     $roomAmount = (int)$quote['room_amount'];
     if ($discountType === 'percent' && $discountValue >= 1 && $discountValue <= 100) {
         $discountAmount = intdiv($roomAmount * $discountValue, 100);
-        if ($promo['maximum_discount_amount'] !== null) {
-            $discountAmount = min($discountAmount, (int)$promo['maximum_discount_amount']);
-        }
     } elseif ($discountType === 'fixed' && $discountValue > 0) {
         $discountAmount = min($roomAmount, $discountValue);
     } else {
@@ -457,9 +782,6 @@ function maxone_room_booking_apply_promo(PDO $pdo, string $promoCode, array $quo
     return array_merge($quote, [
         'promo_code' => (string)$promo['code'],
         'promo_type' => (string)$promo['promo_type'],
-        'promo_maximum_discount_amount' => $promo['maximum_discount_amount'] === null
-            ? null
-            : (int)$promo['maximum_discount_amount'],
         'promo_discount_amount' => $discountAmount,
         'promo_discount_type' => $discountType,
         'promo_discount_value' => $discountValue,
@@ -500,16 +822,24 @@ function maxone_room_booking_quote(
     int $guestCount = 1,
     bool $includeBreakfast = false,
     bool $transportAddon = false,
-    bool $extraBed = false
+    bool $extraBed = false,
+    string $transportVehicle = 'avanza',
+    int $adultCount = 1,
+    ?int $excludeBookingId = null,
+    array $specialGreetingIds = [],
+    array $specialGreetingNotes = []
 ): array {
-    if ($roomCount < 1 || $roomCount > 10 || $guestCount < 1 || $guestCount > 20) {
+    if ($roomCount < 1 || $roomCount > 10 || $guestCount < 1 || $guestCount > 20
+        || $adultCount < 1 || $adultCount > $guestCount
+        || ($excludeBookingId !== null && $excludeBookingId < 1)) {
         throw new InvalidArgumentException('Jumlah kamar atau tamu tidak valid.');
     }
 
     $roomQuery = $pdo->prepare(
         'SELECT id, tag, tag_en, tag_zh, title, title_en, title_zh,
                 description, description_en, description_zh, image,
-                amenities_json, price_per_night, inventory_count, is_available
+                amenities_json, price_per_night, breakfast_rate, breakfast_guests, max_adults,
+                inventory_count, is_available
          FROM promos WHERE id=?'
         . ($lockRoom ? ' FOR UPDATE' : '')
     );
@@ -540,13 +870,33 @@ function maxone_room_booking_quote(
     if ($pricePerNight < 1 || $priceMultiplier < 1 || $pricePerNight > intdiv(999999999999, $priceMultiplier)) {
         throw new DomainException('Harga kamar belum diatur.');
     }
-    $settingsQuery = $pdo->query('SELECT breakfast_rate, transport_rate, extra_bed_rate FROM settings WHERE id=1');
+    if (!in_array($transportVehicle, ['avanza', 'hiace'], true)) {
+        throw new InvalidArgumentException('Pilihan kendaraan penjemputan tidak valid.');
+    }
+    $settingsQuery = $pdo->query(
+        'SELECT transport_rate, transport_hiace_rate, extra_bed_rate, special_greetings_options_json FROM settings WHERE id=1'
+    );
     $settings = $settingsQuery->fetch();
-    $breakfastRate = is_array($settings) ? (int)$settings['breakfast_rate'] : 80000;
-    $transportRate = is_array($settings) ? (int)$settings['transport_rate'] : 100000;
+    $breakfastRate = (int)$room['breakfast_rate'];
+    $breakfastGuestsPerRoom = (int)$room['breakfast_guests'];
+    if ($breakfastGuestsPerRoom < 1 || $breakfastGuestsPerRoom > 20) {
+        throw new DomainException('Jumlah tamu Breakfast tipe kamar belum diatur dengan benar.');
+    }
+    $breakfastGuestCount = max($guestCount, $breakfastGuestsPerRoom * $roomCount);
+    $maxAdultsPerRoom = (int)$room['max_adults'];
+    if ($maxAdultsPerRoom < 1 || $maxAdultsPerRoom > 20) {
+        throw new DomainException('Batas tamu dewasa tipe kamar belum diatur dengan benar.');
+    }
+    $adultCapacity = $maxAdultsPerRoom * $roomCount;
+    $adultCapacityOk = $adultCount <= $adultCapacity;
+    $transportRates = [
+        'avanza' => is_array($settings) ? (int)$settings['transport_rate'] : 200000,
+        'hiace' => is_array($settings) ? (int)$settings['transport_hiace_rate'] : 500000,
+    ];
+    $transportRate = $transportRates[$transportVehicle];
     $extraBedRate = is_array($settings) ? (int)$settings['extra_bed_rate'] : 0;
     $roomAmount = $pricePerNight * $priceMultiplier;
-    $breakfastMultiplier = $nights * $guestCount;
+    $breakfastMultiplier = $nights * $breakfastGuestCount;
     if ($includeBreakfast && $breakfastRate > intdiv(999999999999, $breakfastMultiplier)) {
         throw new DomainException('Total harga sarapan melebihi batas pembayaran.');
     }
@@ -557,25 +907,79 @@ function maxone_room_booking_quote(
         throw new DomainException('Total harga extra bed melebihi batas pembayaran.');
     }
     $extraBedAmount = $extraBed ? $extraBedRate * $extraBedMultiplier : 0;
+    $specialGreetingOptions = maxone_room_booking_special_greetings_options(
+        is_array($settings) && is_string($settings['special_greetings_options_json'] ?? null)
+            ? $settings['special_greetings_options_json']
+            : null
+    );
+    $specialGreetingNotes = maxone_room_booking_parse_special_greetings_notes(
+        $specialGreetingNotes,
+        $specialGreetingIds
+    );
+    $specialGreetingOptionsById = [];
+    foreach ($specialGreetingOptions as $option) {
+        $specialGreetingOptionsById[$option['id']] = $option;
+    }
+    $selectedSpecialGreetings = [];
+    $specialGreetingsAmount = 0;
+    foreach ($specialGreetingIds as $specialGreetingId) {
+        if (!is_string($specialGreetingId) || !isset($specialGreetingOptionsById[$specialGreetingId])) {
+            throw new InvalidArgumentException('Pilihan Special Greetings sudah tidak tersedia.');
+        }
+        $option = $specialGreetingOptionsById[$specialGreetingId];
+        if ($option['price'] > intdiv(999999999999, $roomCount)) {
+            throw new DomainException('Total harga Special Greetings melebihi batas pembayaran.');
+        }
+        $optionAmount = $option['price'] * $roomCount;
+        if ($specialGreetingsAmount > 999999999999 - $optionAmount) {
+            throw new DomainException('Total harga Special Greetings melebihi batas pembayaran.');
+        }
+        $specialGreetingsAmount += $optionAmount;
+        $selectedSpecialGreetings[] = [
+            'id' => $option['id'],
+            'name' => $option['name'],
+            'description' => $option['description'],
+            'price' => $option['price'],
+            'quantity' => $roomCount,
+            'amount' => $optionAmount,
+            'note' => $specialGreetingNotes[$specialGreetingId] ?? '',
+        ];
+    }
     if ($roomAmount > 999999999999 - $breakfastAmount
         || $roomAmount + $breakfastAmount > 999999999999 - $transportAmount
-        || $roomAmount + $breakfastAmount + $transportAmount > 999999999999 - $extraBedAmount) {
+        || $roomAmount + $breakfastAmount + $transportAmount > 999999999999 - $extraBedAmount
+        || $roomAmount + $breakfastAmount + $transportAmount + $extraBedAmount
+            > 999999999999 - $specialGreetingsAmount) {
         throw new DomainException('Total harga kamar melebihi batas pembayaran.');
     }
+    $totalAmount = $roomAmount + $breakfastAmount + $transportAmount + $extraBedAmount + $specialGreetingsAmount;
 
-    $occupiedQuery = $pdo->prepare(
-        "SELECT COALESCE(SUM(room_count), 0) FROM room_bookings
+    $lockOccupiedBookings = $pdo->inTransaction()
+        && $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
+    $occupiedSql =
+        "SELECT id, room_count FROM room_bookings
          WHERE room_type_id=? AND checkin<=? AND checkout>?
+         " . ($excludeBookingId === null ? '' : 'AND id<>? ')
+         . "
            AND (
              booking_status='confirmed'
-             OR (booking_status='pending' AND payment_status='pending' AND payment_expires_at>UTC_TIMESTAMP())
+             OR (booking_status='pending' AND payment_status IN ('pending','unknown') AND payment_expires_at>UTC_TIMESTAMP())
+             OR (cancellation_status='cancelled' AND payment_status='unknown')
            )"
-    );
+        . ($lockOccupiedBookings ? ' FOR UPDATE' : '');
+    $occupiedQuery = $pdo->prepare($occupiedSql);
     $availableRooms = (int)$room['inventory_count'];
     for ($night = $checkin; $night < $checkout; $night = $night->modify('+1 day')) {
         $date = $night->format('Y-m-d');
-        $occupiedQuery->execute([$roomTypeId, $date, $date]);
-        $occupiedRooms = (int)$occupiedQuery->fetchColumn();
+        $occupiedParams = [$roomTypeId, $date, $date];
+        if ($excludeBookingId !== null) {
+            $occupiedParams[] = $excludeBookingId;
+        }
+        $occupiedQuery->execute($occupiedParams);
+        $occupiedRooms = 0;
+        while ($occupiedBooking = $occupiedQuery->fetch(PDO::FETCH_ASSOC)) {
+            $occupiedRooms += (int)$occupiedBooking['room_count'];
+        }
         $availableRooms = min($availableRooms, max(0, (int)$room['inventory_count'] - $occupiedRooms));
     }
 
@@ -595,19 +999,30 @@ function maxone_room_booking_quote(
         'room_images' => $roomImages,
         'room_count' => $roomCount,
         'guest_count' => $guestCount,
+        'adult_count' => $adultCount,
+        'max_adults' => $maxAdultsPerRoom,
+        'adult_capacity' => $adultCapacity,
+        'adult_capacity_ok' => $adultCapacityOk,
         'price_per_night' => $pricePerNight,
         'room_amount' => $roomAmount,
         'include_breakfast' => $includeBreakfast,
         'breakfast_rate' => $breakfastRate,
+        'breakfast_guests_per_room' => $breakfastGuestsPerRoom,
+        'breakfast_guest_count' => $breakfastGuestCount,
         'breakfast_amount' => $breakfastAmount,
         'transport_addon' => $transportAddon,
+        'transport_vehicle' => $transportVehicle,
+        'transport_rates' => $transportRates,
         'transport_rate' => $transportRate,
         'transport_amount' => $transportAmount,
+        'special_greetings_options' => $specialGreetingOptions,
+        'special_greetings' => $selectedSpecialGreetings,
+        'special_greetings_amount' => $specialGreetingsAmount,
         'extra_bed' => $extraBed,
         'extra_bed_rate' => $extraBedRate,
         'extra_bed_amount' => $extraBedAmount,
         'nights' => $nights,
-        'total_amount' => $roomAmount + $breakfastAmount + $transportAmount + $extraBedAmount,
+        'total_amount' => $totalAmount,
         'available_rooms' => $availableRooms,
     ];
 }

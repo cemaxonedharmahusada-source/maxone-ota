@@ -1,6 +1,8 @@
 <?php
-require '../config.php';admin_only();
+require '../config.php';
+require_once __DIR__ . '/../includes/admin-permissions.php';
 function admin_image_src($path){return preg_match('~^https?://~i',(string)$path)?$path:'../'.ltrim((string)$path,'/');}
+function admin_media_is_mp4($path){return preg_match('~\.mp4(?:[?#].*)?$~i',(string)$path)===1;}
 $roomAmenityOptions=[
   'city_view'=>'Pemandangan: Kota',
   'private_bathroom'=>'Kamar mandi pribadi',
@@ -15,43 +17,50 @@ $roomAmenityOptions=[
   'separate_ac'=>'AC terpisah',
   'flat_screen_tv'=>'TV layar datar',
 ];
-$baseFields=['promos'=>['tag','title','description','image','price_per_night','inventory_count','is_available','dedge_room_code','dedge_rate_plan_code','sort_order'],'facilities'=>['icon','title','description','label','sort_order'],'gallery'=>['category','title','image','sort_order'],'restaurant_menu_items'=>['category','name','description','image','price','is_available','sort_order'],'promo_codes'=>['code','promo_type','audience','applies_to','discount_type','discount_value','maximum_discount_amount','valid_from','valid_until','minimum_transaction_amount','total_quota','per_account_limit','is_active'],'promo_banners'=>['image','is_active','sort_order']];
-$translationFields=['promos'=>['tag_en','tag_zh','title_en','title_zh','description_en','description_zh'],'facilities'=>['title_en','title_zh','description_en','description_zh','label_en','label_zh'],'gallery'=>['title_en','title_zh'],'restaurant_menu_items'=>[],'promo_codes'=>[],'promo_banners'=>[]];
-$type=$_GET['type']??'promos';if(!isset($baseFields[$type]))$type='promos';$fields=array_merge($baseFields[$type],$translationFields[$type]);if($type==='promos')$fields[]='amenities_json';$listFields=$baseFields[$type];$msg='';
-$typeLabels=['promos'=>'Tipe Kamar','facilities'=>'Fasilitas','gallery'=>'Galeri','restaurant_menu_items'=>'Menu Restoran','promo_codes'=>'Voucher & Kode Promo','promo_banners'=>'Banner Promo'];
+$baseFields=['promos'=>['tag','title','description','image','price_per_night','breakfast_rate','breakfast_guests','max_adults','inventory_count','is_available','dedge_room_code','dedge_rate_plan_code','sort_order'],'gallery'=>['category','title','image','sort_order'],'restaurant_menu_items'=>['category','name','description','image','price','is_available','is_special','sort_order'],'promo_codes'=>['code','promo_type','audience','applies_to','discount_type','discount_value','valid_from','valid_until','minimum_transaction_amount','total_quota','per_account_limit','is_active'],'promo_banners'=>['image','is_active','sort_order']];
+$translationFields=['promos'=>['tag_en','tag_zh','title_en','title_zh','description_en','description_zh'],'gallery'=>['title_en','title_zh'],'restaurant_menu_items'=>[],'promo_codes'=>[],'promo_banners'=>[]];
+$type=$_GET['type']??'promos';if(!is_string($type)||!isset($baseFields[$type]))$type='promos';
+$typePermissionCodes=['promos'=>'room_types.manage','gallery'=>'gallery.manage','restaurant_menu_items'=>'restaurant_menu.manage','promo_codes'=>'promo_codes.manage','promo_banners'=>'promo_banners.manage'];
+maxone_admin_require_permission($pdo,$typePermissionCodes[$type]);
+$fields=array_merge($baseFields[$type],$translationFields[$type]);if($type==='promos')$fields[]='amenities_json';$listFields=$baseFields[$type];$msg='';
+$typeLabels=['promos'=>'Tipe Kamar','gallery'=>'Galeri','restaurant_menu_items'=>'Menu Restoran','promo_codes'=>'Voucher & Kode Promo','promo_banners'=>'Banner Promo'];
 $galleryCategories=['room'=>'Kamar','restaurant'=>'Restoran','event'=>'Event','guest_service'=>'Layanan Tamu'];
 $restaurantCategories=['food'=>'Makanan','beverage'=>'Minuman'];
-$fieldLabels=$type==='promos'?['tag'=>'Kategori kamar','title'=>'Nama tipe kamar','description'=>'Deskripsi kamar','amenities_json'=>'Fasilitas kamar','image'=>'Foto kamar','price_per_night'=>'Harga per malam (Rupiah)','inventory_count'=>'Jumlah kamar (unit)','is_available'=>'Aktif untuk reservasi','dedge_room_code'=>'Kode kamar D-EDGE','dedge_rate_plan_code'=>'Kode rate plan D-EDGE','sort_order'=>'Urutan tampil']:[];
+$fieldLabels=$type==='promos'?['tag'=>'Kategori kamar','title'=>'Nama tipe kamar','description'=>'Deskripsi kamar','amenities_json'=>'Fasilitas kamar','image'=>'Foto kamar','price_per_night'=>'Harga Room Only per malam (Rupiah)','breakfast_rate'=>'Harga Breakfast per tamu per malam (Rupiah)','breakfast_guests'=>'Jumlah tamu Breakfast per kamar','max_adults'=>'Maksimal tamu dewasa per kamar','inventory_count'=>'Jumlah kamar (unit)','is_available'=>'Aktif untuk reservasi','dedge_room_code'=>'Kode kamar D-EDGE','dedge_rate_plan_code'=>'Kode rate plan D-EDGE','sort_order'=>'Urutan tampil']:[];
 $languageLabels=['en'=>'English','zh'=>'中文'];
-if($type==='facilities')$fieldLabels=['icon'=>'Ikon','title'=>'Nama fasilitas','description'=>'Deskripsi','label'=>'Label','sort_order'=>'Urutan tampil'];
-if($type==='gallery')$fieldLabels=['category'=>'Kategori foto','title'=>'Judul','image'=>'Foto','sort_order'=>'Urutan tampil'];
-if($type==='restaurant_menu_items')$fieldLabels=['category'=>'Kategori menu','name'=>'Nama menu','description'=>'Deskripsi menu','image'=>'Foto menu','price'=>'Harga (Rupiah)','is_available'=>'Tersedia untuk dipesan','sort_order'=>'Urutan tampil'];
-if($type==='promo_codes')$fieldLabels=['code'=>'Kode voucher','promo_type'=>'Jenis voucher','audience'=>'Target pengguna','applies_to'=>'Berlaku untuk','discount_type'=>'Jenis diskon','discount_value'=>'Nilai diskon','maximum_discount_amount'=>'Batas maksimal diskon (Rp)','valid_from'=>'Mulai berlaku','valid_until'=>'Berlaku sampai (inklusif)','minimum_transaction_amount'=>'Minimum total sebelum diskon (Rp)','total_quota'=>'Kuota klaim / penggunaan','per_account_limit'=>'Batas per akun','is_active'=>'Status voucher'];
-if($type==='promo_banners')$fieldLabels=['image'=>'Gambar banner','is_active'=>'Status banner','sort_order'=>'Urutan tampil'];
-$formValues=[];
-$roomRateValues=['breakfast_rate'=>80000,'transport_rate'=>100000,'extra_bed_rate'=>0];
+$roomTypeFormDefaults=['breakfast_rate'=>80000,'breakfast_guests'=>2,'max_adults'=>2];
 if($type==='promos'){
-  $roomRatesQuery=$pdo->query('SELECT breakfast_rate,transport_rate,extra_bed_rate FROM settings WHERE id=1');
-  $storedRoomRates=$roomRatesQuery->fetch();
-  if(is_array($storedRoomRates)){
-    $roomRateValues['breakfast_rate']=(int)$storedRoomRates['breakfast_rate'];
-    $roomRateValues['transport_rate']=(int)$storedRoomRates['transport_rate'];
-    $roomRateValues['extra_bed_rate']=(int)$storedRoomRates['extra_bed_rate'];
-  }
+  $roomBreakfastDefaultQuery=$pdo->query('SELECT breakfast_rate FROM settings WHERE id=1');
+  $roomBreakfastDefault=$roomBreakfastDefaultQuery->fetchColumn();
+  if($roomBreakfastDefault!==false)$roomTypeFormDefaults['breakfast_rate']=(int)$roomBreakfastDefault;
 }
-function upload_image($old=''){
+if($type==='gallery')$fieldLabels=['category'=>'Kategori foto','title'=>'Judul','image'=>'Foto','sort_order'=>'Urutan tampil'];
+if($type==='restaurant_menu_items')$fieldLabels=['category'=>'Kategori menu','name'=>'Nama menu','description'=>'Deskripsi menu','image'=>'Foto menu','price'=>'Harga (Rupiah)','is_available'=>'Tersedia untuk dipesan','is_special'=>'Tampilkan sebagai menu spesial (upsell)','sort_order'=>'Urutan tampil'];
+if($type==='promo_codes')$fieldLabels=['code'=>'Kode voucher','promo_type'=>'Jenis voucher','audience'=>'Target pengguna','applies_to'=>'Berlaku untuk','discount_type'=>'Jenis diskon','discount_value'=>'Nilai diskon','valid_from'=>'Mulai berlaku','valid_until'=>'Berlaku sampai (inklusif)','minimum_transaction_amount'=>'Minimum total sebelum diskon (Rp)','total_quota'=>'Kuota klaim / penggunaan','per_account_limit'=>'Batas per akun','is_active'=>'Status voucher'];
+if($type==='promo_banners')$fieldLabels=['image'=>'Media banner','is_active'=>'Status banner','sort_order'=>'Urutan tampil'];
+$formValues=[];
+function upload_image($old='',$allowVideo=false){
   if(empty($_FILES['image_file']['name']))return $old;
   $file=$_FILES['image_file'];
   if($file['error']!==UPLOAD_ERR_OK)throw new RuntimeException('Upload gagal.');
-  if($file['size']>5*1024*1024)throw new RuntimeException('Maksimal 5MB.');
-  $info=getimagesize($file['tmp_name']);
-  if(!$info)throw new RuntimeException('File harus gambar.');
-  $extensions=[IMAGETYPE_JPEG=>'jpg',IMAGETYPE_PNG=>'png',IMAGETYPE_WEBP=>'webp'];
-  if(!isset($extensions[$info[2]]))throw new RuntimeException('Format JPG, PNG, atau WEBP.');
+  $isMp4=$allowVideo&&strtolower(pathinfo((string)$file['name'],PATHINFO_EXTENSION))==='mp4';
+  $maxFileSize=$isMp4?30*1024*1024:5*1024*1024;
+  if((int)$file['size']<1||(int)$file['size']>$maxFileSize)throw new RuntimeException($isMp4?'Video banner maksimal 30 MB.':'Gambar maksimal 5 MB.');
+  if($isMp4){
+    $fileInfo=new finfo(FILEINFO_MIME_TYPE);
+    if($fileInfo->file($file['tmp_name'])!=='video/mp4')throw new RuntimeException('File banner harus berupa video MP4 yang valid.');
+    $extension='mp4';
+  }else{
+    $info=getimagesize($file['tmp_name']);
+    if(!$info)throw new RuntimeException($allowVideo?'File banner harus berupa gambar yang valid atau video MP4.':'File harus gambar.');
+    $extensions=[IMAGETYPE_JPEG=>'jpg',IMAGETYPE_PNG=>'png',IMAGETYPE_WEBP=>'webp'];
+    if(!isset($extensions[$info[2]]))throw new RuntimeException('Format '.($allowVideo?'JPG, PNG, WEBP, atau MP4.':'JPG, PNG, atau WEBP.'));
+    $extension=$extensions[$info[2]];
+  }
   $directory=realpath(__DIR__.'/../uploads');
-  if($directory===false||!is_writable($directory))throw new RuntimeException('Folder uploads tidak tersedia untuk menyimpan gambar.');
-  $name=bin2hex(random_bytes(16)).'.'.$extensions[$info[2]];
-  if(!move_uploaded_file($file['tmp_name'],$directory.DIRECTORY_SEPARATOR.$name))throw new RuntimeException('Tidak dapat menyimpan gambar.');
+  if($directory===false||!is_writable($directory))throw new RuntimeException('Folder uploads tidak tersedia untuk menyimpan media.');
+  $name=bin2hex(random_bytes(16)).'.'.$extension;
+  if(!move_uploaded_file($file['tmp_name'],$directory.DIRECTORY_SEPARATOR.$name))throw new RuntimeException('Tidak dapat menyimpan media.');
   return 'uploads/'.$name;
 }
 function upload_room_images():array{
@@ -85,11 +94,11 @@ function upload_room_images():array{
   return $paths;
 }
 function delete_uploaded_content_image($path){
-  if(!preg_match('~^uploads/[a-f0-9]{32}\.(?:jpg|png|webp)$~D',(string)$path))return;
+  if(!preg_match('~^uploads/[a-f0-9]{32}\.(?:jpg|png|webp|mp4)$~D',(string)$path))return;
   $directory=realpath(__DIR__.'/../uploads');
   $file=realpath(__DIR__.'/../'.$path);
   if($directory===false||$file===false||dirname($file)!==$directory)return;
-  if(!unlink($file))throw new RuntimeException('File gambar lama tidak dapat dihapus.');
+  if(!unlink($file))throw new RuntimeException('File media lama tidak dapat dihapus.');
 }
 $msg='';
 $msgClass='info';
@@ -166,11 +175,13 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
       if($type==='restaurant_menu_items'){
         $price=filter_var($_POST['price']??null,FILTER_VALIDATE_INT);
         $available=filter_var($_POST['is_available']??null,FILTER_VALIDATE_INT);
-        if($price===false||$price<1||$price>2147483647||!in_array($available,[0,1],true)){
-          throw new RuntimeException('Harga atau ketersediaan menu tidak valid.');
+        $special=filter_var($_POST['is_special']??null,FILTER_VALIDATE_INT);
+        if($price===false||$price<1||$price>2147483647||!in_array($available,[0,1],true)||!in_array($special,[0,1],true)){
+          throw new RuntimeException('Harga, ketersediaan, atau status menu spesial tidak valid.');
         }
         $vals['price']=$price;
         $vals['is_available']=$available;
+        $vals['is_special']=$special;
       }
       if($type==='promo_banners'){
         $isActive=filter_var($_POST['is_active']??null,FILTER_VALIDATE_INT);
@@ -182,12 +193,10 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
       if($type==='promo_codes'){
         $code=strtoupper(trim((string)($_POST['code']??'')));
         $promoType=trim((string)($_POST['promo_type']??''));
-        $audience=$promoType==='voucher_claim'?trim((string)($_POST['audience']??'')):'all_users';
+        $audience=trim((string)($_POST['audience']??''));
         $appliesTo=trim((string)($_POST['applies_to']??''));
         $discountType=trim((string)($_POST['discount_type']??''));
         $discountValue=filter_var($_POST['discount_value']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>999999999999]]);
-        $maximumDiscountInput=trim((string)($_POST['maximum_discount_amount']??''));
-        $maximumDiscount=$maximumDiscountInput===''?null:filter_var($maximumDiscountInput,FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>999999999999]]);
         $validFromInput=trim((string)($_POST['valid_from']??''));
         $validUntilInput=trim((string)($_POST['valid_until']??''));
         $validFromDate=$validFromInput===''?null:DateTimeImmutable::createFromFormat('!Y-m-d',$validFromInput,new DateTimeZone('Asia/Jakarta'));
@@ -201,13 +210,11 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         $isActive=filter_var($_POST['is_active']??null,FILTER_VALIDATE_INT);
         if(!preg_match('/^[A-Z0-9][A-Z0-9_-]{2,31}$/D',$code)
           ||!in_array($promoType,['promo_code','voucher_claim'],true)
-          ||!in_array($audience,['all_users','new_users'],true)
+          ||!in_array($audience,['all_users','new_users','assigned_users'],true)
           ||!in_array($appliesTo,['room','restaurant'],true)
           ||!in_array($discountType,['fixed','percent'],true)
           ||$discountValue===false
           ||($discountType==='percent'&&$discountValue>100)
-          ||($maximumDiscountInput!==''&&$maximumDiscount===false)
-          ||($discountType==='fixed'&&$maximumDiscount!==null)
           ||($validFromInput!==''&&(!$validFromDate||$validFromDate->format('Y-m-d')!==$validFromInput))
           ||($validUntilInput!==''&&(!$validUntilDate||$validUntilDate->format('Y-m-d')!==$validUntilInput))
           ||($validFromInput!==''&&$validUntilInput!==''&&$validFromInput>$validUntilInput)
@@ -226,7 +233,6 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         $vals['applies_to']=$appliesTo;
         $vals['discount_type']=$discountType;
         $vals['discount_value']=$discountValue;
-        $vals['maximum_discount_amount']=$maximumDiscount;
         $vals['valid_from']=$validFromInput!==''?$validFromInput:null;
         $vals['valid_until']=$validUntilInput!==''?$validUntilInput:null;
         $vals['minimum_transaction_amount']=$minimumAmount;
@@ -236,17 +242,16 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
       }
       if($type==='promos'){
         $price=filter_var($_POST['price_per_night']??'0',FILTER_VALIDATE_INT,['options'=>['min_range'=>0,'max_range'=>999999999999]]);
+        $breakfastRate=filter_var($_POST['breakfast_rate']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>0,'max_range'=>999999999999]]);
+        $breakfastGuests=filter_var($_POST['breakfast_guests']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>20]]);
+        $maxAdults=filter_var($_POST['max_adults']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>20]]);
         $inventory=filter_var($_POST['inventory_count']??'0',FILTER_VALIDATE_INT,['options'=>['min_range'=>0,'max_range'=>10000]]);
         $available=filter_var($_POST['is_available']??null,FILTER_VALIDATE_INT);
-        $breakfastRate=filter_var($_POST['room_breakfast_rate']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>0,'max_range'=>999999999999]]);
-        $transportRate=filter_var($_POST['room_transport_rate']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>0,'max_range'=>999999999999]]);
-        $extraBedRate=filter_var($_POST['room_extra_bed_rate']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>0,'max_range'=>999999999999]]);
         $roomCode=trim((string)($_POST['dedge_room_code']??''));
         $ratePlanCode=trim((string)($_POST['dedge_rate_plan_code']??''));
-        if($price===false||$inventory===false||!in_array($available,[0,1],true)
-          ||$breakfastRate===false||$transportRate===false||$extraBedRate===false
+        if($price===false||$breakfastRate===false||$breakfastGuests===false||$maxAdults===false||$inventory===false||!in_array($available,[0,1],true)
           ||mb_strlen($roomCode)>64||mb_strlen($ratePlanCode)>64){
-          throw new RuntimeException('Harga, jumlah kamar, status, atau kode D-EDGE tidak valid.');
+          throw new RuntimeException('Harga, jumlah tamu sarapan, batas dewasa, jumlah kamar, status, atau kode D-EDGE tidak valid.');
         }
         $roomAmenitiesInput=$_POST['room_amenities']??[];
         if(($_POST['room_amenities_submitted']??'')!=='1'||!is_array($roomAmenitiesInput)){
@@ -261,18 +266,18 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         }
         $roomAmenities=array_values(array_unique($roomAmenities));
         $vals['price_per_night']=$price;
+        $vals['breakfast_rate']=$breakfastRate;
+        $vals['breakfast_guests']=$breakfastGuests;
+        $vals['max_adults']=$maxAdults;
         $vals['inventory_count']=$inventory;
         $vals['is_available']=$available;
         $vals['amenities_json']=json_encode($roomAmenities,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
         $vals['dedge_room_code']=$roomCode!==''?$roomCode:null;
         $vals['dedge_rate_plan_code']=$ratePlanCode!==''?$ratePlanCode:null;
-        $roomRateValues['breakfast_rate']=$breakfastRate;
-        $roomRateValues['transport_rate']=$transportRate;
-        $roomRateValues['extra_bed_rate']=$extraBedRate;
       }
       if(in_array('image',$fields)){
         $oldImagePath=(string)($_POST['old_image']??'');
-        $vals['image']=upload_image($oldImagePath);
+        $vals['image']=upload_image($oldImagePath,$type==='promo_banners');
         if($type==='promo_banners'&&$vals['image']===''){
           throw new RuntimeException('Gambar banner wajib diunggah.');
         }
@@ -312,8 +317,6 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         foreach($uploadedRoomImagePaths as $roomImagePath){
           $insertRoomImage->execute([$roomId,$roomImagePath,$nextImageOrder++]);
         }
-        $pdo->prepare('UPDATE settings SET breakfast_rate=?,transport_rate=?,extra_bed_rate=? WHERE id=1')
-          ->execute([$roomRateValues['breakfast_rate'],$roomRateValues['transport_rate'],$roomRateValues['extra_bed_rate']]);
       }
       if($uploadedImagePath!==null&&$oldImagePath!=='')$imagePathsToDelete[]=$oldImagePath;
       if($msgClass!=='warning')$msg='Data berhasil disimpan.';
@@ -325,7 +328,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
       try{
         delete_uploaded_content_image($uploadedImagePath);
       }catch(Throwable $cleanupError){
-        $msg=$e->getMessage().' Gambar baru juga tidak dapat dibersihkan: '.$cleanupError->getMessage();
+        $msg=$e->getMessage().' Media baru juga tidak dapat dibersihkan: '.$cleanupError->getMessage();
         $msgClass='danger';
       }
     }
@@ -390,18 +393,30 @@ if($type==='promos'&&$_SERVER['REQUEST_METHOD']==='POST'&&array_key_exists('room
   }
 }
 $rows=$pdo->query("SELECT * FROM `$type` ORDER BY ".($type==='promo_codes'?'id DESC':'sort_order,id'))->fetchAll();
+$promoSummary=['enabled'=>0,'claim'=>0,'redeem'=>0];
+$roomSummary=['types'=>count($rows),'available'=>0,'units'=>0];
+if($type==='promos'){
+  foreach($rows as $roomRow){
+    if((int)$roomRow['is_available']===1)$roomSummary['available']++;
+    $roomSummary['units']+=(int)$roomRow['inventory_count'];
+  }
+}
 if($type==='promo_codes'){
+  foreach($rows as $promoRow){
+    if((int)$promoRow['is_active']===1)$promoSummary['enabled']++;
+    if($promoRow['promo_type']==='voucher_claim')$promoSummary['claim']++;
+    else $promoSummary['redeem']++;
+  }
   foreach($rows as &$promoRow){
-    $promoRow['audience']=$promoRow['promo_type']==='voucher_claim'
-      ?($promoRow['audience']==='new_users'?'User baru (30 hari)':'Semua pengguna')
-      :'—';
+    $promoRow['audience']=$promoRow['audience']==='new_users'
+      ?'User baru (30 hari)'
+      :($promoRow['audience']==='assigned_users'?'User tertentu':'Semua pengguna');
     $promoRow['applies_to']=$promoRow['applies_to']==='restaurant'?'Restoran':'Kamar';
     $promoRow['promo_type']=$promoRow['promo_type']==='voucher_claim'?'Voucher Klaim':'Redeem Code';
     $promoRow['discount_type']=$promoRow['discount_type']==='percent'?'Persentase':'Nominal tetap';
     $promoRow['discount_value']=$promoRow['discount_type']==='Persentase'
       ?(int)$promoRow['discount_value'].'%'
       :'Rp '.number_format((int)$promoRow['discount_value'],0,',','.');
-    $promoRow['maximum_discount_amount']=$promoRow['maximum_discount_amount']===null?'—':'Rp '.number_format((int)$promoRow['maximum_discount_amount'],0,',','.');
     $promoRow['valid_from']=$promoRow['valid_from']?:'Tanpa batas';
     $promoRow['valid_until']=$promoRow['valid_until']?:'Tanpa batas';
     $promoRow['minimum_transaction_amount']='Rp '.number_format((int)$promoRow['minimum_transaction_amount'],0,',','.');
@@ -411,15 +426,63 @@ if($type==='promo_codes'){
   }
   unset($promoRow);
 }
+$promoFormOpen=$edit!==null||$formValues!==[];
+$roomFormOpen=$edit!==null||$formValues!==[];
 ?>
 <?php
 $adminPageTitle = $typeLabels[$type];
 $adminUseCropper = true;
 include __DIR__ . '/layout-header.php';
 ?>
+<?php if($type==='promo_codes'):?>
+<section class="content-header promo-page-header">
+  <div class="admin-page-heading promo-page-heading">
+    <div><span class="admin-kicker">PROMOSI &amp; LOYALITAS</span><h1>Voucher &amp; Kode Promo</h1><p>Atur penawaran dan pantau voucher yang tersedia untuk tamu.</p></div>
+    <a class="btn btn-primary promo-create-button" href="#contentForm" data-promo-open><i class="fas fa-plus mr-2" aria-hidden="true"></i>Buat voucher</a>
+  </div>
+  <div class="promo-summary-grid" aria-label="Ringkasan voucher">
+    <article class="promo-summary-card"><span>Total promo</span><strong><?=count($rows)?></strong><small>Voucher dan kode tersimpan</small></article>
+    <article class="promo-summary-card"><span>Diaktifkan</span><strong><?=$promoSummary['enabled']?></strong><small>Siap digunakan sesuai masa berlaku</small></article>
+    <article class="promo-summary-card"><span>Voucher klaim</span><strong><?=$promoSummary['claim']?></strong><small>Tampil untuk diklaim oleh tamu</small></article>
+    <article class="promo-summary-card"><span>Redeem code</span><strong><?=$promoSummary['redeem']?></strong><small>Dibagikan untuk dimasukkan saat pesan</small></article>
+  </div>
+</section>
+<section class="content admin-promo-page">
+<?php elseif($type==='promos'):?>
+<section class="content-header room-page-header">
+  <div class="admin-page-heading room-page-heading">
+    <div>
+      <span class="admin-kicker">INVENTARIS &amp; RESERVASI</span>
+      <h1>Tipe kamar</h1>
+      <p>Kelola informasi, tarif, ketersediaan, dan foto kamar untuk ditampilkan kepada tamu.</p>
+    </div>
+    <a class="btn btn-primary room-create-button" href="#contentForm" data-room-open>
+      <i class="fas fa-plus mr-2" aria-hidden="true"></i>Tambah tipe kamar
+    </a>
+  </div>
+  <div class="room-summary-grid" aria-label="Ringkasan tipe kamar">
+    <article class="room-summary-card"><span>Total tipe kamar</span><strong><?=$roomSummary['types']?></strong><small>Jenis kamar terdaftar</small></article>
+    <article class="room-summary-card"><span>Aktif untuk reservasi</span><strong><?=$roomSummary['available']?></strong><small>Tipe kamar yang tampil kepada tamu</small></article>
+    <article class="room-summary-card"><span>Total unit</span><strong><?=number_format($roomSummary['units'])?></strong><small>Jumlah kamar dari seluruh tipe</small></article>
+  </div>
+</section>
+<section class="content room-type-page">
+<?php else:?>
 <section class="content-header"><div class="admin-page-heading"><div><span class="admin-kicker">KONTEN WEBSITE</span><h1>Kelola <?=h($typeLabels[$type])?></h1><p><?=count($rows)?> item tersimpan. Perubahan akan tampil pada website.</p></div><a class="btn btn-primary" href="#contentForm"><i class="fas fa-plus mr-2"></i><?=$edit?'Edit item':'Tambah item'?></a></div></section><section class="content">
+<?php endif;?>
 <?php if($msg):?><div class="alert alert-<?=h($msgClass)?>" role="<?=$msgClass==='danger'?'alert':'status'?>" aria-live="<?=$msgClass==='danger'?'assertive':'polite'?>"><?=h($msg)?></div><?php endif;?>
-<div class="card card-primary admin-form-card" id="contentForm"><div class="card-header"><h3 class="card-title"><?=$edit?'Edit':'Tambah'?> <?=h(strtolower($typeLabels[$type]))?></h3></div><form method="post" enctype="multipart/form-data"><div class="card-body"><input type="hidden" name="csrf" value="<?=h(csrf())?>"><input type="hidden" name="id" value="<?=h($edit['id']??'')?>"><input type="hidden" name="action" value="save">
+<?php if($type==='promo_codes'):?>
+<details class="promo-form-disclosure" id="contentForm" <?=$promoFormOpen?'open':''?>>
+  <summary class="promo-form-summary"><span class="promo-form-summary-icon"><i class="fas <?=$edit?'fa-pen':'fa-ticket-alt'?>" aria-hidden="true"></i></span><span class="promo-form-summary-copy"><strong><?=$edit?'Edit voucher':'Buat voucher baru'?></strong><small><?=$edit?'Perbarui detail dan ketentuan voucher ini.':'Isi detail promo. Voucher baru akan muncul pada daftar setelah disimpan.'?></small></span><span class="promo-form-summary-action" data-open-label="Tutup form" data-closed-label="Buka form"><?=$promoFormOpen?'Tutup form':'Buka form'?></span></summary>
+<?php elseif($type==='promos'):?>
+<details class="promo-form-disclosure room-form-disclosure" id="contentForm" <?=$roomFormOpen?'open':''?>>
+  <summary class="promo-form-summary room-form-summary">
+    <span class="promo-form-summary-icon"><i class="fas <?=$edit?'fa-pen':'fa-bed'?>" aria-hidden="true"></i></span>
+    <span class="promo-form-summary-copy"><strong><?=$edit?'Edit tipe kamar':'Tambah tipe kamar'?></strong><small><?=$edit?'Perbarui informasi dan pengaturan tipe kamar ini.':'Isi informasi kamar, tarif, foto, dan fasilitas.'?></small></span>
+    <span class="promo-form-summary-action room-form-summary-action" data-open-label="Tutup formulir" data-closed-label="Buka formulir"><?=$roomFormOpen?'Tutup formulir':'Buka formulir'?></span>
+  </summary>
+<?php endif;?>
+<div class="card card-primary admin-form-card <?=$type==='promo_codes'?'promo-form-card':($type==='promos'?'room-form-card':'')?>" <?=$type==='promo_codes'||$type==='promos'?'':'id="contentForm"'?>><div class="card-header"><h3 class="card-title"><?=$edit?'Edit':'Tambah'?> <?=h(strtolower($typeLabels[$type]))?></h3></div><form method="post" enctype="multipart/form-data"><div class="card-body <?=$type==='promo_codes'?'promo-form-grid':($type==='promos'?'room-form-grid':'')?>"><input type="hidden" name="csrf" value="<?=h(csrf())?>"><input type="hidden" name="id" value="<?=h($edit['id']??'')?>"><input type="hidden" name="action" value="save">
 <?php
 $selectedDiscountType=$formValues['discount_type']??$edit['discount_type']??'fixed';
 $selectedPromoType=$formValues['promo_type']??$edit['promo_type']??'promo_code';
@@ -431,11 +494,16 @@ $selectedPromoType=$formValues['promo_type']??$edit['promo_type']??'promo_code';
   $label=($locale?$languageLabels[$locale].' — ':'').($fieldLabels[$baseField]??ucwords(str_replace('_',' ',$baseField)));
   $inputId=$baseField==='image'?'imageFile':$f;
   $wideField=in_array($baseField,['description','amenities_json','image'],true);
-  $promoCapField=$type==='promo_codes'&&$baseField==='maximum_discount_amount';
-  $promoAudienceField=$type==='promo_codes'&&$baseField==='audience';
   $promoScopeField=$type==='promo_codes'&&$baseField==='applies_to';
+  $defaultValue=$type==='promos'?($roomTypeFormDefaults[$f]??''):($type==='promo_codes'&&$baseField==='minimum_transaction_amount'?'0':'');
 ?>
-<div class="form-group <?=$wideField?'admin-form-wide':''?>" <?=$promoCapField?'data-promo-discount-cap':''?> <?=$promoCapField&&$selectedDiscountType!=='percent'?'hidden':''?> <?=$promoAudienceField?'data-promo-audience':''?> <?=$promoAudienceField&&$selectedPromoType!=='voucher_claim'?'hidden':''?> <?=$promoScopeField?'data-promo-scope':''?>>
+<?php if($type==='promo_codes'&&$baseField==='discount_value')continue;?>
+<?php if($type==='promo_codes'&&$baseField==='valid_from'):?>
+<fieldset class="promo-validity-group">
+  <legend>Masa berlaku</legend>
+  <div class="promo-validity-fields">
+<?php endif;?>
+<div class="form-group <?=$wideField?'admin-form-wide':''?> <?=$type==='promo_codes'?'promo-form-field promo-form-field-'.h($baseField):''?>" <?=$promoScopeField?'data-promo-scope':''?>>
   <?php if(!($type==='promos'&&$baseField==='amenities_json')):?><label for="<?=h($inputId)?>"><?=h($label)?></label><?php endif;?>
   <?php if($baseField==='category'&&in_array($type,['gallery','restaurant_menu_items'],true)):
     $selectedCategory=$formValues[$f]??$edit[$f]??'';
@@ -468,14 +536,19 @@ $selectedPromoType=$formValues['promo_type']??$edit['promo_type']??'promo_code';
   <?php elseif($baseField==='image'):?>
     <input type="hidden" name="old_image" value="<?=h($edit[$f]??'')?>">
     <?php if($type==='restaurant_menu_items'):?><input type="hidden" name="image_cropped" value="0" id="imageCropped"><?php endif;?>
-    <input type="file" class="form-control-file" id="imageFile" name="image_file" accept="image/jpeg,image/png,image/webp" <?=in_array($type,['promo_banners','restaurant_menu_items'],true)&&!$edit?'required':''?>>
-    <div class="mt-2"><img id="cropPreview" style="max-width:100%;display:none"></div>
+    <input type="file" class="form-control-file" id="imageFile" name="image_file" accept="<?=$type==='promo_banners'?'image/jpeg,image/png,image/webp,video/mp4,.mp4':'image/jpeg,image/png,image/webp'?>" <?=in_array($type,['promo_banners','restaurant_menu_items'],true)&&!$edit?'required':''?>>
+    <div class="admin-image-crop-stage mt-2" id="cropStage" hidden><img id="cropPreview" alt="Pratinjau gambar untuk crop" style="display:none"></div>
+    <?php if($type==='promo_banners'):?><video id="videoPreview" class="current-image-preview" controls muted playsinline preload="metadata" style="display:none"></video><?php endif;?>
     <button type="button" class="btn btn-secondary btn-sm mt-2" id="cropBtn" style="display:none">Crop gambar</button>
     <small id="cropStatus" class="form-text text-muted"></small>
-    <?php if($type==='promo_banners'):?><small class="form-text text-muted">JPG/PNG/WEBP maksimal 5 MB. Gambar diunggah utuh tanpa crop; transparansi PNG mengikuti tema terang/gelap.</small><?php elseif($type==='restaurant_menu_items'):?><small class="form-text text-muted">Foto makanan/minuman JPG, PNG, atau WEBP maksimal 5 MB; wajib dipotong persegi 1:1.</small><?php endif;?>
+    <?php if($type==='promo_banners'):?><small class="form-text text-muted">JPG/PNG/WEBP maksimal 5 MB atau MP4 maksimal 30 MB. Gambar diunggah utuh tanpa crop; transparansi PNG mengikuti tema terang/gelap.</small><?php elseif($type==='restaurant_menu_items'):?><small class="form-text text-muted">Foto makanan/minuman JPG, PNG, atau WEBP maksimal 5 MB; wajib dipotong persegi 1:1.</small><?php endif;?>
     <?php if(!empty($edit[$f])):?>
-      <p class="mt-2">Gambar saat ini: <?=h($edit[$f])?></p>
-      <img class="current-image-preview" src="<?=h(admin_image_src($edit[$f]))?>" alt="Gambar saat ini">
+      <p class="mt-2">Media saat ini: <?=h($edit[$f])?></p>
+      <?php if($type==='promo_banners'&&admin_media_is_mp4($edit[$f])):?>
+        <video class="current-image-preview" src="<?=h(admin_image_src($edit[$f]))?>" controls muted playsinline preload="metadata"></video>
+      <?php else:?>
+        <img class="current-image-preview" src="<?=h(admin_image_src($edit[$f]))?>" alt="Gambar saat ini">
+      <?php endif;?>
     <?php endif;?>
     <?php if($type==='promos'):?>
       <label for="roomImageFiles" class="mt-3">Tambah foto galeri kamar</label>
@@ -504,15 +577,16 @@ $selectedPromoType=$formValues['promo_type']??$edit['promo_type']??'promo_code';
       <option value="promo_code" <?=$selectedPromoType==='promo_code'?'selected':''?>>Redeem Code — tamu memasukkan kode yang dibagikan di media sosial</option>
       <option value="voucher_claim" <?=$selectedPromoType==='voucher_claim'?'selected':''?>>Voucher Klaim — tampil di carousel landing page dan disimpan ke Voucher Saya</option>
     </select>
-    <small class="form-text text-muted">Voucher tampil pada layanan yang dipilih, yaitu reservasi kamar atau restoran. Redeem Code dibagikan kepada tamu untuk dimasukkan saat pemesanan.</small>
+    <small class="form-text text-muted">Redeem Code dimasukkan tamu saat pemesanan. Voucher Klaim ditampilkan agar tamu dapat mengklaimnya.</small>
   <?php elseif($baseField==='audience'&&$type==='promo_codes'):
     $selectedAudience=$formValues[$f]??$edit[$f]??'all_users';
   ?>
-    <select class="form-control" id="<?=h($f)?>" name="<?=$f?>" required <?=$selectedPromoType==='voucher_claim'?'':'disabled'?>>
+    <select class="form-control" id="<?=h($f)?>" name="<?=$f?>" required>
       <option value="new_users" <?=$selectedAudience==='new_users'?'selected':''?>>User baru saja — akun dibuat dalam 30 hari terakhir</option>
       <option value="all_users" <?=$selectedAudience==='all_users'?'selected':''?>>Semua user — termasuk akun lama</option>
+      <option value="assigned_users" <?=$selectedAudience==='assigned_users'?'selected':''?>>User tertentu — hanya akun yang ditetapkan admin</option>
     </select>
-    <small class="form-text text-muted">Pilih kelompok akun yang dapat melihat dan mengklaim voucher ini.</small>
+    <small class="form-text text-muted">Target berlaku untuk Voucher Klaim dan Redeem Code. Untuk user tertentu, berikan voucher atau kode kepada akun melalui menu Akun Tamu.</small>
   <?php elseif($baseField==='applies_to'&&$type==='promo_codes'):
     $selectedScope=$formValues[$f]??$edit[$f]??'room';
   ?>
@@ -523,67 +597,187 @@ $selectedPromoType=$formValues['promo_type']??$edit['promo_type']??'promo_code';
     <small class="form-text text-muted">Voucher hanya dapat dipakai pada layanan yang dipilih.</small>
   <?php elseif($baseField==='discount_type'&&$type==='promo_codes'):
     $selectedType=$selectedDiscountType;
+    $discountValue=$formValues['discount_value']??$edit['discount_value']??'';
+    $discountValueMax=$selectedType==='percent'?'100':'999999999999';
   ?>
-    <select class="form-control" id="<?=h($f)?>" name="<?=$f?>" required>
-      <option value="fixed" <?=$selectedType==='fixed'?'selected':''?>>Potongan nominal (Rupiah)</option>
-      <option value="percent" <?=$selectedType==='percent'?'selected':''?>>Potongan persentase (%)</option>
-    </select>
-    <small class="form-text text-muted">Pilih nominal Rupiah atau persentase. Diskon diterapkan pada subtotal layanan yang dipilih.</small>
-  <?php elseif($baseField==='maximum_discount_amount'&&$type==='promo_codes'):?>
-    <input class="form-control" id="<?=h($f)?>" name="<?=$f?>" type="number" min="1" max="999999999999" step="1" value="<?=h($formValues[$f]??$edit[$f]??'')?>" <?=$selectedDiscountType==='percent'?'':'disabled'?>>
-    <small class="form-text text-muted">Batas Rupiah opsional untuk diskon persentase. Kosongkan agar tidak ada batas maksimal.</small>
-  <?php elseif($baseField==='is_available'||($baseField==='is_active'&&in_array($type,['promo_codes','promo_banners'],true))):?>
+    <input type="hidden" id="discount_type" name="discount_type" value="<?=h($selectedType)?>">
+    <div class="promo-discount-combo">
+      <div class="promo-discount-toggle" role="group" aria-label="Pilih jenis diskon">
+        <button type="button" data-promo-discount-choice="fixed" aria-label="Potongan nominal dalam Rupiah" aria-pressed="<?=$selectedType==='fixed'?'true':'false'?>"><span aria-hidden="true">Rp</span></button>
+        <button type="button" data-promo-discount-choice="percent" aria-label="Potongan persentase" aria-pressed="<?=$selectedType==='percent'?'true':'false'?>"><span aria-hidden="true">%</span></button>
+      </div>
+      <label class="sr-only" for="discount_value">Nilai diskon</label>
+      <input class="form-control" id="discount_value" name="discount_value" type="number" min="1" max="<?=$discountValueMax?>" step="1" value="<?=h($discountValue)?>" required aria-describedby="discountValueHelp">
+    </div>
+    <small class="form-text text-muted" id="discountValueHelp"><?=$selectedType==='percent'?'Masukkan persentase antara 1–100.':'Masukkan nominal diskon dalam Rupiah.'?></small>
+    <small class="form-text text-muted">Diskon diterapkan pada subtotal layanan yang dipilih.</small>
+  <?php elseif($baseField==='is_available'||$baseField==='is_special'||($baseField==='is_active'&&in_array($type,['promo_codes','promo_banners'],true))):
+    $booleanDefault=$baseField==='is_special'?'0':'1';
+    $booleanValue=(string)($formValues[$f]??$edit[$f]??$booleanDefault);
+  ?>
     <select class="form-control" id="<?=h($f)?>" name="<?=$f?>">
-      <option value="1" <?=((string)($formValues[$f]??$edit[$f]??'1'))==='1'?'selected':''?>><?=in_array($type,['promo_codes','promo_banners'],true)?'Aktif':'Ya'?></option>
-      <option value="0" <?=((string)($formValues[$f]??$edit[$f]??'1'))==='0'?'selected':''?>><?=in_array($type,['promo_codes','promo_banners'],true)?'Nonaktif':'Tidak'?></option>
+      <option value="1" <?=$booleanValue==='1'?'selected':''?>><?=$baseField==='is_special'?'Ditonjolkan':(in_array($type,['promo_codes','promo_banners'],true)?'Aktif':'Ya')?></option>
+      <option value="0" <?=$booleanValue==='0'?'selected':''?>><?=$baseField==='is_special'?'Tidak':(in_array($type,['promo_codes','promo_banners'],true)?'Nonaktif':'Tidak')?></option>
     </select>
   <?php else:
     $requiredAttribute=in_array($baseField,['title','name','code'],true)&&!$locale?'required':'';
-    $numberAttributes=$baseField==='price'?'type="number" min="1" step="1" required':(in_array($baseField,['price_per_night','inventory_count'],true)?'type="number" min="0" step="1" required':($baseField==='discount_value'?'type="number" min="1" max="999999999999" step="1" required':($baseField==='minimum_transaction_amount'?'type="number" min="0" max="999999999999" step="1" required':($baseField==='total_quota'?'type="number" min="1" max="4294967295" step="1"':($baseField==='per_account_limit'?'type="number" min="1" max="65535" step="1"':($baseField==='sort_order'?'type="number" min="0" max="1000000"':($baseField==='code'?'type="text" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9_-]{2,31}" required':($requiredAttribute?'type="text" required':''))))))));
-    if($type==='promo_codes'&&$baseField==='discount_value'&&$selectedDiscountType==='percent')$numberAttributes='type="number" min="1" max="100" step="1" required';
+    $numberAttributes='';
+    if($baseField==='price')$numberAttributes='type="number" min="1" step="1" required';
+    elseif(in_array($baseField,['price_per_night','inventory_count','breakfast_rate'],true))$numberAttributes='type="number" min="0" max="999999999999" step="1" required';
+    elseif(in_array($baseField,['breakfast_guests','max_adults'],true))$numberAttributes='type="number" min="1" max="20" step="1" required';
+    elseif($baseField==='minimum_transaction_amount')$numberAttributes='type="number" min="0" max="999999999999" step="1" required';
+    elseif($baseField==='total_quota')$numberAttributes='type="number" min="1" max="4294967295" step="1"';
+    elseif($baseField==='per_account_limit')$numberAttributes='type="number" min="1" max="65535" step="1"';
+    elseif($baseField==='sort_order')$numberAttributes='type="number" min="0" max="1000000"';
+    elseif($baseField==='code')$numberAttributes='type="text" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9_-]{2,31}" required';
+    elseif($requiredAttribute!=='')$numberAttributes='type="text" required';
   ?>
-    <input class="form-control" id="<?=h($f)?>" name="<?=$f?>" value="<?=h($formValues[$f]??$edit[$f]??($type==='promo_codes'&&$baseField==='minimum_transaction_amount'?'0':''))?>" <?=$numberAttributes?> <?=$baseField==='discount_value'&&$type==='promo_codes'?'data-promo-discount-value':''?>>
-    <?php if($baseField==='discount_value'&&$type==='promo_codes'):?><small class="form-text text-muted" id="discountValueHelp">Masukkan <?=$selectedDiscountType==='percent'?'persentase antara 1–100':'nominal diskon dalam Rupiah'?>.</small><?php endif;?>
+    <input class="form-control" id="<?=h($f)?>" name="<?=$f?>" value="<?=h($formValues[$f]??$edit[$f]??$defaultValue)?>" <?=$numberAttributes?>>
     <?php if($baseField==='minimum_transaction_amount'&&$type==='promo_codes'):?><small class="form-text text-muted">Berdasarkan subtotal layanan yang dipilih sebelum diskon; 0 berarti tanpa minimum.</small><?php endif;?>
+    <?php if($type==='promos'&&$baseField==='breakfast_rate'):?><small class="form-text text-muted">Ditambahkan per tamu dan per malam saat paket Breakfast dipilih.</small><?php endif;?>
+    <?php if($type==='promos'&&$baseField==='breakfast_guests'):?><small class="form-text text-muted">Jumlah sarapan per kamar per malam untuk tipe kamar ini; tamu tambahan dihitung per orang.</small><?php endif;?>
+    <?php if($type==='promos'&&$baseField==='max_adults'):?><small class="form-text text-muted">Berlaku untuk setiap kamar dalam reservasi.</small><?php endif;?>
     <?php if(in_array($baseField,['total_quota','per_account_limit'],true)&&$type==='promo_codes'):?><small class="form-text text-muted">Kosongkan agar tidak dibatasi.</small><?php endif;?>
   <?php endif;?>
 </div>
-<?php endforeach;?>
-<?php if($type==='promos'):?>
-<fieldset class="admin-room-rate-settings">
-  <legend>Tarif layanan reservasi</legend>
-  <p class="text-muted">Tarif sarapan, penjemputan ke hotel, dan extra bed berlaku bersama untuk semua tipe kamar.</p>
-  <div class="row">
-    <div class="col-md-6 form-group">
-      <label for="roomBreakfastRate">Harga sarapan (Rp / tamu / malam)</label>
-      <input class="form-control" id="roomBreakfastRate" name="room_breakfast_rate" type="number" min="0" max="999999999999" step="1" value="<?=h($formValues['room_breakfast_rate']??$roomRateValues['breakfast_rate'])?>" required>
-    </div>
-    <div class="col-md-6 form-group">
-      <label for="roomTransportRate">Penjemputan ke hotel (Rp / booking satu arah)</label>
-      <input class="form-control" id="roomTransportRate" name="room_transport_rate" type="number" min="0" max="999999999999" step="1" value="<?=h($formValues['room_transport_rate']??$roomRateValues['transport_rate'])?>" required>
-    </div>
-    <div class="col-md-6 form-group">
-      <label for="roomExtraBedRate">Extra bed (Rp / kamar / malam)</label>
-      <input class="form-control" id="roomExtraBedRate" name="room_extra_bed_rate" type="number" min="0" max="999999999999" step="1" value="<?=h($formValues['room_extra_bed_rate']??$roomRateValues['extra_bed_rate'])?>" required>
-    </div>
+<?php if($type==='promo_codes'&&$baseField==='valid_until'):?>
   </div>
 </fieldset>
 <?php endif;?>
+<?php endforeach;?>
 </div><div class="card-footer admin-form-actions"><button class="btn btn-primary" type="submit"><i class="fas fa-check mr-2"></i>Simpan perubahan</button><?php if($edit):?><a class="btn btn-light" href="manage.php?type=<?=h($type)?>">Batal</a><?php endif;?></div></form></div>
-<div class="card admin-table-card"><div class="card-header admin-table-heading"><div><h3 class="card-title">Data tersimpan</h3><span class="admin-table-count" id="searchResultCount" aria-live="polite"><?=count($rows)?> item</span></div><label class="admin-search"><i class="fas fa-search" aria-hidden="true"></i><span class="sr-only">Cari data</span><input type="search" id="tableSearch" placeholder="Cari data..." autocomplete="off"></label></div><div class="card-body table-responsive"><table class="table table-hover admin-content-table"><thead><tr><th scope="col">Aksi</th><th scope="col">ID / No. menu</th><?php foreach($listFields as $f):?><th scope="col"><?=h($fieldLabels[$f]??ucwords(str_replace('_',' ',$f)))?></th><?php endforeach;?></tr></thead><tbody id="contentRows"><?php foreach($rows as $r):?><tr data-content-row><td class="admin-row-actions"><a class="btn btn-light btn-sm" href="manage.php?type=<?=h($type)?>&edit=<?=(int)$r['id']?>"><i class="fas fa-pen mr-1"></i>Edit</a><form class="d-inline" method="post" onsubmit="return confirm('Hapus data ini? Tindakan ini tidak dapat dibatalkan.')"><input type="hidden" name="csrf" value="<?=h(csrf())?>"><input type="hidden" name="id" value="<?=(int)$r['id']?>"><input type="hidden" name="action" value="delete"><button class="btn btn-outline-danger btn-sm" type="submit"><i class="fas fa-trash-alt mr-1"></i>Hapus</button></form></td><td class="admin-id-cell">#<?=$r['id']?></td><?php foreach($listFields as $f):?><td><?php if($f==='image'&&$r[$f]):?><img class="admin-thumbnail" src="<?=h(admin_image_src($r[$f]))?>" alt="<?=h($r['name']??$r['title']??'Gambar')?>"><?php elseif($f==='category'&&$type==='gallery'):?><span class="admin-category-pill"><?=h($galleryCategories[$r[$f]]??$r[$f])?></span><?php elseif($f==='category'&&$type==='restaurant_menu_items'):?><span class="admin-category-pill"><?=h($restaurantCategories[$r[$f]]??$r[$f])?></span><?php elseif(in_array($f,['price','price_per_night'],true)):?>Rp <?=number_format((int)$r[$f],0,',','.')?><?php elseif($f==='inventory_count'):?><?=(int)$r[$f]?> unit<?php elseif($f==='is_available'):?><span class="admin-availability <?=$r[$f]?'is-available':'is-unavailable'?>"><?=$r[$f]?'Tersedia':'Disembunyikan'?></span><?php elseif($f==='is_active'&&$type==='promo_banners'):?><span class="admin-availability <?=$r[$f]?'is-available':'is-unavailable'?>"><?=$r[$f]?'Aktif':'Nonaktif'?></span><?php else:?><?=h($r[$f])?><?php endif;?></td><?php endforeach;?></tr><?php endforeach;?><tr id="noSearchResults" hidden><td colspan="<?=count($listFields)+2?>" class="admin-empty-row">Tidak ada data yang cocok dengan pencarian.</td></tr><?php if(!$rows):?><tr><td colspan="<?=count($listFields)+2?>" class="admin-empty-row">Belum ada data. Gunakan formulir di atas untuk menambahkan item.</td></tr><?php endif;?></tbody></table></div></div>
+<?php if(in_array($type,['promo_codes','promos'],true)):?></details><?php endif;?>
+<?php if($type==='promo_codes'):?>
+<section class="card admin-table-card promo-list-card">
+  <div class="card-header admin-table-heading promo-list-heading">
+    <div><h2 class="card-title">Daftar promo</h2><p>Kelola kode, manfaat, masa berlaku, dan status penawaran.</p></div>
+    <label class="admin-search promo-search"><i class="fas fa-search" aria-hidden="true"></i><span class="sr-only">Cari kode atau jenis voucher</span><input type="search" id="tableSearch" placeholder="Cari kode atau jenis voucher..." autocomplete="off"></label>
+    <span class="admin-table-count" id="searchResultCount" aria-live="polite"><?=count($rows)?> promo</span>
+  </div>
+  <div class="card-body table-responsive promo-table-wrap"><table class="table table-hover admin-content-table promo-table">
+    <thead><tr><th scope="col">Kode promo</th><th scope="col">Jenis</th><th scope="col">Berlaku untuk</th><th scope="col">Potongan</th><th scope="col">Masa berlaku</th><th scope="col">Kuota</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Aksi</span></th></tr></thead>
+    <tbody id="contentRows">
+      <?php foreach($rows as $r):
+        $promoStatus='Aktif';
+        $promoStatusClass='is-active';
+        $today=(new DateTimeImmutable('today',new DateTimeZone('Asia/Jakarta')))->format('Y-m-d');
+        if($r['is_active']!=='Aktif'){$promoStatus='Nonaktif';$promoStatusClass='is-inactive';}
+        elseif($r['valid_until']!=='Tanpa batas'&&$r['valid_until']<$today){$promoStatus='Kedaluwarsa';$promoStatusClass='is-expired';}
+        elseif($r['valid_from']!=='Tanpa batas'&&$r['valid_from']>$today){$promoStatus='Terjadwal';$promoStatusClass='is-scheduled';}
+        $promoTypeClass=$r['promo_type']==='Voucher Klaim'?'is-claim':'is-redeem';
+      ?>
+      <tr data-content-row>
+        <td><span class="promo-code-value"><?=h($r['code'])?></span><small class="promo-row-id">ID #<?=(int)$r['id']?></small></td>
+        <td><span class="promo-type-pill <?=$promoTypeClass?>"><?=h($r['promo_type'])?></span><small class="promo-cell-note">Target: <?=h($r['audience'])?></small></td>
+        <td><?=h($r['applies_to'])?></td>
+        <td><strong class="promo-discount-value"><?=h($r['discount_value'])?></strong></td>
+        <td><span class="promo-date-range"><?=h($r['valid_from'])?></span><small class="promo-cell-note">sampai <?=h($r['valid_until'])?></small></td>
+        <td><span><?=h($r['total_quota'])?></span><small class="promo-cell-note">Per akun: <?=h($r['per_account_limit'])?></small></td>
+        <td><span class="promo-status-pill <?=$promoStatusClass?>"><span aria-hidden="true"></span><?=h($promoStatus)?></span></td>
+        <td class="promo-row-actions"><div class="promo-action-buttons"><a class="btn btn-light btn-sm" href="manage.php?type=promo_codes&amp;edit=<?=(int)$r['id']?>" aria-label="Edit voucher <?=h($r['code'])?>"><i class="fas fa-pen" aria-hidden="true"></i><span>Edit</span></a><form class="d-inline" method="post" onsubmit="return confirm('Hapus voucher <?=h(addslashes($r['code']))?>? Tindakan ini tidak dapat dibatalkan.')"><input type="hidden" name="csrf" value="<?=h(csrf())?>"><input type="hidden" name="id" value="<?=(int)$r['id']?>"><input type="hidden" name="action" value="delete"><button class="btn btn-outline-danger btn-sm" type="submit" aria-label="Hapus voucher <?=h($r['code'])?>"><i class="fas fa-trash-alt" aria-hidden="true"></i><span>Hapus</span></button></form></div></td>
+      </tr>
+      <?php endforeach;?>
+      <tr id="noSearchResults" hidden><td colspan="8" class="admin-empty-row">Tidak ada promo yang cocok. Coba kata kunci lain.</td></tr>
+      <?php if(!$rows):?><tr><td colspan="8" class="admin-empty-row promo-empty-state"><span class="promo-empty-icon"><i class="fas fa-ticket-alt" aria-hidden="true"></i></span><strong>Belum ada voucher</strong><span>Buat voucher pertama untuk mulai menawarkan promo kepada tamu.</span><a class="btn btn-primary" href="#contentForm" data-promo-open>Buat voucher</a></td></tr><?php endif;?>
+    </tbody>
+  </table></div>
+</section>
+<?php elseif($type==='promos'):?>
+<section class="card admin-table-card room-list-card">
+  <div class="card-header admin-table-heading room-list-heading">
+    <div><h2 class="card-title">Daftar tipe kamar</h2><p>Informasi kamar yang tersimpan dan tampil pada website.</p></div>
+    <label class="admin-search room-search"><i class="fas fa-search" aria-hidden="true"></i><span class="sr-only">Cari tipe kamar</span><input type="search" id="tableSearch" placeholder="Cari tipe kamar..." autocomplete="off"></label>
+    <span class="admin-table-count" id="searchResultCount" aria-live="polite"><?=count($rows)?> tipe kamar</span>
+  </div>
+  <div class="card-body table-responsive room-list-wrap">
+    <table class="table table-hover admin-content-table room-type-table">
+      <thead><tr><th scope="col">Tipe kamar</th><th scope="col">Harga &amp; unit</th><th scope="col">Status</th><th scope="col">Deskripsi</th><th scope="col">Integrasi D-EDGE</th><th scope="col"><span class="sr-only">Aksi</span></th></tr></thead>
+      <tbody id="contentRows">
+        <?php foreach($rows as $r):?>
+        <tr data-content-row>
+          <td>
+            <div class="room-type-identity">
+              <?php if(!empty($r['image'])):?>
+                <img class="room-type-image" src="<?=h(admin_image_src($r['image']))?>" alt="<?=h($r['title'])?>">
+              <?php else:?>
+                <span class="room-type-image room-type-image-empty" aria-hidden="true"><i class="fas fa-bed"></i></span>
+              <?php endif;?>
+              <div class="room-type-identity-copy">
+                <strong><?=h($r['title'])?></strong>
+                <?php if(trim((string)$r['tag'])!==''):?><span class="room-category-pill"><?=h($r['tag'])?></span><?php endif;?>
+                <small>ID #<?=(int)$r['id']?> · Urutan <?=(int)$r['sort_order']?></small>
+              </div>
+            </div>
+          </td>
+          <td class="room-type-rate">
+            <strong>Rp <?=number_format((int)$r['price_per_night'],0,',','.')?></strong>
+            <small><?=number_format((int)$r['inventory_count'])?> unit</small>
+            <small>Breakfast Rp <?=number_format((int)$r['breakfast_rate'],0,',','.')?> / tamu / malam</small>
+            <small>Sarapan untuk <?=(int)$r['breakfast_guests']?> tamu / kamar</small>
+            <small>Maks. <?=(int)$r['max_adults']?> dewasa / kamar</small>
+          </td>
+          <td>
+            <span class="room-type-status <?=$r['is_available']?'is-available':'is-unavailable'?>">
+              <span aria-hidden="true"></span><?=$r['is_available']?'Aktif':'Disembunyikan'?>
+            </span>
+          </td>
+          <td class="room-type-description">
+            <p><?=trim((string)$r['description'])!==''?h($r['description']):'Belum ada deskripsi.'?></p>
+          </td>
+          <td class="room-type-integration">
+            <small>Kode kamar <strong><?=trim((string)$r['dedge_room_code'])!==''?h($r['dedge_room_code']):'—'?></strong></small>
+            <small>Rate plan <strong><?=trim((string)$r['dedge_rate_plan_code'])!==''?h($r['dedge_rate_plan_code']):'—'?></strong></small>
+          </td>
+          <td class="room-type-actions">
+            <div class="room-action-buttons">
+              <a class="btn btn-light btn-sm" href="manage.php?type=promos&amp;edit=<?=(int)$r['id']?>" aria-label="Edit tipe kamar <?=h($r['title'])?>"><i class="fas fa-pen" aria-hidden="true"></i><span>Edit</span></a>
+              <form method="post" onsubmit="return confirm('Hapus tipe kamar ini? Tindakan ini tidak dapat dibatalkan.')">
+                <input type="hidden" name="csrf" value="<?=h(csrf())?>">
+                <input type="hidden" name="id" value="<?=(int)$r['id']?>">
+                <input type="hidden" name="action" value="delete">
+                <button class="btn btn-outline-danger btn-sm" type="submit" aria-label="Hapus tipe kamar <?=h($r['title'])?>"><i class="fas fa-trash-alt" aria-hidden="true"></i><span>Hapus</span></button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        <?php endforeach;?>
+        <tr id="noSearchResults" hidden><td colspan="6" class="admin-empty-row">Tidak ada tipe kamar yang cocok. Coba kata kunci lain.</td></tr>
+        <?php if(!$rows):?>
+          <tr><td colspan="6" class="admin-empty-row room-empty-state"><span class="room-empty-icon"><i class="fas fa-bed" aria-hidden="true"></i></span><strong>Belum ada tipe kamar</strong><span>Tambahkan informasi kamar agar dapat ditampilkan kepada tamu.</span><a class="btn btn-primary" href="#contentForm" data-room-open>Tambah tipe kamar</a></td></tr>
+        <?php endif;?>
+      </tbody>
+    </table>
+  </div>
+</section>
+<?php else:?>
+<div class="card admin-table-card"><div class="card-header admin-table-heading"><div><h3 class="card-title">Data tersimpan</h3><span class="admin-table-count" id="searchResultCount" aria-live="polite"><?=count($rows)?> item</span></div><label class="admin-search"><i class="fas fa-search" aria-hidden="true"></i><span class="sr-only">Cari data</span><input type="search" id="tableSearch" placeholder="Cari data..." autocomplete="off"></label></div><div class="card-body table-responsive"><table class="table table-hover admin-content-table"><thead><tr><th scope="col">Aksi</th><th scope="col">ID / No. menu</th><?php foreach($listFields as $f):?><th scope="col"><?=h($fieldLabels[$f]??ucwords(str_replace('_',' ',$f)))?></th><?php endforeach;?></tr></thead><tbody id="contentRows"><?php foreach($rows as $r):?><tr data-content-row><td class="admin-row-actions"><a class="btn btn-light btn-sm" href="manage.php?type=<?=h($type)?>&edit=<?=(int)$r['id']?>"><i class="fas fa-pen mr-1"></i>Edit</a><form class="d-inline" method="post" onsubmit="return confirm('Hapus data ini? Tindakan ini tidak dapat dibatalkan.')"><input type="hidden" name="csrf" value="<?=h(csrf())?>"><input type="hidden" name="id" value="<?=(int)$r['id']?>"><input type="hidden" name="action" value="delete"><button class="btn btn-outline-danger btn-sm" type="submit"><i class="fas fa-trash-alt mr-1"></i>Hapus</button></form></td><td class="admin-id-cell">#<?=$r['id']?></td><?php foreach($listFields as $f):?><td><?php if($f==='image'&&$r[$f]):?><?php if($type==='promo_banners'&&admin_media_is_mp4($r[$f])):?><video class="admin-thumbnail" src="<?=h(admin_image_src($r[$f]))?>" muted playsinline preload="metadata"></video><?php else:?><img class="admin-thumbnail" src="<?=h(admin_image_src($r[$f]))?>" alt="<?=h($r['name']??$r['title']??'Gambar')?>"><?php endif;?><?php elseif($f==='category'&&$type==='gallery'):?><span class="admin-category-pill"><?=h($galleryCategories[$r[$f]]??$r[$f])?></span><?php elseif($f==='category'&&$type==='restaurant_menu_items'):?><span class="admin-category-pill"><?=h($restaurantCategories[$r[$f]]??$r[$f])?></span><?php elseif(in_array($f,['price','price_per_night'],true)):?>Rp <?=number_format((int)$r[$f],0,',','.')?><?php elseif($f==='inventory_count'):?><?=(int)$r[$f]?> unit<?php elseif($f==='is_available'):?><span class="admin-availability <?=$r[$f]?'is-available':'is-unavailable'?>"><?=$r[$f]?'Tersedia':'Disembunyikan'?></span><?php elseif($f==='is_special'&&$type==='restaurant_menu_items'):?><span class="admin-availability <?=$r[$f]?'is-available':'is-unavailable'?>"><?=$r[$f]?'Menu spesial':'Menu biasa'?></span><?php elseif($f==='is_active'&&$type==='promo_banners'):?><span class="admin-availability <?=$r[$f]?'is-available':'is-unavailable'?>"><?=$r[$f]?'Aktif':'Nonaktif'?></span><?php else:?><?=h($r[$f])?><?php endif;?></td><?php endforeach;?></tr><?php endforeach;?><tr id="noSearchResults" hidden><td colspan="<?=count($listFields)+2?>" class="admin-empty-row">Tidak ada data yang cocok dengan pencarian.</td></tr><?php if(!$rows):?><tr><td colspan="<?=count($listFields)+2?>" class="admin-empty-row">Belum ada data. Gunakan formulir di atas untuk menambahkan item.</td></tr><?php endif;?></tbody></table></div></div>
+<?php endif;?>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script><script>
 let cropper,previewUrl;
-const inp=document.getElementById('imageFile'),img=document.getElementById('cropPreview'),btn=document.getElementById('cropBtn'),status=document.getElementById('cropStatus');
+const inp=document.getElementById('imageFile'),img=document.getElementById('cropPreview'),cropStage=document.getElementById('cropStage'),btn=document.getElementById('cropBtn'),status=document.getElementById('cropStatus');
 const keepPromoBannerImage=<?=$type==='promo_banners'?'true':'false'?>;
 const squareMenuPhoto=<?=$type==='restaurant_menu_items'?'true':'false'?>;
 const imageCropped=document.getElementById('imageCropped');
+const videoPreview=document.getElementById('videoPreview');
 inp?.addEventListener('change',()=>{
   if(cropper){cropper.destroy();cropper=null;}
+  if(videoPreview){videoPreview.pause();videoPreview.removeAttribute('src');videoPreview.load();videoPreview.style.display='none';}
   if(previewUrl)URL.revokeObjectURL(previewUrl);
   if(imageCropped)imageCropped.value='0';
-  if(!inp.files[0]){img.style.display='none';btn.style.display='none';status.textContent='';return;}
-  previewUrl=URL.createObjectURL(inp.files[0]);
-  img.src=previewUrl;img.style.display='block';btn.style.display=keepPromoBannerImage?'none':'inline-block';status.textContent='';
+  const file=inp.files[0];
+  if(!file){
+    img.style.display='none';cropStage.hidden=true;btn.style.display='none';status.textContent='';
+    return;
+  }
+  previewUrl=URL.createObjectURL(file);
+  if(keepPromoBannerImage&&(file.type==='video/mp4'||/\.mp4$/i.test(file.name))){
+    img.removeAttribute('src');img.style.display='none';cropStage.hidden=true;btn.style.display='none';
+    videoPreview.src=previewUrl;videoPreview.style.display='block';
+    status.textContent='Pratinjau video MP4. Video diunggah utuh tanpa crop.';
+    return;
+  }
+  if(videoPreview){videoPreview.pause();videoPreview.removeAttribute('src');videoPreview.load();videoPreview.style.display='none';}
+  img.src=previewUrl;img.style.display='block';cropStage.hidden=false;btn.style.display=keepPromoBannerImage?'none':'inline-block';status.textContent='';
   if(keepPromoBannerImage){status.textContent='Gambar asli akan diunggah tanpa crop agar semua teks tetap utuh.';return;}
   img.onload=()=>{
     img.onload=null;
@@ -604,10 +798,30 @@ btn?.addEventListener('click',()=>{
     status.textContent='Crop diterapkan. Klik Simpan untuk mengunggah gambar.';
   },'image/jpeg',.9);
 });
+window.addEventListener('beforeunload',()=>{
+  if(cropper)cropper.destroy();
+  if(videoPreview)videoPreview.pause();
+  if(previewUrl)URL.revokeObjectURL(previewUrl);
+});
 const tableSearch=document.getElementById('tableSearch');
 const contentRows=Array.from(document.querySelectorAll('[data-content-row]'));
 const searchResultCount=document.getElementById('searchResultCount');
 const noSearchResults=document.getElementById('noSearchResults');
+const contentUnitLabel=<?=json_encode($type==='promos'?'tipe kamar':'item')?>;
+const promoFormDisclosure=document.getElementById('contentForm');
+const promoFormSummaryAction=document.querySelector('.promo-form-summary-action');
+const syncPromoFormSummary=()=>{
+  if(promoFormDisclosure instanceof HTMLDetailsElement&&promoFormSummaryAction){
+    promoFormSummaryAction.textContent=promoFormDisclosure.open
+      ?promoFormSummaryAction.dataset.openLabel
+      :promoFormSummaryAction.dataset.closedLabel;
+  }
+};
+document.querySelectorAll('[data-promo-open]').forEach(link=>link.addEventListener('click',()=>{
+  if(promoFormDisclosure instanceof HTMLDetailsElement)promoFormDisclosure.open=true;
+}));
+promoFormDisclosure?.addEventListener('toggle',syncPromoFormSummary);
+syncPromoFormSummary();
 const roomImageFiles=document.getElementById('roomImageFiles');
 const roomImagePreviewGrid=document.getElementById('roomImagePreviewGrid');
 roomImageFiles?.addEventListener('change',()=>{
@@ -630,38 +844,49 @@ tableSearch?.addEventListener('input',()=>{
     if(matches)visibleCount+=1;
   });
   if(noSearchResults)noSearchResults.hidden=contentRows.length===0||visibleCount>0;
-  if(searchResultCount)searchResultCount.textContent=query?`${visibleCount} dari ${contentRows.length} item`:`${contentRows.length} item`;
+  if(searchResultCount)searchResultCount.textContent=query?`${visibleCount} dari ${contentRows.length} ${contentUnitLabel}`:`${contentRows.length} ${contentUnitLabel}`;
 });
+  const roomFormDisclosure=document.getElementById('contentForm');
+  const roomFormSummaryAction=document.querySelector('.room-form-summary-action');
+  const syncRoomFormSummary=()=>{
+    if(roomFormDisclosure instanceof HTMLDetailsElement&&roomFormSummaryAction){
+      roomFormSummaryAction.textContent=roomFormDisclosure.open
+        ?roomFormSummaryAction.dataset.openLabel
+        :roomFormSummaryAction.dataset.closedLabel;
+    }
+  };
+  document.querySelectorAll('[data-room-open]').forEach(link=>link.addEventListener('click',()=>{
+    if(roomFormDisclosure instanceof HTMLDetailsElement){
+      roomFormDisclosure.open=true;
+      syncRoomFormSummary();
+    }
+  }));
+  roomFormDisclosure?.addEventListener('toggle',syncRoomFormSummary);
+  syncRoomFormSummary();
 const promoDiscountType=document.getElementById('discount_type');
 const promoDiscountValue=document.getElementById('discount_value');
 const promoDiscountLabel=document.querySelector('label[for="discount_value"]');
 const promoDiscountHelp=document.getElementById('discountValueHelp');
-const promoDiscountCap=document.querySelector('[data-promo-discount-cap]');
-const promoDiscountCapInput=document.getElementById('maximum_discount_amount');
-const promoSourceType=document.getElementById('promo_type');
-const promoAudienceGroup=document.querySelector('[data-promo-audience]');
-const promoAudienceInput=document.getElementById('audience');
+const promoDiscountChoices=Array.from(document.querySelectorAll('[data-promo-discount-choice]'));
 const syncPromoDiscountFields=()=>{
   if(!promoDiscountType)return;
   const isPercent=promoDiscountType.value==='percent';
-  if(promoDiscountCap)promoDiscountCap.hidden=!isPercent;
-  if(promoDiscountCapInput)promoDiscountCapInput.disabled=!isPercent;
   if(promoDiscountValue)promoDiscountValue.max=isPercent?'100':'999999999999';
   if(promoDiscountLabel)promoDiscountLabel.textContent=isPercent?'Nilai diskon (%)':'Nilai diskon (Rupiah)';
+  if(promoDiscountValue)promoDiscountValue.setAttribute('aria-label',isPercent?'Nilai diskon persentase':'Nilai diskon dalam Rupiah');
   if(promoDiscountHelp)promoDiscountHelp.textContent=isPercent
     ?'Masukkan persentase diskon antara 1–100.'
     :'Masukkan nominal diskon dalam Rupiah.';
+  promoDiscountChoices.forEach(choice=>{
+    choice.setAttribute('aria-pressed',choice.dataset.promoDiscountChoice===promoDiscountType.value?'true':'false');
+  });
 };
-const syncPromoAudienceField=()=>{
-  if(!promoSourceType)return;
-  const isClaimVoucher=promoSourceType.value==='voucher_claim';
-  if(promoAudienceGroup)promoAudienceGroup.hidden=!isClaimVoucher;
-  if(promoAudienceInput)promoAudienceInput.disabled=!isClaimVoucher;
-};
-promoDiscountType?.addEventListener('change',syncPromoDiscountFields);
-promoSourceType?.addEventListener('change',syncPromoAudienceField);
+promoDiscountChoices.forEach(choice=>choice.addEventListener('click',()=>{
+  if(!promoDiscountType)return;
+  promoDiscountType.value=choice.dataset.promoDiscountChoice;
+  syncPromoDiscountFields();
+}));
 syncPromoDiscountFields();
-syncPromoAudienceField();
 </script>
 </section>
 <?php include __DIR__ . '/layout-footer.php'; ?>

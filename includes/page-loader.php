@@ -17,8 +17,7 @@ if (!in_array($loaderVariant, ['landing', 'dashboard', 'admin-content', 'admin-l
     <div class="loader-landing-hero">
       <div class="loader-landing-copy">
         <span class="page-skeleton loader-eyebrow"></span>
-        <span class="page-skeleton loader-hero-title"></span>
-        <span class="page-skeleton loader-hero-title loader-hero-title-short"></span>
+        <span class="page-skeleton loader-hero-title-image"></span>
         <span class="page-skeleton loader-hero-text"></span>
         <span class="page-skeleton loader-hero-text loader-hero-text-short"></span>
         <div class="loader-hero-actions"><span class="page-skeleton"></span><span class="page-skeleton"></span></div>

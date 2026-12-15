@@ -9,12 +9,30 @@
       </main>
     </div>
   </div>
-</div>
 <script src="<?=$sneatAssets?>vendor/js/bootstrap.js"></script>
-<script src="<?=$sneatAssets?>vendor/libs/perfect-scrollbar/perfect-scrollbar.js"></script>
-<script src="<?=$sneatAssets?>vendor/js/menu.js"></script>
-<script src="<?=$sneatAssets?>js/main.js"></script>
 <script src="../assets/js/notifications.js?v=<?=filemtime(__DIR__ . '/../assets/js/notifications.js')?>" defer></script>
-<script src="../assets/js/password-toggle.js" defer></script>
+<script src="../assets/js/password-toggle.js?v=<?=filemtime(__DIR__ . '/../assets/js/password-toggle.js')?>" defer></script>
+<script>
+document.querySelectorAll('[data-admin-back]').forEach(function (button) {
+  button.addEventListener('click', function () {
+    var previousPage;
+    try {
+      previousPage = new URL(document.referrer);
+    } catch (error) {
+      previousPage = null;
+    }
+
+    var adminBasePath = new URL('index.php', window.location.href).pathname.replace(/index\.php$/, '');
+    if (previousPage
+        && previousPage.origin === window.location.origin
+        && previousPage.pathname.indexOf(adminBasePath) === 0
+        && window.history.length > 1) {
+      window.history.back();
+      return;
+    }
+    window.location.assign('index.php');
+  });
+});
+</script>
 </body>
 </html>

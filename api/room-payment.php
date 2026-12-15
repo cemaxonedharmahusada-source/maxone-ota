@@ -3,10 +3,13 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/includes/doku-checkout.php';
+require_once dirname(__DIR__) . '/includes/room-payment-lifecycle.php';
+require_once dirname(__DIR__) . '/includes/room-booking-email.php';
 if (!defined('HB_APP')) {
     define('HB_APP', true);
 }
-$paymentConfig = require dirname(__DIR__) . '/config/payment.php';
+require_once dirname(__DIR__) . '/includes/payment-config-loader.php';
+$paymentConfig = maxone_load_payment_config(dirname(__DIR__));
 
 function room_payment_response(int $status, array $body): void
 {
@@ -32,8 +35,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     room_payment_response(405, ['ok' => false, 'code' => 'method_not_allowed']);
 }
 
-$rawBody = file_get_contents('php://input');
-if (!is_string($rawBody)) {
+$rawBody = $GLOBALS['MAXONE_DOKU_NOTIFICATION_BODY'] ?? file_get_contents('php://input');
+if (!is_string($rawBody) || strlen($rawBody) > 32768) {
     room_payment_response(400, ['ok' => false, 'code' => 'invalid_notification_body']);
 }
 try {
@@ -91,7 +94,10 @@ if (!hash_equals($expectedSignature, $signature)) {
 $pdo->beginTransaction();
 try {
     $lock = $pdo->prepare(
-        'SELECT id, amount, payment_status, payment_provider
+        'SELECT id, invoice_number, amount, payment_status, booking_status, payment_provider,
+                cancellation_status,
+                provider_txn_id, manual_review_reason,
+                (payment_expires_at <= UTC_TIMESTAMP()) AS hold_expired
          FROM room_bookings WHERE invoice_number = ? FOR UPDATE'
     );
     $lock->execute([$invoice]);
@@ -102,28 +108,71 @@ try {
         room_payment_response(404, ['ok' => false, 'code' => 'booking_not_found_or_amount_mismatch']);
     }
 
-    if ($transactionStatus === 'SUCCESS' && in_array($lockedBooking['payment_status'], ['pending', 'paid'], true)) {
-        $pdo->prepare(
-            "UPDATE room_bookings
-             SET payment_status='paid', booking_status='confirmed',
-                 provider_txn_id=COALESCE(?, provider_txn_id), paid_at=COALESCE(paid_at, UTC_TIMESTAMP())
-             WHERE id=? AND payment_status IN ('pending','paid')"
-        )->execute([$transactionId, $lockedBooking['id']]);
-    } elseif (in_array($transactionStatus, ['FAILED', 'EXPIRED', 'VOIDED'], true)
-        && $lockedBooking['payment_status'] === 'pending') {
-        $paymentStatus = $transactionStatus === 'EXPIRED' ? 'expired' : 'failed';
-        $pdo->prepare(
-            "UPDATE room_bookings SET payment_status=?, booking_status='cancelled'
-             WHERE id=? AND payment_status='pending'"
-        )->execute([$paymentStatus, $lockedBooking['id']]);
-    } elseif ($transactionStatus === 'REFUNDED'
-        && in_array($lockedBooking['payment_status'], ['pending', 'paid'], true)) {
-        $pdo->prepare(
-            "UPDATE room_bookings SET payment_status='refunded', booking_status='cancelled'
-             WHERE id=? AND payment_status IN ('pending', 'paid')"
-        )->execute([$lockedBooking['id']]);
+    $fingerprint = maxone_room_payment_event_fingerprint(
+        $invoice,
+        $transactionStatus,
+        $transactionId,
+        $amount
+    );
+    $eventCheck = $pdo->prepare('SELECT id FROM room_payment_events WHERE event_fingerprint=?');
+    $eventCheck->execute([$fingerprint]);
+    if ($eventCheck->fetchColumn() !== false) {
+        $pdo->commit();
+        try {
+            maxone_room_booking_send_confirmation_notifications($pdo, $invoice);
+        } catch (Throwable $e) {
+            error_log('Room booking confirmation notifications failed for ' . $invoice . ': ' . $e->getMessage());
+            room_payment_response(500, ['ok' => false, 'code' => 'notification_processing_failed']);
+        }
+        room_payment_response(200, ['ok' => true, 'duplicate' => true]);
     }
+
+    $transition = maxone_room_payment_transition(
+        $lockedBooking,
+        $transactionStatus,
+        $transactionId,
+        (bool)$lockedBooking['hold_expired']
+    );
+    $event = $pdo->prepare(
+        'INSERT INTO room_payment_events
+         (room_booking_id, invoice_number, event_fingerprint, provider_status,
+          provider_transaction_id, amount, event_outcome, received_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())'
+    );
+    $event->execute([
+        $lockedBooking['id'],
+        $invoice,
+        $fingerprint,
+        $transactionStatus,
+        $transactionId,
+        $amount,
+        $transition['outcome'],
+    ]);
+
+    $update = $pdo->prepare(
+        'UPDATE room_bookings
+         SET payment_status=?, booking_status=?, provider_txn_id=?, manual_review_reason=?,
+             provider_reconciled_at=CASE WHEN ?=1 THEN COALESCE(provider_reconciled_at, UTC_TIMESTAMP())
+                                         ELSE provider_reconciled_at END,
+             paid_at=CASE WHEN ? = 1 THEN COALESCE(paid_at, UTC_TIMESTAMP()) ELSE paid_at END
+         WHERE id=?'
+    );
+    $update->execute([
+        $transition['payment_status'],
+        $transition['booking_status'],
+        $transition['provider_txn_id'],
+        $transition['manual_review_reason'],
+        in_array($transactionStatus, ['SUCCESS', 'EXPIRED', 'VOIDED', 'REFUNDED'], true) ? 1 : 0,
+        $transition['payment_status'] === 'paid' ? 1 : 0,
+        $lockedBooking['id'],
+    ]);
     $pdo->commit();
+    try {
+        maxone_room_booking_send_confirmation_notifications($pdo, $invoice);
+    } catch (Throwable $e) {
+        error_log('Room booking confirmation notifications failed for ' . $invoice . ': ' . $e->getMessage());
+        room_payment_response(500, ['ok' => false, 'code' => 'notification_processing_failed']);
+    }
 } catch (Throwable $e) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();

@@ -56,9 +56,8 @@ const translations={
   hero_eyebrow:['SITUS RESMI HOTEL','OFFICIAL HOTEL WEBSITE','酒店官方网站'],
   hero_title_one:['Dekat','Close to','近在'],
   hero_title_two:['kemana-mana.','everything.','咫尺。'],
-  hero_description:['Temukan kenyamanan menginap, pengalaman kuliner, dan layanan terbaik di jantung Surabaya.','Discover comfortable stays, dining, and thoughtful service in the heart of Surabaya.','在泗水市中心，体验舒适住宿、美味餐饮与贴心服务。'],
   hero_book:['Pesan kamar','Explore & Book','探索并预订'],
-  hero_discover:['Kenali MAXONE','Discover MAXONE','了解 MAXONE'],
+  hero_designed_by:['Designed by','Designed by','Designed by'],
   hero_note:['Menginap nyaman · Keramahan hangat · Lokasi strategis','Comfortable stay · Warm hospitality · Great location','舒适住宿 · 热情待客 · 位置优越'],
   hero_glass_label:['PENGINAPAN ANDA BERIKUTNYA','YOUR NEXT STAY','期待您的下一次入住'],
   hero_glass_title_one:['Jadikan diri Anda','Make yourself','宾至如归'],
@@ -77,7 +76,23 @@ const translations={
   booking_title_two:['bertemu kemudahan.','meets convenience.','与便捷服务相遇。'],
   form_checkin:['Check-in','Check-in','入住日期'],
   form_checkout:['Check-out','Check-out','退房日期'],
+  booking_select_dates:['Pilih tanggal','Select dates','选择日期'],
+  booking_date_summary_empty:['Pilih check-in dan check-out','Choose check-in and check-out','选择入住和退房日期'],
+  booking_date_summary:['{checkin} – {checkout}','{checkin} – {checkout}','{checkin} – {checkout}'],
+  booking_date_summary_partial:['Check-in: {checkin} – pilih check-out','Check-in: {checkin} – choose check-out','入住：{checkin} – 选择退房日期'],
+  booking_date_required:['Pilih tanggal check-in dan check-out terlebih dahulu.','Select both check-in and check-out dates first.','请先选择入住和退房日期。'],
+  booking_calendar_label:['Pilih rentang tanggal','Choose a date range','选择日期范围'],
+  booking_calendar_previous:['Bulan sebelumnya','Previous month','上个月'],
+  booking_calendar_next:['Bulan berikutnya','Next month','下个月'],
   form_guests:['Jumlah tamu','Number of guests','入住人数'],
+  booking_adults:['Dewasa','Adults','成人'],
+  booking_children:['Anak','Children','儿童'],
+  booking_adults_max:['Maks. 5 dewasa','Max. 5 adults','最多 5 位成人'],
+  booking_children_max:['Maks. 5 anak','Max. 5 children','最多 5 位儿童'],
+  booking_decrease_adults:['Kurangi dewasa','Decrease adults','减少成人数量'],
+  booking_increase_adults:['Tambah dewasa','Increase adults','增加成人数量'],
+  booking_decrease_children:['Kurangi anak','Decrease children','减少儿童数量'],
+  booking_increase_children:['Tambah anak','Increase children','增加儿童数量'],
   guests_one:['1 tamu','1 Guest','1 位'],
   guests_two:['2 tamu','2 Guests','2 位'],
   guests_three:['3 tamu','3 Guests','3 位'],
@@ -87,6 +102,12 @@ const translations={
   room_type_prompt:['Pilih tipe kamar','Choose a room type','选择客房类型'],
   booking_open_form:['Buka formulir reservasi','Open the booking form','打开预订表单'],
   form_rooms:['Jumlah kamar','Number of rooms','客房数'],
+  booking_rooms_summary:['{rooms} kamar','Rooms: {rooms}','客房数：{rooms}'],
+  booking_room_stepper_label:['Pilih jumlah kamar','Choose number of rooms','选择客房数量'],
+  booking_decrease_rooms:['Kurangi jumlah kamar','Decrease room count','减少客房数'],
+  booking_increase_rooms:['Tambah jumlah kamar','Increase room count','增加客房数'],
+  booking_rooms_invalid:['Jumlah kamar tidak valid. Silakan pilih kembali.','Invalid room count. Please choose again.','客房数量无效，请重新选择。'],
+  booking_save_selection:['Simpan','Save','保存'],
   rooms_one:['1 kamar','1 Room','1 间'],
   rooms_two:['2 kamar','2 Rooms','2 间'],
   rooms_three:['3 kamar','3 Rooms','3 间'],
@@ -99,16 +120,73 @@ const translations={
   availability_available:['Kamar tersedia untuk tanggal yang dipilih.','A room is available for the selected dates.','所选日期有可预订客房。'],
   availability_choose_room:['Pilih tipe kamar. Tipe penuh atau stoknya kurang tidak dapat dipilih.','Choose a room type. Sold-out or insufficient-stock options cannot be selected.','请选择房型；已满或库存不足的房型不可选择。'],
   availability_no_matching_stock:['Tidak ada tipe kamar dengan stok cukup untuk jumlah yang dipilih.','No room type has enough inventory for the requested quantity.','没有足够库存满足所选客房数量。'],
+  availability_no_matching_guest_rooms:['Tidak ada tipe kamar yang sesuai untuk jumlah dewasa ini.','No room types match this number of adults.','没有适合当前成人数量的房型。'],
   availability_sold_out:['Kamar tidak tersedia untuk rentang tanggal tersebut.','No rooms are available for the selected dates.','所选日期没有可预订客房。'],
   booking_not_bookable:['Harga kamar belum diatur atau tipe kamar tidak aktif untuk reservasi. Silakan hubungi hotel.','The room rate is not configured or this room type is not bookable. Please contact the hotel.','客房价格尚未设置或该房型暂不可预订，请联系酒店。'],
   booking_recheck_required:['Pilihan berubah. Cek ketersediaan kembali sebelum melanjutkan.','Your selection changed. Check availability again to continue.','您的选择已更改，请重新查询房态后继续。'],
   booking_quote_label:['Total reservasi','Booking total','预订总额'],
-  booking_quote_summary:['{nights} malam · {rooms} kamar · {guests} tamu','{nights} night(s) · {rooms} room(s) · {guests} guest(s)','{nights} 晚 · {rooms} 间客房 · {guests} 位客人'],
+  booking_quote_summary:['{nights} malam · {rooms} kamar · Dewasa {adults} · Anak {children}','{nights} night(s) · {rooms} room(s) · {adults} adults · {children} children','{nights} 晚 · {rooms} 间客房 · {adults} 位成人 · {children} 位儿童'],
+  checkout_progress:['Tahapan reservasi','Booking steps','预订步骤'],
+  checkout_progress_room:['Pilih kamar','Room selection','选择客房'],
+  checkout_progress_guest:['Data tamu','Guest details','宾客信息'],
+  checkout_progress_confirm:['Konfirmasi','Confirmation','确认'],
+  checkout_continue:['Lanjut ke konfirmasi','Continue to confirmation','继续确认'],
+  checkout_confirmation_title:['Konfirmasi reservasi','Booking confirmation','预订确认'],
+  checkout_payment_agreement:['Saya menyatakan berusia di atas 18 tahun dan menyetujui Syarat & Ketentuan Pemesanan Kamar.','I confirm that I am over 18 and agree to the Room Booking Terms and Conditions.','我确认已年满18岁并同意客房预订条款与条件。'],
+  checkout_payment_agreement_read:['Baca Syarat & Ketentuan','Read Terms and Conditions','阅读条款与条件'],
+  checkout_confirmation_payment_required:['Reservasi belum dibuat. Tekan "Pay to book" untuk membuat hold dan melanjutkan pembayaran.','Your booking has not been created yet. Press "Pay to book" to create a hold and continue to payment.','预订尚未创建。点击“Pay to book”创建保留并继续付款。'],
+  checkout_confirmation_time_remaining:['Selesaikan konfirmasi dalam {time}. Reservasi dibuat setelah Anda menekan Pay to book; harga dan ketersediaan akan dicek ulang.','Complete confirmation within {time}. Your reservation is created when you press Pay to book; price and availability will be checked again.','请在 {time} 内完成确认。点击 Pay to book 后才会创建预订；届时将重新确认价格和房态。'],
+  checkout_confirmation_time_expired:['Waktu konfirmasi habis. Silakan pilih kamar dan cek ketersediaan kembali.','The confirmation time has expired. Please select a room and check availability again.','确认时间已结束，请重新选择客房并查询房态。'],
+  checkout_payment_time_remaining:['Selesaikan pembayaran dalam {time}.','Complete payment within {time}.','请在 {time} 内完成付款。'],
+  checkout_payment_time_expired:['Waktu pembayaran berakhir. Periksa status reservasi sebelum mencoba lagi.','Payment time has expired. Check your booking status before trying again.','付款时间已结束，请先查看预订状态再重试。'],
+  checkout_hold_status_link:['Lihat status reservasi','View booking status','查看预订状态'],
+  checkout_status_final:['Status reservasi sudah berubah. Periksa detail reservasi sebelum melanjutkan.','The booking status has changed. Check your booking details before continuing.','预订状态已更改，请先查看预订详情。'],
+  checkout_no_special_requests:['Tidak ada','None','无'],
+  checkout_no_pickup:['Tidak ditambahkan','Not added','未添加'],
+  checkout_no_promo:['Tidak digunakan','Not applied','未使用'],
+  checkout_promo_label:['Promo','Promo','优惠'],
+  checkout_pickup_capacity:['Kapasitas kendaraan','Vehicle capacity','车辆容量'],
+  checkout_pickup_time_label:['Waktu penjemputan','Pickup time','接送时间'],
+  checkout_guest_title:['Informasi tamu','Guest information','宾客信息'],
+  booking_guest_choice_eyebrow:['RESERVASI & PROMO','BOOKING & OFFERS','预订与优惠'],
+  booking_guest_choice_title:['Tetap bisa reservasi tanpa login','You can book without signing in','无需登录也可以预订'],
+  booking_guest_choice_description:['Lanjut tanpa login dengan mengisi formulir transaksi. Masuk atau daftar untuk mengklaim voucher dan menikmati promo khusus akun.','Continue as a guest by completing the booking form. Sign in or create an account to claim vouchers and access member-only offers.','无需登录，填写预订表单即可继续。登录或注册即可领取优惠券并享受账户专属活动。'],
+  booking_guest_choice_continue:['Lanjut tanpa login','Continue without signing in','不登录继续'],
+  booking_guest_choice_login:['Masuk / daftar & klaim promo','Sign in / join to claim offers','登录 / 注册领取优惠'],
+  checkout_guest_booking_badge:['Reservasi tanpa akun','Guest checkout','免账户预订'],
+  checkout_guest_name_placeholder:['Isi nama lengkap','Enter your full name','请输入姓名'],
+  checkout_guest_email_placeholder:['Email untuk bukti reservasi','Email for your booking confirmation','接收预订凭证的邮箱'],
+  checkout_guest_phone_placeholder:['Nomor telepon aktif','Active phone number','有效电话号码'],
+  checkout_guest_name_invalid:['Masukkan nama lengkap yang valid.','Enter a valid full name.','请输入有效的姓名。'],
+  checkout_guest_phone_invalid:['Masukkan nomor telepon yang valid.','Enter a valid phone number.','请输入有效的电话号码。'],
+  booking_checkout_dialog_title:['Ringkasan & konfirmasi reservasi','Booking summary & confirmation','预订摘要与确认'],
+  checkout_guest_name:['Nama lengkap','Full name','姓名'],
+  checkout_guest_email:['Email','Email address','电子邮箱'],
+  checkout_guest_phone:['Nomor telepon','Phone number','电话号码'],
+  checkout_account_badge:['Akun tamu','Guest account','宾客账户'],
+  checkout_guest_signin_placeholder:['Masuk untuk memuat data akun','Sign in to load account details','登录以加载账户信息'],
+  checkout_guest_signin_note:['Masuk ke akun tamu untuk mendapatkan akses voucher dan diskon khusus.','Sign in to access account-only vouchers and special offers.','登录宾客账户以使用专属优惠券和优惠。'],
+  checkout_signin:['Masuk','Sign in','登录'],
+  checkout_edit_profile:['Ubah informasi akun','Update account details','更新账户信息'],
+  checkout_summary_title:['Ringkasan kamar','Booking summary','预订摘要'],
+  checkout_checkin:['Check-in','Check-in','入住'],
+  checkout_checkout:['Check-out','Check-out','退房'],
+  checkout_security_doku:['Pembayaran aman melalui DOKU. Anda akan melanjutkan ke halaman resmi DOKU.','Secure payment with DOKU. You will continue to DOKU’s official payment page.','通过 DOKU 安全付款。您将前往 DOKU 官方付款页面。'],
+  checkout_security_simulation:['Mode simulasi lokal: tidak ada pembayaran nyata.','Local simulation mode: no real payment will be made.','本地模拟模式：不会进行真实付款。'],
+  checkout_request_count:['{count}/500 karakter','{count}/500 characters','{count}/500 个字符'],
+  checkout_status_unknown:['Status pembayaran belum diketahui. Transaksi sedang direkonsiliasi; jangan mengirim pembayaran baru.','Payment status is unknown and being reconciled. Do not submit another payment.','付款状态尚不明确，正在核对中；请勿重复付款。'],
+  checkout_status_reconciliation:['Selesaikan rekonsiliasi pembayaran sebelumnya sebelum membuat transaksi baru.','Resolve the previous payment reconciliation before starting another transaction.','请先完成此前付款的核对，再开始新交易。'],
+  checkout_status_payload_changed:['Data checkout berubah. Silakan kirim ulang untuk membuat permintaan baru.','Checkout details changed. Submit again to create a new request.','结账信息已更改，请重新提交以创建新请求。'],
   booking_promo_label:['Kode promo','Promo code','优惠码'],
   booking_promo_placeholder:['Masukkan kode promo','Enter promo code','输入优惠码'],
   booking_promo_apply:['Terapkan','Apply','应用'],
   booking_promo_remove:['Hapus promo yang diterapkan','Remove applied promo','移除已应用的优惠'],
-  booking_vouchers_available:['Voucher di akun Anda','Vouchers in your account','账户中的优惠券'],
+  booking_vouchers_available:['Voucher yang sudah diklaim · klik untuk gunakan','Claimed vouchers · click to apply','已领取的优惠券 · 点击使用'],
+  booking_vouchers_loading:['Memuat voucher akun...','Loading your vouchers...','正在加载账户优惠券...'],
+  booking_vouchers_empty:['Belum ada voucher yang diklaim. Voucher yang Anda klaim akan muncul di sini.','No claimed vouchers yet. Your claimed vouchers will appear here.','尚未领取优惠券。领取后会显示在这里。'],
+  booking_vouchers_authentication:['Sesi masuk berakhir. Masuk kembali untuk melihat voucher.','Your session expired. Sign in again to view your vouchers.','登录已过期，请重新登录以查看优惠券。'],
+  booking_vouchers_signin:['Masuk untuk melihat voucher yang sudah diklaim.','Sign in to view your claimed vouchers.','登录以查看已领取的优惠券。'],
+  booking_vouchers_signin_link:['Masuk','Sign in','登录'],
   booking_vouchers_load_error:['Voucher di akun Anda tidak dapat dimuat. Silakan coba lagi.','Could not load vouchers in your account. Please try again.','无法加载账户中的优惠券，请重试。'],
   booking_apply_voucher:['Gunakan voucher ini','Apply this voucher','使用此优惠券'],
   booking_voucher_expired:['Kedaluwarsa','Expired','已过期'],
@@ -120,6 +198,7 @@ const translations={
   booking_voucher_maximum:['maks. Rp {amount}','max Rp {amount}','最高 Rp {amount}'],
   booking_promo_checking:['Memeriksa kode promo...','Checking promo code...','正在验证优惠码...'],
   booking_promo_applied:['Promo {code} diterapkan. Hemat Rp {amount}.','Promo {code} applied. You save Rp {amount}.','优惠码 {code} 已应用，节省 Rp {amount}。'],
+  booking_promo_addon_notice:['Promo hanya berlaku untuk harga kamar. Biaya sarapan, penjemputan, dan Special Greetings tidak mendapat diskon.','The promo applies to the room rate only. Breakfast, pickup, and Special Greetings are not discounted.','优惠仅适用于客房价格，早餐、接送和特别问候服务不参与折扣。'],
   booking_promo_invalid:['Kode promo tidak valid atau sudah tidak aktif.','This promo code is invalid or inactive.','优惠码无效或已停用。'],
   booking_promo_not_started:['Kode promo belum memasuki masa berlaku.','This promo code is not valid yet.','优惠码尚未生效。'],
   booking_promo_expired:['Masa berlaku kode promo telah berakhir.','This promo code has expired.','优惠码已过期。'],
@@ -134,17 +213,15 @@ const translations={
   booking_promo_selection_changed:['Pilihan kamar berubah; terapkan kembali kode promo.','Room selection changed; apply the promo code again.','客房选择已更改，请重新应用优惠码。'],
   booking_promo_room_changed:['Ketersediaan berubah. Periksa kembali kamar sebelum menerapkan promo.','Availability changed. Check rooms again before applying a promo.','房态已更改，请重新查询后再应用优惠码。'],
   booking_guest_details_title:['Permintaan tamu','Guest requests','宾客需求'],
-  booking_room_preference_label:['Preferensi kamar','Room preference','客房偏好'],
-  booking_bed_preference:['Pilihan bed','Bed preference','床型偏好'],
-  booking_bed_single:['Single bed','Single bed','单人床'],
-  booking_bed_twin:['Twin bed','Twin bed','双床'],
-  booking_bed_double:['Double bed','Double bed','双人床'],
-  booking_bed_king:['King bed','King bed','特大床'],
-  booking_select_bed:['Pilih preferensi bed sebelum melanjutkan.','Choose a bed preference before continuing.','继续前请选择床型。'],
-  booking_room_non_smoking:['Non-Smoking','Non-Smoking','无烟房'],
-  booking_room_smoking:['Smoking','Smoking','吸烟房'],
-  booking_room_preference_note:['Preferensi akan diteruskan ke hotel dan bergantung pada ketersediaan.','Your preference will be forwarded to the hotel and is subject to availability.','您的偏好将转达酒店，具体视房态而定。'],
-  booking_special_requests_label:['Permintaan Khusus (opsional)','Special requests (optional)','特殊需求（选填）'],
+  booking_results_eyebrow:['HASIL KETERSEDIAAN','ROOM AVAILABILITY','客房空房结果'],
+  booking_results_title:['Pilih kamar yang tersedia','Choose your room','选择客房'],
+  booking_results_description:['Bandingkan harga Room Only dan With Breakfast sebelum memilih.','Compare Room Only and With Breakfast rates before choosing.','选择前比较仅住宿和含早餐价格。'],
+  booking_results_layout:['Tampilan hasil kamar','Room results layout','客房结果布局'],
+  booking_layout_horizontal_aria:['Tampilan horizontal','Horizontal layout','横向布局'],
+  booking_layout_vertical_aria:['Tampilan vertikal','Vertical layout','纵向布局'],
+  booking_selected_room:['Pilihan Anda','Your selection','已选择'],
+  booking_non_refundable:['Non-refundable','Non-refundable','不可退款'],
+  booking_special_requests_label:['Permintaan Khusus (opsional) (subject to availability)','Special requests (optional) (subject to availability)','特殊需求（选填）(subject to availability)'],
   booking_special_requests_placeholder:['Contoh: kamar berdekatan atau kebutuhan khusus lainnya','For example: adjacent rooms or other special needs','例如：相邻客房或其他特殊需求'],
   booking_breakdown_promo:['Diskon promo','Promo discount','优惠折扣'],
   booking_room_results:['Tipe kamar tersedia','Available room types','可订房型'],
@@ -153,30 +230,45 @@ const translations={
   booking_room_facilities:['Fasilitas & informasi kamar','Room amenities & details','客房设施与信息'],
   booking_room_info_unavailable:['Informasi fasilitas kamar belum tersedia. Silakan konfirmasi ke hotel.','Room amenity details are not available. Please confirm with the hotel.','客房设施信息暂不可用，请联系酒店确认。'],
   booking_room_rate:['Rp {price} / kamar / malam','Rp {price} / room / night','Rp {price} / 间 / 晚'],
-  booking_room_package:['Penawaran kamar','Room offers','客房优惠'],
-  booking_room_only:['Room Only (Tanpa Sarapan)','Room Only (No Breakfast)','仅住宿（不含早餐）'],
-  booking_breakfast:['Include Breakfast (Termasuk Sarapan)','Include Breakfast','含早餐'],
+  booking_room_only:['Room Only · Tanpa Sarapan','Room Only · No Breakfast','仅住宿 · 不含早餐'],
+  booking_breakfast:['With Breakfast · Termasuk Sarapan','With Breakfast','含早餐'],
+  booking_stay_total:['Total menginap','Total stay','住宿总价'],
+  booking_breakfast_for_guests:['Sarapan untuk {guests} tamu','Breakfast for {guests} guests','{guests} 位客人早餐'],
+  booking_rate_select:['Pilih harga ini','Select this rate','选择此价格'],
+  booking_pickup_addon_eyebrow:['OPSIONAL','OPTIONAL','可选服务'],
+  booking_pickup_edit_details:['Atur detail penjemputan','Set pickup details','填写接送详情'],
+  booking_pickup_details_saved:['Detail penjemputan tersimpan.','Pickup details saved.','接送详情已保存。'],
   booking_breakfast_rate:['Rp {price} / tamu / malam','Rp {price} / guest / night','Rp {price} / 位客人 / 晚'],
-  booking_extra_bed:['Extra bed','Extra bed','加床'],
-  booking_extra_bed_rate:['Rp {price} / kamar / malam','Rp {price} / room / night','Rp {price} / 间 / 晚'],
-  booking_additional:['Additional','Additional','其他服务'],
   booking_transport_addon_heading:['Add-on penjemputan (Surabaya)','Surabaya pickup add-on','泗水接送附加服务'],
   booking_transport_addon_description:['Penjemputan satu arah ke hotel di area Surabaya.','One-way pickup to the hotel within Surabaya.','泗水市区单程接送至酒店。'],
   booking_transport_addon:['Penjemputan satu arah ke hotel','One-way pickup to the hotel','单程接送至酒店'],
-  booking_transport_rate:['Rp {price} / sekali jemput','Rp {price} / one-way pickup','Rp {price} / 单程接送'],
-  booking_estimated_total:['Perkiraan total: Rp {price}','Estimated total: Rp {price}','预计总额：Rp {price}'],
+  booking_special_greetings_heading:['Special Greetings','Special Greetings','特别问候'],
+  booking_special_greetings_description:['Pilih satu atau beberapa kejutan untuk kamar. Harga dihitung per kamar untuk masa menginap, bukan per malam.','Choose one or more surprises for your room. Prices are per room for the stay, not per night.','为客房选择一项或多项惊喜。价格按每间客房整个入住期间计算，不按晚计算。'],
+  booking_special_greetings_choose:['Lihat pilihan greetings','View greetings options','查看问候选项'],
+  booking_special_greetings_per_room:['Rp {price} / kamar','Rp {price} / room','Rp {price} / 间客房'],
+  booking_special_greetings_room_count:['{count} kamar','{count} rooms','{count} 间客房'],
+  booking_special_greetings_note_label:['Catatan untuk {name} (opsional)','Note for {name} (optional)','为{name}添加备注（可选）'],
+  booking_special_greetings_note_placeholder:['Tulis catatan khusus untuk pilihan ini','Add a note for this greeting','为此问候添加备注'],
+  booking_special_greetings_note_prefix:['Catatan:','Note:','备注：'],
+  booking_breakdown_special_greetings:['Special Greetings','Special Greetings','特别问候'],
+  booking_pickup_vehicle_label:['Pilih kendaraan','Choose a vehicle','选择车辆'],
+  booking_pickup_vehicle_required:['Pilih Avanza atau Hiace.','Select Avanza or Hiace.','请选择 Avanza 或 Hiace。'],
+  booking_pickup_vehicle_avanza:['Avanza','Avanza','Avanza'],
+  booking_pickup_vehicle_hiace:['Hiace','Hiace','Hiace'],
+  booking_pickup_per_booking:['per booking satu arah','per one-way booking','每次单程接送'],
+  booking_pickup_avanza_capacities:['4 orang + koper / 6 orang tanpa koper','4 passengers with luggage / 6 without luggage','4 人带行李 / 6 人不带行李'],
+  booking_pickup_hiace_capacities:['13 orang + koper / 16 orang tanpa koper','13 passengers with luggage / 16 without luggage','13 人带行李 / 16 人不带行李'],
   booking_breakdown_room:['Kamar','Room','客房'],
   booking_breakdown_breakfast:['Sarapan','Breakfast','早餐'],
-  booking_breakdown_extra_bed:['Extra bed','Extra bed','加床'],
   booking_breakdown_transport:['Penjemputan ke hotel','Pickup to the hotel','接送至酒店'],
   booking_pickup_dialog_title:['Detail penjemputan ke hotel','Hotel pickup details','接送至酒店详情'],
   booking_pickup_dialog_note:['Layanan hanya penjemputan ke hotel di wilayah Surabaya. Pengantaran kembali tidak termasuk. Tanggal penjemputan mengikuti tanggal check-in.','Pickup service is to the hotel within Surabaya only. Return drop-off is not included. Pickup date follows check-in.','仅提供泗水市区至酒店的接送服务，不含返程。接送日期为入住日期。'],
   booking_pickup_name:['Nama','Name','姓名'],
-  booking_pickup_capacity_label:['Kapasitas mobil (maksimal)','Maximum vehicle capacity','车辆最大载客量'],
-  booking_pickup_capacity_six:['Maks. 6 orang','Max. 6 people','最多 6 人'],
-  booking_pickup_capacity_sixteen:['Maks. 16 orang','Max. 16 people','最多 16 人'],
-  booking_pickup_capacity_required:['Pilih kapasitas mobil.','Select a vehicle capacity.','请选择车辆载客量。'],
-  booking_pickup_capacity_exceeded:['Maks. {capacity} orang tidak cukup untuk {guests} tamu.','A maximum of {capacity} passengers is not enough for {guests} guests.','最多 {capacity} 人的车辆无法容纳 {guests} 位客人。'],
+  booking_pickup_whatsapp:['Nomor WhatsApp','WhatsApp number','WhatsApp号码'],
+  booking_pickup_country_code:['Kode negara','Country calling code','国家/地区区号'],
+  booking_pickup_whatsapp_placeholder:['81234567890','81234567890','81234567890'],
+  booking_pickup_whatsapp_help:['Masukkan nomor tanpa kode negara, contoh: 81234567890.','Enter the number without the country code, e.g. 81234567890.','请输入不含国家/地区区号的号码，例如：81234567890。'],
+  booking_pickup_whatsapp_invalid:['Periksa nomor dan kode negara WhatsApp.','Check the WhatsApp number and country code.','请检查 WhatsApp 号码和国家/地区区号。'],
   booking_pickup_address:['Alamat penjemputan (Surabaya)','Pickup address (Surabaya)','接送地址（泗水）'],
   booking_pickup_time:['Jam penjemputan','Pickup time','接送时间'],
   booking_pickup_hour:['Jam','Hour','小时'],
@@ -207,6 +299,8 @@ const translations={
   booking_pickup_cancel:['Batal','Cancel','取消'],
   booking_pickup_dialog_error:['Formulir penjemputan belum siap. Muat ulang halaman lalu coba kembali.','The pickup form is unavailable. Reload the page and try again.','接送表单不可用，请刷新页面后重试。'],
   booking_room_inventory:['Sisa {count} unit kamar','{count} room(s) remaining','剩余 {count} 间'],
+  booking_room_max_adults:['Maks. {adults} dewasa / kamar','Up to {adults} adults / room','每间最多 {adults} 位成人'],
+  booking_room_adult_limit:['Maks. {adults} dewasa untuk jumlah kamar ini','Up to {adults} adults for this room count','所选客房最多容纳 {adults} 位成人'],
   booking_room_full:['Penuh','Sold out','已满'],
   booking_room_insufficient:['Stok tidak cukup untuk jumlah kamar yang dipilih','Not enough rooms for this search','客房数量不足以满足此次搜索'],
   payment_methods_label:['Metode pembayaran','Payment method','付款方式'],
@@ -214,24 +308,44 @@ const translations={
   payment_simulation:['Selesaikan pembayaran simulasi lokal','Complete local payment simulation','完成本地模拟付款'],
   payment_simulation_note:['Mode uji lokal: tidak ada uang yang ditagihkan dan bukan transaksi DOKU.','Local test mode: no money is charged and this is not a DOKU transaction.','本地测试模式：不会扣款，也不是 DOKU 交易。'],
   payment_pending:['Opsi pembayaran aktif setelah ketersediaan kamar berhasil dikonfirmasi.','Payment is enabled after room availability is confirmed.','确认客房可订后即可付款。'],
-  booking_pay:['Lanjutkan ke pembayaran','Continue to payment','继续付款'],
+  booking_pay:['Pay to book','Pay to book','立即付款并预订'],
   booking_payment_processing:['Menyiapkan langkah pembayaran...','Preparing the payment step...','正在准备付款步骤...'],
+  booking_payment_hold_ready:['Reservasi tercatat dan ditahan selama 15 menit. Bayar sekarang, atau tutup dialog untuk melanjutkan dari notifikasi pembayaran atau riwayat akun.','Your booking is recorded and held for 15 minutes. Pay now, or close this dialog and resume from the payment notice or your account history.','预订已记录并保留 15 分钟。现在付款，或关闭此对话框后从付款通知或账户历史继续。'],
   booking_payment_error:['Pembayaran belum dapat disiapkan. Silakan coba lagi.','We could not prepare the payment. Please try again.','暂时无法准备付款，请重试。'],
   booking_gateway_not_configured:['Pembayaran DOKU belum dikonfigurasi. Silakan hubungi hotel.','DOKU payments are not configured yet. Please contact the hotel.','DOKU 付款尚未配置，请联系酒店。'],
+  booking_email_not_configured:['Pengiriman email reservasi belum dikonfigurasi. Reservasi belum dibuat; silakan hubungi hotel.','Reservation email delivery is not configured. No booking was created; please contact the hotel.','预订邮件尚未配置。未创建预订，请联系酒店。'],
+  booking_email_failed:['Email reservasi belum berhasil dikirim. Gunakan tautan status atau pembayaran di bawah, lalu hubungi hotel bila perlu.','The reservation email could not be sent. Use the status or payment link below, and contact the hotel if needed.','预订邮件发送失败。请使用下方状态或付款链接，必要时联系酒店。'],
+  booking_email_not_configured:['Pengiriman email reservasi belum dikonfigurasi. Reservasi belum dibuat; silakan hubungi hotel.','Reservation email delivery is not configured. No booking was created; please contact the hotel.','预订邮件尚未配置。未创建预订，请联系酒店。'],
+  booking_email_failed:['Email reservasi belum berhasil dikirim. Gunakan tautan status atau pembayaran di bawah, lalu hubungi hotel bila perlu.','The reservation email could not be sent. Use the status or payment link below, and contact the hotel if needed.','预订邮件发送失败。请使用下方状态或付款链接，必要时联系酒店。'],
+  booking_notification_url_not_ready:['Pembayaran belum disiapkan: URL notifikasi DOKU harus memakai HTTPS publik dan mengarah ke endpoint notifikasi hotel. Atur Callback URL atau URL website publik di panel admin, lalu coba lagi.','Payment setup is incomplete: the DOKU notification URL must use public HTTPS and point to the hotel notification endpoint. Configure the Callback URL or public website URL in admin, then try again.','付款尚未准备好：DOKU 通知 URL 必须使用公开 HTTPS 并指向酒店通知端点。请在管理面板设置回调 URL 或网站公开 URL 后重试。'],
   booking_payment_provider_error:['DOKU menolak permintaan pembayaran (HTTP {status}{code}). Kamar belum dipesan.','DOKU rejected the payment request (HTTP {status}{code}). No room has been booked.','DOKU 拒绝了付款请求（HTTP {status}{code}）。尚未预订客房。'],
-  rooms_eyebrow:['PILIHAN KAMAR','ROOM COLLECTION','客房精选'],
-  rooms_title_one:['Pilih','Discover','选择'],
-  rooms_title_two:['tipe kamar.','your room.','理想客房。'],
-  rooms_description:['Temukan kamar yang sesuai untuk pengalaman menginap Anda. Pilih kartu untuk melihat detail.','Find the right room for your stay. Select a card to see more details.','选择适合您的客房，点击卡片了解详情。'],
+  rooms_eyebrow:['PILIHAN KAMAR','ROOMS','客房信息'],
+  rooms_title_one:['Pilih','Choose','选择'],
+  rooms_title_two:[' tipe kamar.',' a room.','客房。'],
   room_open:['Lihat detail kamar','View room details','查看客房详情'],
-  about_eyebrow:['TAMU KAMI','OUR GUESTS','我们的宾客'],
-  about_title_one:['Tempat untuk setiap','A place for every','每段旅程'],
-  about_title_two:['perjalanan.','journey.','都有舒适之所。'],
-  visitor_athlete:['Atlet','Athletes','运动员'],
-  visitor_business:['Tamu bisnis','Business travelers','商务旅客'],
-  visitor_government:['Tamu pemerintahan','Government guests','政府公务旅客'],
-  visitor_health:['Perjalanan kesehatan','Health trips','健康出行'],
-  visitor_stats_label:['Jumlah tamu berdasarkan kategori','Visitors by category','按类别统计宾客人数'],
+  nearby_eyebrow:['LOKASI DI SEKITAR HOTEL','NEARBY LOCATIONS','酒店周边'],
+  nearby_title_one:['Dekat ke','Close to','近在'],
+  nearby_title_two:['mana-mana.','everything.','咫尺。'],
+  nearby_description:['Kuliner, universitas, fasilitas olahraga, pusat belanja, rumah sakit, dan destinasi penting mudah dijangkau dari MAXONE Hotel Dharmahusada.','Dining, universities, sports facilities, shopping malls, hospitals, and local destinations are all within easy reach of MAXONE Hotel Dharmahusada.','美食、大学、体育设施、购物中心、医院及其他目的地均可从 MAXONE Hotel Dharmahusada 轻松抵达。'],
+  nearby_places_label:['Lokasi di sekitar hotel','Nearby locations','酒店周边地点'],
+  nearby_walk_title:['Jarak Berjalan Kaki','Within Walking Distance','步行可达'],
+  nearby_sports_title:['KONI & Tempat Olahraga','KONI & Sports Facilities','KONI 与体育设施'],
+  nearby_university_title:['Universitas','Universities','大学'],
+  nearby_mall_title:['Mall','Shopping Malls','购物中心'],
+  nearby_hospital_title:['Rumah Sakit','Hospitals','医院'],
+  nearby_other_title:['Lokasi Lain','Other Nearby Places','其他地点'],
+  nearby_gas_station:['SPBU terdekat','Nearest gas station','最近的加油站'],
+  nearby_atm_all:['ATM berbagai bank terdekat','Nearby ATMs from all banks','附近的各银行 ATM'],
+  nearby_atm_bca:['ATM BCA terdekat','Nearest BCA ATM','最近的 BCA ATM'],
+  nearby_atm_mandiri:['ATM Mandiri terdekat','Nearest Mandiri ATM','最近的 Mandiri ATM'],
+  nearby_atm_bni:['ATM BNI terdekat','Nearest BNI ATM','最近的 BNI ATM'],
+  nearby_atm_bri:['ATM BRI terdekat','Nearest BRI ATM','最近的 BRI ATM'],
+  nearby_atm_btn:['ATM BTN terdekat','Nearest BTN ATM','最近的 BTN ATM'],
+  nearby_atm_cimb:['ATM CIMB Niaga terdekat','Nearest CIMB Niaga ATM','最近的 CIMB Niaga ATM'],
+  nearby_atm_bsi:['ATM BSI terdekat','Nearest BSI ATM','最近的 BSI ATM'],
+  nearby_atm_bank_jatim:['ATM Bank Jatim terdekat','Nearest Bank Jatim ATM','最近的 Bank Jatim ATM'],
+  nearby_indomaret:['Indomaret terdekat','Nearest Indomaret','最近的 Indomaret'],
+  nearby_alfamart:['Alfamart terdekat','Nearest Alfamart','最近的 Alfamart'],
   facilities_eyebrow:['DIRANCANG UNTUK KENYAMANAN','MADE FOR YOUR COMFORT','为舒适而设'],
   gallery_section_title:['Galeri','Gallery','图库'],
   facilities_description:['Pilih kategori untuk melihat galeri kamar, restoran, dan layanan lainnya.','Choose a category to explore rooms, restaurant, and other services.','选择分类，浏览客房、餐厅及其他服务图库。'],
@@ -249,32 +363,38 @@ const translations={
   gallery_next:['Foto berikutnya','Next photos','下一组照片'],
   gallery_empty_group:['Belum ada foto dalam kelompok ini.','There are no photos in this category yet.','此分类暂无照片。'],
   gallery_close:['Tutup galeri','Close gallery','关闭图库'],
+  gallery_photo_expand:['Tampilkan foto ukuran penuh','View full-size photo','查看原图'],
+  gallery_photo_viewer_label:['Pratinjau foto','Photo preview','照片预览'],
+  gallery_photo_viewer_close:['Tutup pratinjau foto','Close photo preview','关闭照片预览'],
   gallery_category_room:['Kamar','Rooms','客房'],
   gallery_category_restaurant:['Restoran','Restaurant','餐厅'],
   gallery_category_event:['Event','Events','活动空间'],
   gallery_category_guest_service:['Layanan Tamu','Guest Services','宾客服务'],
-  services_eyebrow:['LEBIH DARI SEKADAR KAMAR','MORE THAN A ROOM','不止于客房'],
-  services_title_one:['Menginap dengan','Your stay,','让您的旅程'],
-  services_title_two:['cara Anda.','your way.','随心而行。'],
-  services_description:['Layanan tambahan yang bisa dipesan dengan mudah melalui tim hotel.','Additional services are easy to arrange through our hotel team.','可通过酒店团队轻松预订更多服务。'],
+  services_eyebrow:['LAYANAN HOTEL','HOTEL SERVICES','酒店服务'],
+  services_title_one:['LAYANAN','OUR','我们的'],
+  services_title_two:[' KAMI',' SERVICES','服务'],
   transport_tag:['LAYANAN TRANSPORTASI','TRANSPORT SERVICE','交通服务'],
-  transport_title_one:['Jelajahi kota','Move around','轻松出行'],
-  transport_title_two:['dengan mudah.','with ease.','畅游城市。'],
-  transport_description:['Butuh airport transfer atau transportasi selama di Surabaya? Kirim permintaan perjalanan Anda.','Need an airport transfer or a ride around Surabaya? Send us your transport request.','需要机场接送或泗水市内交通？欢迎提交用车需求。'],
+  transport_description:['Perlu antar-jemput bandara atau transportasi di Surabaya? Hubungi kami untuk informasi dan pemesanan.','For airport transfers or local transport in Surabaya, contact our team for information and bookings.','如需机场接送或泗水市内交通，请联系我们了解详情并预约。'],
   transport_button:['Pesan Transportasi','Order Transport','预订交通服务'],
   dining_tag:['PESANAN RESTORAN','RESTAURANT ORDER','餐厅点餐'],
-  dining_title_one:['Hidangan lezat','Something good','美味佳肴'],
-  dining_title_two:['siap tersaji.','is cooking.','即将上桌。'],
-  dining_description:['Pesan makanan atau minuman dari restoran hotel untuk dinikmati selama menginap.','Order food or drinks from the hotel restaurant and enjoy them during your stay.','欢迎预订酒店餐厅的美食与饮品，尽享惬意时光。'],
+  dining_title_one:['Menu restoran','Hotel restaurant','酒店餐厅'],
+  dining_title_two:['hotel','menu','菜单'],
+  dining_description:['Pesan makanan dan minuman dari restoran hotel selama menginap.','Order food and drinks from the hotel restaurant during your stay.','入住期间可预订酒店餐厅的餐食和饮品。'],
   dining_button:['Pesan Makanan & Minuman','Order Food & Drink','预订餐饮'],
-  reviews_eyebrow:['CERITA PARA TAMU','GUEST STORIES','宾客故事'],
-  reviews_title_one:['Kenangan indah','Good memories','美好回忆'],
-  reviews_title_two:['terus','travel','一路'],
-  reviews_title_three:['dikenang.','far.','相伴。'],
-  reviews_description:['Lihat ulasan dan pengalaman tamu melalui Google Maps.','Read guest reviews and experiences on Google Maps.','通过 Google 地图查看宾客评价与入住体验。'],
+  laundry_tag:['LAYANAN LAUNDRY','LAUNDRY SERVICE','洗衣服务'],
+  laundry_description:['Nikmati layanan laundry hotel yang praktis selama menginap.','Enjoy convenient hotel laundry service during your stay.','入住期间可享受便捷的酒店洗衣服务。'],
+  laundry_button:['Tanya Laundry','Ask about laundry','咨询洗衣服务'],
+  spa_tag:['LAYANAN SPA','SPA SERVICE','SPA 服务'],
+  spa_description:['Tanyakan pilihan treatment, harga, jadwal, dan ketersediaan layanan SPA kami.','Ask about available SPA treatments, prices, schedules, and availability.','欢迎咨询 SPA 护理项目、价格、时间安排及可预约情况。'],
+  spa_button:['Tanya SPA','Ask about SPA','咨询 SPA'],
+  reviews_eyebrow:['ULASAN TAMU','GUEST REVIEWS','宾客评价'],
+  reviews_title_one:['Baca ulasan','Read','查看'],
+  reviews_title_two:[' dari',' guest','宾客'],
+  reviews_title_three:[' tamu di Google Maps.',' reviews on Google Maps.','在 Google 地图上的评价。'],
+  reviews_description:['Lihat ulasan tamu MAXONE Hotel Dharmahusada di Google Maps.','View guest reviews for MAXONE Hotel Dharmahusada on Google Maps.','在 Google 地图查看 MAXONE Hotel Dharmahusada 的宾客评价。'],
   reviews_button:['Baca Ulasan Google','Read Google Reviews','查看 Google 评价'],
   reviews_card_title:['Ulasan tamu','Guest reviews','宾客评价'],
-  reviews_card_text:['Pengalaman nyata dari para tamu membantu kami terus memberikan pelayanan yang lebih baik.','Real guest experiences inspire us to keep improving our service.','宾客的真实体验激励我们不断提升服务。'],
+  reviews_card_text:['Masukan dari tamu membantu kami meningkatkan layanan hotel.','Guest feedback helps us improve our hotel service.','宾客反馈有助于我们改进酒店服务。'],
   reviews_map_link:['Lihat di Google Maps','View on Google Maps','在 Google 地图查看'],
   contact_eyebrow:['TEMUKAN LOKASI KAMI','FIND YOUR WAY HERE','找到我们'],
   contact_title_one:['Kunjungi kami di','Meet us in','欢迎来到'],
@@ -284,7 +404,6 @@ const translations={
   contact_call:['Telepon hotel','Call hotel','致电酒店'],
   contact_email:['Email kami','Email us','发送邮件'],
   map_title:['Lokasi hotel','Hotel location','酒店位置'],
-  footer_message:['Terima kasih telah menjadi bagian dari perjalanan Anda.','Thank you for making us part of your journey.','感谢您让我们成为旅程的一部分。'],
   footer_book:['Pesan kamar','Book your stay','预订客房'],
   footer_rights:['Hak cipta dilindungi.','All rights reserved.','版权所有。'],
   footer_location:['Situs Resmi · Surabaya, Indonesia','Official Website · Surabaya, Indonesia','官方网站 · 印度尼西亚泗水'],
@@ -320,6 +439,7 @@ const translations={
   room_photo_alt:['Foto kamar','Room photo','客房照片'],
   room_photo_previous:['Foto kamar sebelumnya','Previous room photo','上一张客房照片'],
   room_photo_next:['Foto kamar berikutnya','Next room photo','下一张客房照片'],
+  room_rate_unavailable:['Hubungi hotel untuk konfirmasi harga kamar.','Contact the hotel to confirm current room rates.','请联系酒店确认客房价格。'],
   room_booking:['Tanya ketersediaan','Ask about availability','咨询房态'],
   room_modal_note:['Reservasi langsung melalui tim MAXONE.','Book directly with the MAXONE team.','欢迎直接联系 MAXONE 团队预订。'],
   whatsapp_missing:['Nomor WhatsApp hotel belum diatur. Silakan hubungi administrator website.','The hotel WhatsApp number is not configured. Please contact the website administrator.','酒店 WhatsApp 号码尚未设置，请联系网站管理员。'],
@@ -346,6 +466,59 @@ const galleryGroupButtons=[...document.querySelectorAll('[data-gallery-group-but
 const galleryGroupItems=[...document.querySelectorAll('[data-gallery-group-item]')];
 const galleryPhotoPanels=[...document.querySelectorAll('.gallery-photo-panel')];
 const galleryGroupGrid=document.querySelector('.gallery-group-grid');
+const galleryPhotoViewer=document.createElement('div');
+galleryPhotoViewer.className='gallery-image-viewer';
+galleryPhotoViewer.hidden=true;
+galleryPhotoViewer.setAttribute('role','dialog');
+galleryPhotoViewer.setAttribute('aria-modal','true');
+galleryPhotoViewer.tabIndex=-1;
+const galleryPhotoViewerImage=document.createElement('img');
+galleryPhotoViewerImage.alt='';
+const galleryPhotoViewerClose=document.createElement('button');
+galleryPhotoViewerClose.className='gallery-image-viewer-close';
+galleryPhotoViewerClose.type='button';
+galleryPhotoViewerClose.setAttribute('aria-label',t('gallery_photo_viewer_close'));
+galleryPhotoViewerClose.textContent='×';
+galleryPhotoViewer.append(galleryPhotoViewerImage,galleryPhotoViewerClose);
+document.body.append(galleryPhotoViewer);
+let galleryPhotoPreviewTrigger=null;
+const closeGalleryPhotoViewer=()=>{
+  if(galleryPhotoViewer.hidden)return;
+  galleryPhotoViewer.hidden=true;
+  galleryPhotoViewerImage.removeAttribute('src');
+  galleryPhotoViewerImage.alt='';
+  document.body.classList.remove('gallery-image-viewer-open');
+  galleryPhotoPreviewTrigger?.focus();
+  galleryPhotoPreviewTrigger=null;
+};
+document.querySelectorAll('[data-gallery-photo-preview]').forEach(button=>button.addEventListener('click',()=>{
+  const image=button.querySelector('img');
+  if(!image)return;
+  galleryPhotoPreviewTrigger=button;
+  galleryPhotoViewerImage.src=image.currentSrc||image.src;
+  galleryPhotoViewerImage.alt=image.alt;
+  galleryPhotoViewer.setAttribute('aria-label',`${t('gallery_photo_viewer_label')}: ${image.alt}`);
+  galleryPhotoViewer.hidden=false;
+  document.body.classList.add('gallery-image-viewer-open');
+  galleryPhotoViewerClose.focus();
+}));
+galleryPhotoViewer.addEventListener('click',event=>{
+  event.stopPropagation();
+  if(event.target===galleryPhotoViewer)closeGalleryPhotoViewer();
+});
+galleryPhotoViewerClose.addEventListener('click',closeGalleryPhotoViewer);
+galleryPhotoViewer.addEventListener('keydown',event=>{
+  if(event.key==='Tab'){
+    event.preventDefault();
+    galleryPhotoViewerClose.focus();
+  }
+});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!galleryPhotoViewer.hidden){
+    event.preventDefault();
+    closeGalleryPhotoViewer();
+  }
+});
 const updateGalleryScrollControls=(grid,panel)=>{
   if(!grid||!panel)return;
   const maxScroll=grid.scrollWidth-grid.clientWidth;
@@ -453,6 +626,7 @@ document.addEventListener('keydown',event=>{
 });
 document.querySelectorAll('[data-language]').forEach(button=>button.addEventListener('click',()=>{
   closeLanguageMenu(false);
+  window.maxoneSetGoogleLanguage?.(button.dataset.language);
   const url=new URL(window.location.href);
   url.searchParams.set('lang',button.dataset.language);
   sessionStorage.setItem(languageScrollStorageKey,String(window.scrollY));
@@ -471,7 +645,7 @@ const applyTheme=theme=>{
   themeToggle?.setAttribute('aria-label',t(dark?'theme_enable_light':'theme_enable_dark'));
   document.getElementById('themeIcon').textContent=dark?'☀':'☾';
   document.getElementById('themeLabel').textContent=t(dark?'theme_light':'theme_dark');
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content','#1494c6');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content','#2978ff');
 };
 applyTheme(themeRoot.dataset.theme==='dark'?'dark':'light');
 themeToggle?.addEventListener('click',()=>{
@@ -482,29 +656,576 @@ themeToggle?.addEventListener('click',()=>{
 const wa=window.HOTEL_WA||'';
 function sendWA(message,number=wa){if(!number){alert(t('whatsapp_missing'));return;}window.open(`https://wa.me/${number}?text=${encodeURIComponent(message)}`,'_blank','noopener');}
 const booking=document.getElementById('bookingForm');
+const bookingSection=booking?.closest('.booking-section');
+const notifyBookingPickerState=()=>booking?.dispatchEvent(new Event('bookingpickerstatechange'));
+const bookingPickerFields=[...document.querySelectorAll('.booking-picker-field')];
+const bookingDateField=document.getElementById('bookingDateField');
+const bookingCheckinPicker=document.getElementById('bookingCheckinPicker');
+const bookingCheckoutPicker=document.getElementById('bookingCheckoutPicker');
+const bookingCheckinValue=document.getElementById('bookingCheckinValue');
+const bookingCheckoutValue=document.getElementById('bookingCheckoutValue');
+const bookingDateSummary=document.getElementById('bookingDateSummary');
+const bookingDateError=document.getElementById('bookingDateError');
+const bookingCalendarPrevious=document.getElementById('bookingCalendarPrevious');
+const bookingCalendarNext=document.getElementById('bookingCalendarNext');
+const bookingRoomsPopover=document.getElementById('bookingRoomsPopover');
+const bookingRoomsField=document.getElementById('bookingRoomsField');
+const bookingRoomsPicker=document.getElementById('bookingRoomsPicker');
+const bookingRoomsValue=document.getElementById('bookingRoomsValue');
+const bookingRoomsSummary=document.getElementById('bookingRoomsSummary');
+const bookingRoomsError=document.getElementById('bookingRoomsError');
+const bookingGuestPicker=document.getElementById('bookingGuestPicker');
+const bookingGuestField=document.getElementById('bookingGuestField');
+const bookingAdultsInput=booking?.querySelector('[name="adults"]');
+const bookingChildrenInput=booking?.querySelector('[name="children"]');
+const bookingGuestsInput=booking?.querySelector('[name="guests"]');
+let bookingGuestDraftAdults=Number(bookingAdultsInput?.value||2);
+let bookingGuestDraftChildren=Number(bookingChildrenInput?.value||0);
+let bookingRoomsDraft=Number(bookingRoomsValue?.value||1);
+let bookingCalendarMonth;
+const localDateString=date=>`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+const localToday=()=>localDateString(new Date());
+const bookingLocale=()=>document.documentElement.lang==='zh'?'zh-CN':document.documentElement.lang==='en'?'en-US':'id-ID';
+const formatBookingPickerDate=value=>{
+  const [year,month,day]=value.split('-').map(Number);
+  const date=new Date(year,month-1,day);
+  return new Intl.DateTimeFormat(bookingLocale(),{weekday:'short',day:'numeric',month:'short'}).format(date);
+};
+const formatBookingCalendarDate=value=>{
+  const [year,month,day]=value.split('-').map(Number);
+  return new Intl.DateTimeFormat(bookingLocale(),{weekday:'long',day:'numeric',month:'long',year:'numeric'})
+    .format(new Date(year,month-1,day));
+};
+const renderBookingCalendar=()=>{
+  if(!bookingCalendarMonth||!bookingCalendarPrevious||!bookingCalendarNext)return;
+  const today=localToday();
+  const checkin=bookingCheckinPicker.value;
+  const checkout=bookingCheckoutPicker.value;
+  const currentMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+  bookingCalendarPrevious.disabled=bookingCalendarMonth<=currentMonth;
+  [0,1].forEach(offset=>{
+    const month=new Date(bookingCalendarMonth.getFullYear(),bookingCalendarMonth.getMonth()+offset,1);
+    const title=document.getElementById(`bookingCalendarTitle${offset}`);
+    const weekdays=document.getElementById(`bookingCalendarWeekdays${offset}`);
+    const days=document.getElementById(`bookingCalendarDays${offset}`);
+    if(!title||!weekdays||!days)return;
+    title.textContent=new Intl.DateTimeFormat(bookingLocale(),{month:'long',year:'numeric'}).format(month);
+    const weekdayLabels=Array.from({length:7},(_,index)=>
+      new Intl.DateTimeFormat(bookingLocale(),{weekday:'short'}).format(new Date(2023,0,1+index)));
+    weekdays.replaceChildren(...weekdayLabels.map(label=>{
+      const item=document.createElement('span');
+      item.textContent=label;
+      return item;
+    }));
+    const cells=[];
+    for(let blank=0;blank<month.getDay();blank++){
+      const empty=document.createElement('span');
+      empty.className='booking-calendar-empty';
+      empty.setAttribute('aria-hidden','true');
+      cells.push(empty);
+    }
+    const lastDay=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
+    for(let day=1;day<=lastDay;day++){
+      const value=localDateString(new Date(month.getFullYear(),month.getMonth(),day));
+      const button=document.createElement('button');
+      const isStart=value===checkin;
+      const isEnd=value===checkout;
+      const inRange=Boolean(checkin&&checkout&&value>checkin&&value<checkout);
+      button.type='button';
+      button.className='booking-calendar-day';
+      button.textContent=String(day);
+      button.dataset.date=value;
+      button.setAttribute('aria-label',formatBookingCalendarDate(value));
+      button.setAttribute('aria-pressed',String(isStart||isEnd||inRange));
+      if(value===today)button.classList.add('is-today');
+      if(value<today)button.disabled=true;
+      if(isStart)button.classList.add('is-range-start');
+      if(isEnd)button.classList.add('is-range-end');
+      if(inRange)button.classList.add('is-in-range');
+      button.addEventListener('click',()=>{
+        if(!bookingCheckinPicker.value||bookingCheckoutPicker.value||value<=bookingCheckinPicker.value){
+          bookingCheckinPicker.value=value;
+          bookingCheckoutPicker.value='';
+        }else{
+          bookingCheckoutPicker.value=value;
+        }
+        bookingDateError.hidden=true;
+        commitBookingDateSelection();
+        renderBookingCalendar();
+        document.querySelector(`[data-date="${value}"]`)?.focus();
+      });
+      cells.push(button);
+    }
+    days.replaceChildren(...cells);
+  });
+};
+const updateBookingRoomsPicker=()=>{
+  if(bookingRoomsPicker&&bookingRoomsPicker.value!==String(bookingRoomsDraft)){
+    bookingRoomsPicker.value=String(bookingRoomsDraft);
+  }
+  bookingRoomsPopover?.querySelectorAll('[data-room-adjust]').forEach(button=>{
+    const next=bookingRoomsDraft+Number(button.dataset.roomAdjust);
+    button.disabled=next<1||next>102;
+  });
+};
+const commitBookingRoomsSelection=()=>{
+  if(!bookingRoomsPicker||!Number.isInteger(bookingRoomsDraft)||bookingRoomsDraft<1||bookingRoomsDraft>102)return;
+  bookingRoomsPicker.value=String(bookingRoomsDraft);
+  bookingRoomsValue.value=String(bookingRoomsDraft);
+  updateBookingRoomsSummary();
+  updateStaticRoomVisibility(bookingGuestDraftAdults);
+  bookingRoomsValue.dispatchEvent(new Event('input',{bubbles:true}));
+};
+const updateBookingDateSummary=()=>{
+  if(!bookingDateSummary)return;
+  if(bookingCheckinValue.value&&bookingCheckoutValue.value){
+    bookingDateSummary.textContent=t('booking_date_summary')
+      .replace('{checkin}',formatBookingPickerDate(bookingCheckinValue.value))
+      .replace('{checkout}',formatBookingPickerDate(bookingCheckoutValue.value));
+  }else if(bookingCheckinValue.value){
+    bookingDateSummary.textContent=t('booking_date_summary_partial')
+      .replace('{checkin}',formatBookingPickerDate(bookingCheckinValue.value));
+  }else{
+    bookingDateSummary.textContent=t('booking_date_summary_empty');
+  }
+};
+const commitBookingDateSelection=()=>{
+  const checkinChanged=bookingCheckinValue.value!==bookingCheckinPicker.value;
+  const checkoutChanged=bookingCheckoutValue.value!==bookingCheckoutPicker.value;
+  bookingCheckinValue.value=bookingCheckinPicker.value;
+  bookingCheckoutValue.value=bookingCheckoutPicker.value;
+  updateBookingDateSummary();
+  if(checkinChanged)bookingCheckinValue.dispatchEvent(new Event('input',{bubbles:true}));
+  if(checkoutChanged)bookingCheckoutValue.dispatchEvent(new Event('input',{bubbles:true}));
+};
+const showBookingDateError=message=>{
+  openBookingPicker(bookingDateField);
+  bookingDateError.textContent=message;
+  bookingDateError.hidden=false;
+  document.querySelector('#bookingCalendarDays0 .booking-calendar-day:not(:disabled)')?.focus();
+};
+const updateBookingRoomsSummary=()=>{
+  if(bookingRoomsSummary){
+    bookingRoomsSummary.textContent=t('booking_rooms_summary')
+      .replace('{rooms}',String(bookingRoomsValue.value||1));
+  }
+};
+const updateStaticRoomVisibility=adults=>{
+  const roomCount=Number(bookingRoomsValue?.value||1);
+  document.querySelectorAll('.room-card').forEach(card=>{
+    const maxAdults=Number(card.dataset.roomMaxAdults||2);
+    card.hidden=Number(adults)>maxAdults*roomCount;
+  });
+};
+const updateBookingGuestPicker=()=>{
+  if(!bookingAdultsInput||!bookingChildrenInput||!bookingGuestsInput)return;
+  const adults=bookingGuestDraftAdults;
+  const children=bookingGuestDraftChildren;
+  const adultsCount=document.getElementById('bookingAdultsCount');
+  const childrenCount=document.getElementById('bookingChildrenCount');
+  if(adultsCount)adultsCount.textContent=String(adults);
+  if(childrenCount)childrenCount.textContent=String(children);
+  bookingGuestPicker?.querySelectorAll('[data-guest-adjust]').forEach(button=>{
+    const type=button.dataset.guestAdjust;
+    const value=type==='adults'?adults:children;
+    const step=Number(button.dataset.step);
+    const minimum=type==='adults'?1:0;
+    const maximum=5;
+    button.disabled=value+step<minimum||value+step>maximum;
+  });
+  updateStaticRoomVisibility(adults);
+};
+const updateBookingGuestSummary=()=>{
+  const adultsSummary=document.getElementById('bookingAdultsSummary');
+  const childrenSummary=document.getElementById('bookingChildrenSummary');
+  if(adultsSummary)adultsSummary.textContent=bookingAdultsInput.value;
+  if(childrenSummary)childrenSummary.textContent=bookingChildrenInput.value;
+};
+const commitBookingGuestSelection=()=>{
+  if(!bookingAdultsInput||!bookingChildrenInput||!bookingGuestsInput)return;
+  bookingAdultsInput.value=String(bookingGuestDraftAdults);
+  bookingChildrenInput.value=String(bookingGuestDraftChildren);
+  bookingGuestsInput.value=String(bookingGuestDraftAdults+bookingGuestDraftChildren);
+  updateBookingGuestSummary();
+  bookingGuestsInput.dispatchEvent(new Event('input',{bubbles:true}));
+};
+const resetBookingPickerDraft=field=>{
+  if(field===bookingDateField){
+    bookingCheckinPicker.value=bookingCheckinValue.value;
+    bookingCheckoutPicker.value=bookingCheckoutValue.value;
+    bookingDateError.hidden=true;
+    const [year,month]=bookingCheckinPicker.value
+      ?bookingCheckinPicker.value.split('-').map(Number)
+      :[new Date().getFullYear(),new Date().getMonth()+1];
+    bookingCalendarMonth=new Date(year,month-1,1);
+    renderBookingCalendar();
+  }else if(field===bookingRoomsField){
+    bookingRoomsDraft=Number(bookingRoomsValue.value||1);
+    bookingRoomsError.hidden=true;
+    updateBookingRoomsPicker();
+  }else if(field===bookingGuestField){
+    bookingGuestDraftAdults=Number(bookingAdultsInput.value);
+    bookingGuestDraftChildren=Number(bookingChildrenInput.value);
+    updateBookingGuestPicker();
+  }
+};
+const closeBookingPicker=(field,discardDraft=true,notify=true)=>{
+  if(!field)return;
+  const popover=field.querySelector('.booking-picker-popover');
+  const toggle=field.querySelector('.booking-picker-toggle');
+  field.classList.remove('is-open');
+  if(!bookingPickerFields.some(openField=>openField.classList.contains('is-open'))){
+    bookingSection?.classList.remove('booking-picker-open');
+    booking?.classList.remove('has-open-picker');
+    if(notify)notifyBookingPickerState();
+  }
+  if(popover)popover.hidden=true;
+  if(toggle)toggle.setAttribute('aria-expanded','false');
+  if(discardDraft)resetBookingPickerDraft(field);
+};
+const openBookingPicker=field=>{
+  const alreadyOpen=field.classList.contains('is-open');
+  bookingPickerFields.forEach(otherField=>{
+    if(otherField!==field&&otherField.classList.contains('is-open')){
+      closeBookingPicker(otherField,true,false);
+    }
+  });
+  field.classList.add('is-open');
+  bookingSection?.classList.add('booking-picker-open');
+  booking?.classList.add('has-open-picker');
+  const popover=field.querySelector('.booking-picker-popover');
+  const toggle=field.querySelector('.booking-picker-toggle');
+  if(popover)popover.hidden=false;
+  if(toggle)toggle.setAttribute('aria-expanded','true');
+  if(!alreadyOpen)resetBookingPickerDraft(field);
+  notifyBookingPickerState();
+};
+bookingPickerFields.forEach(field=>{
+  field.addEventListener('click',event=>{
+    if(field.querySelector('.booking-picker-popover')?.contains(event.target))return;
+    openBookingPicker(field);
+  });
+});
+document.addEventListener('pointerdown',event=>{
+  bookingPickerFields.forEach(field=>{
+    if(field.classList.contains('is-open')&&!field.contains(event.target)){
+      closeBookingPicker(field);
+    }
+  });
+});
+document.addEventListener('keydown',event=>{
+  if(event.key!=='Escape')return;
+  const openField=bookingPickerFields.find(field=>field.classList.contains('is-open'));
+  if(!openField)return;
+  closeBookingPicker(openField);
+  openField.querySelector('.booking-picker-toggle')?.focus();
+});
+bookingCalendarPrevious?.addEventListener('click',()=>{
+  if(bookingCalendarPrevious.disabled)return;
+  bookingCalendarMonth=new Date(bookingCalendarMonth.getFullYear(),bookingCalendarMonth.getMonth()-1,1);
+  renderBookingCalendar();
+});
+bookingCalendarNext?.addEventListener('click',()=>{
+  bookingCalendarMonth=new Date(bookingCalendarMonth.getFullYear(),bookingCalendarMonth.getMonth()+1,1);
+  renderBookingCalendar();
+});
+document.getElementById('bookingDateSave')?.addEventListener('click',()=>{
+  if(!bookingCheckinPicker.value||!bookingCheckoutPicker.value){
+    bookingDateError.textContent=t('booking_date_required');
+    bookingDateError.hidden=false;
+    document.querySelector('#bookingCalendarDays0 .booking-calendar-day:not(:disabled)')?.focus();
+    return;
+  }
+  if(bookingCheckoutPicker.value<=bookingCheckinPicker.value){
+    bookingDateError.textContent=t('checkout_error');
+    bookingDateError.hidden=false;
+    document.querySelector('#bookingCalendarDays0 .booking-calendar-day:not(:disabled)')?.focus();
+    return;
+  }
+  commitBookingDateSelection();
+  closeBookingPicker(bookingDateField,false);
+});
+bookingRoomsPopover?.addEventListener('click',event=>{
+  const button=event.target.closest('[data-room-adjust]');
+  if(!button||!bookingRoomsPopover.contains(button))return;
+  const next=bookingRoomsDraft+Number(button.dataset.roomAdjust);
+  if(next<1||next>102)return;
+  bookingRoomsDraft=next;
+  bookingRoomsError.hidden=true;
+  updateBookingRoomsPicker();
+  commitBookingRoomsSelection();
+});
+bookingRoomsPicker?.addEventListener('input',()=>{
+  const rooms=bookingRoomsPicker.valueAsNumber;
+  if(!bookingRoomsPicker.value||!Number.isInteger(rooms)||rooms<1||rooms>102){
+    bookingRoomsError.textContent=t('booking_rooms_invalid');
+    bookingRoomsError.hidden=false;
+    return;
+  }
+  bookingRoomsDraft=rooms;
+  bookingRoomsError.hidden=true;
+  updateBookingRoomsPicker();
+  commitBookingRoomsSelection();
+});
+document.getElementById('bookingRoomsSave')?.addEventListener('click',()=>{
+  const rooms=bookingRoomsPicker.valueAsNumber;
+  if(!bookingRoomsPicker.value||!Number.isInteger(rooms)||rooms<1||rooms>102){
+    bookingRoomsError.textContent=t('booking_rooms_invalid');
+    bookingRoomsError.hidden=false;
+    bookingRoomsPicker.focus();
+    return;
+  }
+  bookingRoomsDraft=rooms;
+  updateBookingRoomsPicker();
+  commitBookingRoomsSelection();
+  closeBookingPicker(bookingRoomsField,false);
+});
+bookingGuestPicker?.addEventListener('click',event=>{
+  const button=event.target.closest('[data-guest-adjust]');
+  if(!button||!bookingGuestPicker.contains(button))return;
+  const adults=button.dataset.guestAdjust==='adults';
+  const current=adults?bookingGuestDraftAdults:bookingGuestDraftChildren;
+  const next=current+Number(button.dataset.step);
+  const minimum=adults?1:0;
+  const maximum=5;
+  if(next<minimum||next>maximum)return;
+  if(adults)bookingGuestDraftAdults=next;
+  else bookingGuestDraftChildren=next;
+  updateBookingGuestPicker();
+  commitBookingGuestSelection();
+});
+document.getElementById('bookingGuestsSave')?.addEventListener('click',()=>{
+  closeBookingPicker(bookingGuestField,false);
+});
+bookingCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+renderBookingCalendar();
+updateBookingRoomsPicker();
+updateBookingDateSummary();
+updateBookingRoomsSummary();
+updateBookingGuestPicker();
+updateBookingGuestSummary();
 let pendingBookingData=null;
 let availableBookingData=null;
+let bookingClaimedVouchersLoaded=false;
+let bookingClaimedVouchersLoading=false;
 const bookingQuote=document.getElementById('bookingQuote');
 const bookingQuoteAmount=document.getElementById('bookingQuoteAmount');
 const bookingQuoteOriginalAmount=document.getElementById('bookingQuoteOriginalAmount');
 const bookingQuoteDetails=document.getElementById('bookingQuoteDetails');
 const bookingQuoteBreakdown=document.getElementById('bookingQuoteBreakdown');
+const bookingSummaryImage=document.getElementById('bookingSummaryImage');
+const bookingSummaryRoomName=document.getElementById('bookingSummaryRoomName');
+const bookingSummaryCheckin=document.getElementById('bookingSummaryCheckin');
+const bookingSummaryCheckout=document.getElementById('bookingSummaryCheckout');
 const bookingPromoCode=document.getElementById('bookingPromoCode');
 const sharedPromoCode=new URLSearchParams(window.location.search).get('promo')?.trim().toUpperCase()||'';
+if(new URLSearchParams(window.location.search).has('promo')){
+  const cleanPromoUrl=new URL(window.location.href);
+  cleanPromoUrl.searchParams.delete('promo');
+  window.history.replaceState(window.history.state,'',`${cleanPromoUrl.pathname}${cleanPromoUrl.search}${cleanPromoUrl.hash}`);
+}
 const bookingPromoApply=document.getElementById('bookingPromoApply');
 const bookingPromoRemove=document.getElementById('bookingPromoRemove');
 const bookingPromoStatus=document.getElementById('bookingPromoStatus');
+const bookingPromoAddonNotice=document.getElementById('bookingPromoAddonNotice');
 const bookingClaimedVouchers=document.getElementById('bookingClaimedVouchers');
 const bookingClaimedVoucherTrack=document.getElementById('bookingClaimedVoucherTrack');
 const bookingClaimedVoucherStatus=document.getElementById('bookingClaimedVoucherStatus');
+const bookingClaimedVoucherSignin=document.getElementById('bookingClaimedVoucherSignin');
 const bookingSpecialRequests=document.getElementById('bookingSpecialRequests');
 const bookingRoomResults=document.getElementById('bookingRoomResults');
+const bookingLayoutButtons=[...document.querySelectorAll('[data-booking-layout]')];
+let bookingResultLayout='vertical';
+if(bookingRoomResults)bookingRoomResults.dataset.layout=bookingResultLayout;
+bookingLayoutButtons.forEach(button=>button.addEventListener('click',()=>{
+  const layout=button.dataset.bookingLayout;
+  if(layout!=='horizontal'&&layout!=='vertical')return;
+  bookingResultLayout=layout;
+  bookingRoomResults.dataset.layout=layout;
+  bookingLayoutButtons.forEach(option=>{
+    const active=option===button;
+    option.classList.toggle('is-active',active);
+    option.setAttribute('aria-pressed',String(active));
+  });
+}));
 const bookingSelectionDetails=document.getElementById('bookingSelectionDetails');
+const bookingGuestChoiceModal=document.getElementById('bookingGuestChoiceModal');
+const bookingCheckoutGuestName=document.getElementById('bookingCheckoutGuestName');
+const bookingCheckoutGuestEmail=document.getElementById('bookingCheckoutGuestEmail');
+const bookingCheckoutGuestPhone=document.getElementById('bookingCheckoutGuestPhone');
+const bookingCheckoutGuestBadge=document.getElementById('bookingCheckoutGuestBadge');
+const bookingCheckoutSigninNote=document.getElementById('bookingCheckoutSigninNote');
+document.querySelector('[data-booking-checkout-close]')?.addEventListener('click',()=>bookingSelectionDetails.close());
+let bookingCheckoutScrollY=0;
+bookingSelectionDetails.addEventListener('close',()=>{
+  document.documentElement.classList.remove('booking-checkout-scroll-locked');
+  document.body.classList.remove('booking-checkout-scroll-locked');
+  window.scrollTo({top:bookingCheckoutScrollY,behavior:'auto'});
+  window.dispatchEvent(new Event('room-pending-payment-refresh'));
+});
+const configureBookingGuestFields=anonymous=>{
+  [bookingCheckoutGuestName,bookingCheckoutGuestEmail,bookingCheckoutGuestPhone].forEach(field=>{
+    if(!field)return;
+    field.readOnly=!anonymous;
+    field.required=anonymous;
+    field.classList.toggle('is-missing',anonymous&&field.value.trim()==='');
+  });
+  if(bookingCheckoutGuestBadge){
+    bookingCheckoutGuestBadge.dataset.i18n=anonymous?'checkout_guest_booking_badge':'checkout_account_badge';
+    bookingCheckoutGuestBadge.textContent=t(anonymous?'checkout_guest_booking_badge':'checkout_account_badge');
+  }
+  if(bookingCheckoutSigninNote)bookingCheckoutSigninNote.hidden=anonymous;
+};
+document.querySelector('[data-booking-continue-anonymous]')?.addEventListener('click',()=>{
+  if(!availableBookingData)return;
+  booking.dataset.guestBookingMode='anonymous';
+  configureBookingGuestFields(true);
+  bookingGuestChoiceModal.classList.remove('open');
+  bookingGuestChoiceModal.setAttribute('aria-hidden','true');
+  bookingCheckoutScrollY=window.scrollY;
+  document.documentElement.classList.add('booking-checkout-scroll-locked');
+  document.body.classList.add('booking-checkout-scroll-locked');
+  bookingSelectionDetails.showModal();
+  bookingSelectionDetails.focus();
+});
+document.querySelector('[data-booking-choice-login]')?.addEventListener('click',event=>{
+  if(!availableBookingData)return;
+  pendingBookingData=availableBookingData;
+  bookingGuestChoiceModal.classList.remove('open');
+  bookingGuestChoiceModal.setAttribute('aria-hidden','true');
+  void showGuestAuth('login',event.currentTarget);
+});
 const bookingPromoSection=document.getElementById('bookingPromoSection');
 const bookingGuestDetails=document.getElementById('bookingGuestDetails');
-const bookingPaymentOptions=document.getElementById('bookingPaymentOptions');
+const bookingPickupAddon=document.getElementById('bookingPickupAddon');
+const bookingCheckoutGrid=document.getElementById('bookingCheckoutGrid');
+const bookingCheckoutProgress=document.getElementById('bookingCheckoutProgress');
+const bookingCheckoutGuestSection=document.getElementById('bookingCheckoutGuestSection');
+const bookingContinueToConfirmation=document.getElementById('bookingContinueToConfirmation');
+const bookingConfirmationPanel=document.getElementById('bookingConfirmationPanel');
+const bookingConfirmationDetails=document.getElementById('bookingConfirmationDetails');
+const bookingConfirmationCountdown=document.getElementById('bookingConfirmationCountdown');
+const bookingConfirmationHoldStatus=document.getElementById('bookingConfirmationHoldStatus');
+const bookingCheckoutSecurity=document.getElementById('bookingCheckoutSecurity');
+const bookingPickupAddonToggle=document.getElementById('bookingPickupAddonToggle');
+const bookingPickupAddonEdit=document.getElementById('bookingPickupAddonEdit');
+const bookingPickupAddonStatus=document.getElementById('bookingPickupAddonStatus');
+const bookingSpecialGreetings=document.getElementById('bookingSpecialGreetings');
+const bookingSpecialGreetingsToggle=document.getElementById('bookingSpecialGreetingsToggle');
+const bookingSpecialGreetingsChoices=document.getElementById('bookingSpecialGreetingsChoices');
 const bookingPaymentSubmit=document.getElementById('bookingPaymentSubmit');
-const bookingPickupDialog=document.getElementById('bookingPickupDialog');
+const bookingPaymentAgreement=document.getElementById('bookingPaymentAgreement');
+const bookingCheckoutStatus=document.getElementById('bookingCheckoutStatus');
+const bookingPaymentSubmitLabel=bookingPaymentSubmit?.querySelector('.booking-payment-submit-label');
+const bookingPaymentSpinner=bookingPaymentSubmit?.querySelector('.booking-payment-spinner');
+const bookingPaymentSubmitArrow=bookingPaymentSubmit?.querySelector('.booking-payment-submit-arrow');
+const bookingSpecialRequestsCount=document.getElementById('bookingSpecialRequestsCount');
+let bookingCheckoutPreparationBlocked=false;
+let preparedRoomPaymentUrl='';
+let preparedRoomPaymentInvoice='';
+let bookingConfirmationExpiresAt=0;
+let preparedRoomPaymentStatusUrl='';
+let bookingCheckoutCountdownTimer=null;
+let roomCheckoutRequestInProgress=false;
+const updateBookingPaymentSubmitState=()=>{
+  const expired=bookingConfirmationExpiresAt>0&&bookingConfirmationExpiresAt<=Date.now();
+  const unavailable=bookingCheckoutPreparationBlocked||roomCheckoutRequestInProgress||expired;
+  const needsAgreement=!bookingPaymentAgreement?.checked;
+  bookingPaymentSubmit.disabled=unavailable;
+  bookingPaymentSubmit.setAttribute('aria-disabled',String(unavailable||needsAgreement));
+  bookingPaymentSubmit.classList.toggle('is-awaiting-agreement',!unavailable&&needsAgreement);
+};
+const promptBookingPaymentAgreement=()=>{
+  const agreementWrap=bookingPaymentAgreement?.closest('.booking-payment-agreement-wrap');
+  if(!agreementWrap)return;
+  agreementWrap.classList.remove('is-required');
+  void agreementWrap.offsetWidth;
+  agreementWrap.classList.add('is-required');
+  bookingPaymentAgreement.focus({preventScroll:true});
+  agreementWrap.scrollIntoView({behavior:'smooth',block:'center'});
+  window.setTimeout(()=>agreementWrap.classList.remove('is-required'),1100);
+};
+const setBookingConfirmationHoldStatus=(message,statusUrl='')=>{
+  bookingConfirmationHoldStatus.replaceChildren();
+  bookingConfirmationHoldStatus.hidden=message==='';
+  if(message==='')return;
+  bookingConfirmationHoldStatus.append(document.createTextNode(message));
+  if(statusUrl){
+    const link=document.createElement('a');
+    link.href=statusUrl;
+    link.textContent=t('checkout_hold_status_link');
+    bookingConfirmationHoldStatus.append(document.createTextNode(' '),link);
+  }
+};
+const clearPreparedRoomPayment=()=>{
+  if(bookingCheckoutCountdownTimer)clearInterval(bookingCheckoutCountdownTimer);
+  bookingCheckoutCountdownTimer=null;
+  preparedRoomPaymentUrl='';
+  preparedRoomPaymentInvoice='';
+  bookingConfirmationExpiresAt=0;
+  preparedRoomPaymentStatusUrl='';
+  bookingCheckoutPreparationBlocked=false;
+  if(bookingPaymentAgreement)bookingPaymentAgreement.checked=false;
+  bookingConfirmationCountdown.textContent='';
+  setBookingConfirmationHoldStatus('');
+  updateBookingPaymentSubmitState();
+};
+bookingPaymentAgreement?.addEventListener('change',()=>{
+  bookingPaymentAgreement.closest('.booking-payment-agreement-wrap')?.classList.remove('is-required');
+  updateBookingPaymentSubmitState();
+});
+window.addEventListener('room-pending-payment-cancelled',event=>{
+  if(event.detail?.invoice!==preparedRoomPaymentInvoice)return;
+  clearPreparedRoomPayment();
+});
+const startBookingConfirmationCountdown=(expiresAt,remainingMessage='checkout_confirmation_time_remaining',expiredMessage='checkout_confirmation_time_expired')=>{
+  const expiry=Date.parse(expiresAt);
+  if(!Number.isFinite(expiry))throw new Error('Checkout response did not contain a valid hold expiry.');
+  bookingConfirmationCountdown.setAttribute('role','timer');
+  bookingConfirmationCountdown.setAttribute('aria-live','off');
+  bookingConfirmationExpiresAt=expiry;
+  if(bookingCheckoutCountdownTimer)clearInterval(bookingCheckoutCountdownTimer);
+  const renderCountdown=()=>{
+    const remaining=Math.max(0,bookingConfirmationExpiresAt-Date.now());
+    const minutes=Math.floor(remaining/60000);
+    const seconds=Math.floor((remaining%60000)/1000);
+    if(remaining===0){
+      bookingConfirmationCountdown.textContent=t(expiredMessage);
+      bookingCheckoutPreparationBlocked=true;
+      updateBookingPaymentSubmitState();
+      setBookingConfirmationHoldStatus(t(expiredMessage),preparedRoomPaymentStatusUrl);
+      if(bookingCheckoutCountdownTimer)clearInterval(bookingCheckoutCountdownTimer);
+      bookingCheckoutCountdownTimer=null;
+      return;
+    }
+    const time=`${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+    bookingConfirmationCountdown.textContent=t(remainingMessage).replace('{time}',time);
+    updateBookingPaymentSubmitState();
+  };
+  renderCountdown();
+  if(bookingConfirmationExpiresAt>Date.now())bookingCheckoutCountdownTimer=setInterval(renderCountdown,1000);
+};
+const setBookingCheckoutStage=stage=>{
+  if(stage!==2&&stage!==3)return;
+  bookingCheckoutGrid.dataset.checkoutStage=String(stage);
+  bookingCheckoutGuestSection.hidden=stage===3;
+  bookingGuestDetails.hidden=stage===3||!availableBookingData;
+  bookingPickupAddon.hidden=stage===3||!availableBookingData;
+  bookingPromoSection.hidden=stage===3||!availableBookingData;
+  bookingConfirmationPanel.hidden=stage!==3;
+  bookingCheckoutSecurity.hidden=stage!==3;
+  bookingContinueToConfirmation.hidden=stage!==2||!availableBookingData;
+  bookingPaymentSubmit.hidden=stage!==3||!availableBookingData;
+  updateBookingPaymentSubmitState();
+  bookingCheckoutProgress.querySelectorAll('[data-checkout-step]').forEach(item=>{
+    const itemStep=Number(item.dataset.checkoutStep);
+    item.classList.toggle('is-complete',itemStep<stage);
+    item.classList.toggle('is-current',itemStep===stage);
+    if(itemStep===stage)item.setAttribute('aria-current','step');
+    else item.removeAttribute('aria-current');
+  });
+};
+const bookingPickupDetails=document.getElementById('bookingPickupDetails');
 const bookingPickupForm=document.getElementById('bookingPickupForm');
 const bookingPickupTime=document.getElementById('bookingPickupTime');
 const bookingPickupTimeStatus=document.getElementById('bookingPickupTimeStatus');
@@ -513,7 +1234,7 @@ const bookingPickupMinuteWheel=document.getElementById('bookingPickupMinuteWheel
 const bookingPickupTimePeriodButtons=document.getElementById('bookingPickupTimePeriodButtons');
 const bookingPickupTimePeriod=document.getElementById('bookingPickupTimePeriod');
 const bookingPickupPeriodStatus=document.getElementById('bookingPickupPeriodStatus');
-const bookingPickupCapacityStatus=document.getElementById('bookingPickupCapacityStatus');
+const bookingPickupVehicleStatus=document.getElementById('bookingPickupVehicleStatus');
 const bookingPickupAddress=document.getElementById('bookingPickupAddress');
 const bookingPickupAddressSuggestions=document.getElementById('bookingPickupAddressSuggestions');
 const bookingPickupAddressStatus=document.getElementById('bookingPickupAddressStatus');
@@ -521,8 +1242,11 @@ const bookingPickupMapsPin=document.getElementById('bookingPickupMapsPin');
 const bookingPickupMap=document.getElementById('bookingPickupMap');
 const bookingPickupMapStatus=document.getElementById('bookingPickupMapStatus');
 const bookingPickupCoordinates=document.getElementById('bookingPickupCoordinates');
+const bookingPickupAvanzaPrice=document.getElementById('bookingPickupAvanzaPrice');
+const bookingPickupHiacePrice=document.getElementById('bookingPickupHiacePrice');
 const maxonePickupCoordinates={lat:-7.2673927,lng:112.7711503};
 let transportPickupDetails=null;
+let pickupDetailsOpener=null;
 let confirmTransportPickup=null;
 let cancelTransportPickup=null;
 let selectedPickupHour=8;
@@ -541,6 +1265,9 @@ let pickupMapMarker=null;
 let pickupMapReady=false;
 let appliedRoomPromo=null;
 let selectedRoomQuote=null;
+let selectedSpecialGreetingIds=[];
+let selectedSpecialGreetingNotes={};
+let specialGreetingsOptionSignature='';
 let bookingRoomCards=[];
 let bookingClaimedVoucherData=[];
 const pickupCoordinatesFromUrl=value=>{
@@ -758,19 +1485,13 @@ bookingPickupTimePeriodButtons?.addEventListener('click',event=>{
   centerPickupTimeWheelOption(bookingPickupHourWheel,hour);
   updatePickupTimeValue();
 });
-const pickupGuestCount=()=>Number(booking?.querySelector('[name="guests"]')?.value||0);
-const selectedPickupCapacity=()=>Number(bookingPickupForm?.elements.transport_capacity?.value||0);
-const updatePickupCapacityStatus=()=>{
-  const capacity=selectedPickupCapacity();
-  const guests=pickupGuestCount();
-  const capacityExceeded=capacity>0&&guests>capacity;
-  bookingPickupCapacityStatus.textContent=capacityExceeded
-    ?t('booking_pickup_capacity_exceeded').replace('{capacity}',String(capacity)).replace('{guests}',String(guests))
-    :'';
-  bookingPickupCapacityStatus.dataset.error=String(capacityExceeded);
-};
-bookingPickupForm?.querySelectorAll('[name="transport_capacity"]').forEach(radio=>{
-  radio.addEventListener('change',updatePickupCapacityStatus);
+const selectedPickupVehicle=()=>bookingPickupForm?.querySelector('[name="transport_vehicle"]:checked')?.value||'';
+bookingPickupForm?.querySelectorAll('[name="transport_vehicle"]').forEach(radio=>{
+  radio.addEventListener('change',()=>{
+    bookingPickupVehicleStatus.textContent='';
+    bookingPickupVehicleStatus.dataset.error='false';
+    previewTransportPickupQuote(radio.value);
+  });
 });
 const hidePickupAddressSuggestions=()=>{
   bookingPickupAddressSuggestions.hidden=true;
@@ -884,20 +1605,27 @@ bookingPickupAddress?.addEventListener('keydown',event=>{
     bookingPickupAddressSuggestions.querySelector('[data-suggestion-index]')?.focus();
   }
 });
-const closeTransportPickupDialog=confirmed=>{
+const closeTransportPickupDetails=confirmed=>{
   const callback=confirmed?confirmTransportPickup:cancelTransportPickup;
+  const returnFocus=confirmed?bookingPickupAddonEdit:pickupDetailsOpener;
   confirmTransportPickup=null;
   cancelTransportPickup=null;
+  pickupDetailsOpener=null;
   cancelPickupAddressSearch();
   hidePickupAddressSuggestions();
-  if(bookingPickupDialog?.open)bookingPickupDialog.close();
+  bookingPickupDetails.hidden=true;
   callback?.();
+  bookingContinueToConfirmation.disabled=false;
+  if(returnFocus?.isConnected&&!returnFocus.hidden)returnFocus.focus();
 };
-const openTransportPickupDialog=(onConfirm,onCancel)=>{
-  if(!bookingPickupDialog||!bookingPickupForm)return false;
+const openTransportPickupDetails=(onConfirm,onCancel)=>{
+  if(!bookingPickupDetails||!bookingPickupForm)return false;
+  pickupDetailsOpener=document.activeElement instanceof HTMLElement?document.activeElement:null;
   if(transportPickupDetails){
     bookingPickupForm.elements.transport_pickup_name.value=transportPickupDetails.name;
-    bookingPickupForm.elements.transport_capacity.value=String(transportPickupDetails.capacity||'');
+    bookingPickupForm.elements.transport_pickup_country_code.value=transportPickupDetails.whatsappCountryCode||'+62';
+    bookingPickupForm.elements.transport_pickup_whatsapp.value=transportPickupDetails.whatsappNumber||'';
+    bookingPickupForm.elements.transport_vehicle.value=transportPickupDetails.vehicle;
     bookingPickupForm.elements.transport_pickup_address.value=transportPickupDetails.address;
     bookingPickupTimePeriod.value=transportPickupDetails.period||'';
     bookingPickupForm.elements.transport_pickup_time.value=transportPickupDetails.time;
@@ -911,19 +1639,21 @@ const openTransportPickupDialog=(onConfirm,onCancel)=>{
     pickupAddressCoordinateMatched=false;
     pendingPickupMapLocation=maxonePickupCoordinates;
   }
-  bookingPickupCapacityStatus.textContent='';
-  bookingPickupCapacityStatus.dataset.error='false';
+  bookingPickupVehicleStatus.textContent='';
+  bookingPickupVehicleStatus.dataset.error='false';
   bookingPickupPeriodStatus.dataset.error='false';
-  updatePickupCapacityStatus();
   hidePickupAddressSuggestions();
   bookingPickupAddressStatus.textContent=pickupAddressCoordinateMatched
     ?t('booking_pickup_address_selected')
     :t('booking_pickup_address_help');
   confirmTransportPickup=onConfirm;
   cancelTransportPickup=onCancel;
-  bookingPickupDialog.showModal();
+  bookingPickupAddon.append(bookingPickupDetails);
+  bookingPickupDetails.hidden=false;
+  bookingContinueToConfirmation.disabled=true;
   initializePickupTimeWheels(bookingPickupForm.elements.transport_pickup_time.value);
   void initializePickupMap();
+  bookingPickupDetails.scrollIntoView({behavior:motionReduced?'auto':'smooth',block:'nearest'});
   return true;
 };
 bookingPickupForm?.addEventListener('submit',event=>{
@@ -939,17 +1669,11 @@ bookingPickupForm?.addEventListener('submit',event=>{
     bookingPickupTimePeriodButtons.querySelector('[data-pickup-time-period]')?.focus();
     return;
   }
-  const capacity=selectedPickupCapacity();
-  const guests=pickupGuestCount();
-  if(!capacity){
-    bookingPickupCapacityStatus.textContent=t('booking_pickup_capacity_required');
-    bookingPickupCapacityStatus.dataset.error='true';
-    bookingPickupForm.querySelector('[name="transport_capacity"]')?.focus();
-    return;
-  }
-  if(capacity<guests){
-    updatePickupCapacityStatus();
-    bookingPickupForm.querySelector('[name="transport_capacity"]')?.focus();
+  const vehicle=selectedPickupVehicle();
+  if(!vehicle){
+    bookingPickupVehicleStatus.textContent=t('booking_pickup_vehicle_required');
+    bookingPickupVehicleStatus.dataset.error='true';
+    bookingPickupForm.querySelector('[name="transport_vehicle"]')?.focus();
     return;
   }
   if(!pickupAddressCoordinateMatched){
@@ -961,27 +1685,42 @@ bookingPickupForm?.addEventListener('submit',event=>{
     setPickupMapStatus(t('booking_pickup_map_error'),true);
     return;
   }
+  const whatsappInput=bookingPickupForm.elements.transport_pickup_whatsapp;
+  const whatsappCountryCode=bookingPickupForm.elements.transport_pickup_country_code.value;
+  const whatsappNumber=whatsappInput.value.trim();
+  const whatsappNationalDigits=whatsappNumber.replace(/\D/g,'').replace(/^0+/,'');
+  const whatsappDigitCount=whatsappCountryCode.replace(/\D/g,'').length+whatsappNationalDigits.length;
+  if(!/^[0-9 .()-]{5,24}$/.test(whatsappNumber)||whatsappDigitCount<8||whatsappDigitCount>15){
+    whatsappInput.setCustomValidity(t('booking_pickup_whatsapp_invalid'));
+    whatsappInput.reportValidity();
+    whatsappInput.focus();
+    return;
+  }
+  whatsappInput.setCustomValidity('');
   if(!bookingPickupForm.reportValidity())return;
   transportPickupDetails={
     name:bookingPickupForm.elements.transport_pickup_name.value.trim(),
-    capacity,
+    whatsappCountryCode,
+    whatsappNumber,
+    whatsapp:`${whatsappCountryCode}${whatsappNationalDigits}`,
+    vehicle,
+    capacity:null,
     address:bookingPickupForm.elements.transport_pickup_address.value.trim(),
     period:bookingPickupTimePeriod.value,
     time:bookingPickupForm.elements.transport_pickup_time.value,
     mapsPin:bookingPickupForm.elements.transport_maps_pin.value.trim(),
     areaConfirmed:bookingPickupForm.elements.transport_area_confirmed.checked
   };
-  closeTransportPickupDialog(true);
+  closeTransportPickupDetails(true);
 });
-bookingPickupDialog?.addEventListener('cancel',event=>{
-  event.preventDefault();
-  closeTransportPickupDialog(false);
+bookingPickupForm?.elements.transport_pickup_whatsapp?.addEventListener('input',event=>{
+  event.currentTarget.setCustomValidity('');
 });
-bookingPickupDialog?.querySelector('[data-transport-pickup-cancel]')?.addEventListener('click',()=>{
-  closeTransportPickupDialog(false);
+bookingPickupForm?.elements.transport_pickup_country_code?.addEventListener('change',()=>{
+  bookingPickupForm.elements.transport_pickup_whatsapp.setCustomValidity('');
 });
-bookingPickupDialog?.addEventListener('click',event=>{
-  if(event.target===bookingPickupDialog)closeTransportPickupDialog(false);
+bookingPickupDetails?.querySelector('[data-transport-pickup-cancel]')?.addEventListener('click',()=>{
+  closeTransportPickupDetails(false);
 });
 const updateBookingPromoControls=()=>{
   const hasSelection=Boolean(availableBookingData);
@@ -998,25 +1737,57 @@ const resetRoomSelectionLayout=()=>{
   bookingRoomResults.replaceChildren();
   bookingRoomResults.hidden=true;
   bookingRoomResults.after(bookingSelectionDetails);
+  if(!bookingPickupDetails.hidden)closeTransportPickupDetails(false);
+  if(bookingSelectionDetails.open)bookingSelectionDetails.close();
   bookingSelectionDetails.hidden=true;
   bookingQuote.hidden=true;
   bookingPromoSection.hidden=true;
   bookingGuestDetails.hidden=true;
-  bookingPaymentOptions.disabled=true;
-  bookingPaymentOptions.hidden=true;
+  bookingPickupAddon.hidden=true;
+  bookingSpecialGreetings.hidden=true;
+  clearPreparedRoomPayment();
+  bookingPickupAddonToggle.checked=false;
+  bookingPickupAddonEdit.hidden=true;
+  bookingPickupAddonStatus.hidden=true;
+  bookingPickupAddonStatus.textContent='';
+  selectedSpecialGreetingIds=[];
+  selectedSpecialGreetingNotes={};
+  specialGreetingsOptionSignature='';
+  bookingSpecialGreetingsToggle.setAttribute('aria-expanded','false');
+  bookingSpecialGreetingsChoices.hidden=true;
+  bookingSpecialGreetingsChoices.replaceChildren();
   bookingPaymentSubmit.disabled=true;
   bookingPaymentSubmit.hidden=true;
+  bookingCheckoutStatus.hidden=true;
+  bookingCheckoutStatus.textContent='';
+  bookingCheckoutStatus.removeAttribute('data-state');
+  bookingConfirmationPanel.hidden=true;
+  bookingConfirmationCountdown.textContent='';
+  setBookingConfirmationHoldStatus('');
+  setBookingCheckoutStage(2);
 };
 const roomPromoContext=data=>JSON.stringify([
   data.room_type,data.checkin,data.checkout,Number(data.rooms),Number(data.guests),
-  data.include_breakfast===true,data.transport_addon===true,data.extra_bed===true,
-  Number(data.transport_capacity)||null,data.transport_time_period||''
+  data.include_breakfast===true,data.transport_addon===true,
+  data.transport_vehicle||'',Number(data.transport_capacity)||null,data.transport_time_period||'',
+  data.special_greetings||[]
 ]);
 const clearRoomPromo=()=>{
   appliedRoomPromo=null;
   if(bookingPromoCode)bookingPromoCode.value='';
   if(bookingPromoStatus)bookingPromoStatus.textContent='';
   if(availableBookingData)availableBookingData.promo_code='';
+  syncBookingPromoAddonNotice();
+};
+const syncBookingPromoAddonNotice=()=>{
+  if(bookingPromoAddonNotice){
+    const hasNonDiscountedAddon=Boolean(
+      selectedRoomQuote?.options.includeBreakfast
+      ||bookingPickupAddonToggle?.checked
+      ||selectedSpecialGreetingIds.length
+    );
+    bookingPromoAddonNotice.hidden=!(appliedRoomPromo&&hasNonDiscountedAddon);
+  }
 };
 const formatRoomField=(room,field)=>{
   const language=document.documentElement.lang;
@@ -1026,6 +1797,55 @@ const formatRoomField=(room,field)=>{
 };
 const formatRoomName=room=>formatRoomField(room,'room_name');
 const formatRoomPrice=amount=>new Intl.NumberFormat('id-ID').format(Number(amount));
+const formatBookingDate=value=>{
+  const [year,month,day]=String(value).split('-').map(Number);
+  const date=new Date(year,month-1,day);
+  if(Number.isNaN(date.getTime()))return String(value);
+  const locale=document.documentElement.lang==='en'?'en-US':document.documentElement.lang==='zh'?'zh-CN':'id-ID';
+  return new Intl.DateTimeFormat(locale,{day:'numeric',month:'short',year:'numeric'}).format(date);
+};
+const roomCheckoutIdempotencyKeys=new Map();
+const roomCheckoutFallbackFingerprint=bytes=>{
+  let hash=14695981039346656037n;
+  for(const byte of bytes){
+    hash^=BigInt(byte);
+    hash=BigInt.asUintN(64,hash*1099511628211n);
+  }
+  return hash.toString(16).padStart(16,'0');
+};
+const getRoomCheckoutIdempotencyKey=async payload=>{
+  if(!window.crypto?.getRandomValues)throw new Error('Secure checkout key generation is unavailable.');
+  const serialized=JSON.stringify(payload);
+  const payloadBytes=new TextEncoder().encode(serialized);
+  const fingerprint=typeof window.crypto.subtle?.digest==='function'
+    ?Array.from(new Uint8Array(await window.crypto.subtle.digest('SHA-256',payloadBytes)),byte=>byte.toString(16).padStart(2,'0')).join('')
+    :roomCheckoutFallbackFingerprint(payloadBytes);
+  const storageKey=`maxone-room-checkout:${fingerprint}`;
+  let key=roomCheckoutIdempotencyKeys.get(storageKey)||null;
+  try{
+    key=key||sessionStorage.getItem(storageKey);
+  }catch(error){
+    console.warn('Room checkout retry key could not be restored from session storage.');
+  }
+  if(!/^[a-f0-9]{64}$/.test(key||'')){
+    key=Array.from(window.crypto.getRandomValues(new Uint8Array(32)),byte=>byte.toString(16).padStart(2,'0')).join('');
+    try{
+      sessionStorage.setItem(storageKey,key);
+    }catch(error){
+      console.warn('Room checkout retry key will only remain available in this page.');
+    }
+  }
+  roomCheckoutIdempotencyKeys.set(storageKey,key);
+  return {key,storageKey};
+};
+const clearRoomCheckoutIdempotencyKey=keyInfo=>{
+  roomCheckoutIdempotencyKeys.delete(keyInfo.storageKey);
+  try{
+    sessionStorage.removeItem(keyInfo.storageKey);
+  }catch(error){
+    console.warn('Room checkout retry key could not be cleared from session storage.');
+  }
+};
 const getBookingVoucherStatus=voucher=>{
   const status=['active','expired','inactive','upcoming'].includes(voucher.status)?voucher.status:'inactive';
   if(status!=='active'||!selectedRoomQuote)return status;
@@ -1105,12 +1925,21 @@ const createBookingVoucherCard=voucher=>{
   card.append(main,footer);
   return card;
 };
-const renderBookingClaimedVouchers=(vouchers,error=false)=>{
+const renderBookingClaimedVouchers=(vouchers,state='')=>{
   bookingClaimedVoucherData=vouchers;
   bookingClaimedVoucherTrack.replaceChildren(...vouchers.map(createBookingVoucherCard));
-  bookingClaimedVoucherStatus.hidden=!error;
-  bookingClaimedVoucherStatus.textContent=error?t('booking_vouchers_load_error'):'';
-  bookingClaimedVouchers.hidden=vouchers.length===0&&!error;
+  const statusMessages={
+    loading:'booking_vouchers_loading',
+    empty:'booking_vouchers_empty',
+    authentication:'booking_vouchers_authentication',
+    error:'booking_vouchers_load_error'
+  };
+  const statusMessage=statusMessages[state];
+  bookingClaimedVoucherStatus.hidden=!statusMessage;
+  bookingClaimedVoucherStatus.dataset.state=statusMessage?state:'';
+  bookingClaimedVoucherStatus.textContent=statusMessage?t(statusMessage):'';
+  bookingClaimedVouchers.hidden=false;
+  if(bookingClaimedVoucherSignin)bookingClaimedVoucherSignin.hidden=state!=='authentication';
   bookingClaimedVoucherTrack.dispatchEvent(new Event('scroll'));
 };
 const updateBookingVoucherStatus=(code,status)=>{
@@ -1130,7 +1959,10 @@ const updateBookingVoucherStatus=(code,status)=>{
   bookingClaimedVoucherTrack.dispatchEvent(new Event('scroll'));
 };
 const loadBookingClaimedVouchers=async()=>{
-  if(!bookingClaimedVouchers||!bookingClaimedVoucherTrack||booking.dataset.guestAuthenticated!=='true')return;
+  if(!bookingClaimedVouchers||!bookingClaimedVoucherTrack||booking.dataset.guestAuthenticated!=='true'
+    ||bookingClaimedVouchersLoaded||bookingClaimedVouchersLoading)return;
+  bookingClaimedVouchersLoading=true;
+  renderBookingClaimedVouchers([],'loading');
   try{
     const response=await fetch('api/booking-vouchers.php',{
       credentials:'same-origin',
@@ -1140,16 +1972,20 @@ const loadBookingClaimedVouchers=async()=>{
     const data=await response.json();
     if(response.status===401){
       booking.dataset.guestAuthenticated='false';
-      renderBookingClaimedVouchers([]);
+      bookingClaimedVouchersLoading=false;
+      renderBookingClaimedVouchers([],'authentication');
       return;
     }
     if(!response.ok||data.ok!==true||!Array.isArray(data.vouchers)){
       throw new Error(`Voucher request failed with status ${response.status}.`);
     }
-    renderBookingClaimedVouchers(data.vouchers);
+    bookingClaimedVouchersLoaded=true;
+    bookingClaimedVouchersLoading=false;
+    renderBookingClaimedVouchers(data.vouchers,data.vouchers.length===0?'empty':'');
   }catch(error){
     console.error('Unable to load active booking vouchers.',error);
-    renderBookingClaimedVouchers([],true);
+    bookingClaimedVouchersLoading=false;
+    renderBookingClaimedVouchers([],'error');
   }
 };
 const roomHighlights=description=>{
@@ -1210,39 +2046,122 @@ const roomPriceBreakdown=(room,searchData,options)=>{
   if(options.includeBreakfast){
     lines.push({
       label:t('booking_breakdown_breakfast'),
-      amount:Number(room.breakfast_rate)*Number(searchData.guests)*Number(room.nights)
+      amount:Number(room.breakfast_rate)*Number(room.breakfast_guest_count??searchData.guests)*Number(room.nights)
     });
   }
   if(options.transportAddon){
-    lines.push({label:t('booking_breakdown_transport'),amount:Number(room.transport_rate)});
-  }
-  if(options.extraBed){
+    const vehicle=options.transportVehicle||'avanza';
+    const rates=room.transport_rates||{avanza:room.transport_rate,hiace:500000};
     lines.push({
-      label:t('booking_breakdown_extra_bed'),
-      amount:Number(room.extra_bed_rate)*Number(searchData.rooms)*Number(room.nights)
+      label:t('booking_breakdown_transport')+` (${vehicle==='hiace'?'Hiace':'Avanza'})`,
+      amount:Number(rates[vehicle])
     });
   }
+  const specialGreetingOptions=room.special_greetings_options||[];
+  (options.specialGreetings||[]).forEach(id=>{
+    const option=specialGreetingOptions.find(item=>item.id===id);
+    if(!option)return;
+    lines.push({
+      label:`${t('booking_breakdown_special_greetings')}: ${option.name} (${t('booking_special_greetings_room_count').replace('{count}',String(searchData.rooms))})`,
+      amount:Number(option.price)*Number(searchData.rooms)
+    });
+  });
   return lines;
+};
+const renderBookingQuoteBreakdown=(breakdown,activePromo=null)=>{
+  const originalTotal=breakdown.reduce((sum,line)=>sum+line.amount,0);
+  const displayedBreakdown=[...breakdown];
+  if(activePromo){
+    displayedBreakdown.push({
+      label:`${t('booking_breakdown_promo')} (${activePromo.code})`,
+      amount:-activePromo.discountAmount
+    });
+  }
+  const total=displayedBreakdown.reduce((sum,line)=>sum+line.amount,0);
+  bookingQuoteAmount.textContent=`Rp ${formatRoomPrice(total)}`;
+  if(bookingQuoteOriginalAmount){
+    bookingQuoteOriginalAmount.hidden=!activePromo||activePromo.discountAmount<1;
+    bookingQuoteOriginalAmount.textContent=`Rp ${formatRoomPrice(originalTotal)}`;
+  }
+  bookingQuoteBreakdown.replaceChildren(...displayedBreakdown.map(line=>{
+    const item=document.createElement('li');
+    if(line.amount<0)item.classList.add('is-discount');
+    const formattedAmount=line.amount<0
+      ?`−Rp ${formatRoomPrice(Math.abs(line.amount))}`
+      :`Rp ${formatRoomPrice(line.amount)}`;
+    item.textContent=`${line.label}: ${formattedAmount}`;
+    return item;
+  }));
 };
 const selectRoomResult=(room,searchData,selectedCard,options,shouldScroll=false)=>{
   if(Number(room.available_rooms)<Number(searchData.rooms))return;
-  if(!options.bedPreference){
-    window.showAppToast?.(t('booking_select_bed'));
-    return;
-  }
+  if(room.adult_capacity_ok===false)return;
   if(options.transportAddon&&!transportPickupDetails)return;
+  const specialGreetingOptions=Array.isArray(room.special_greetings_options)?room.special_greetings_options:[];
+  const availableSpecialGreetingIds=new Set(specialGreetingOptions.map(option=>option.id));
+  selectedSpecialGreetingIds=selectedSpecialGreetingIds.filter(id=>availableSpecialGreetingIds.has(id));
+  selectedSpecialGreetingNotes=Object.fromEntries(
+    Object.entries(selectedSpecialGreetingNotes).filter(([id])=>availableSpecialGreetingIds.has(id))
+  );
+  const specialGreetingSignature=JSON.stringify(specialGreetingOptions);
+  if(specialGreetingSignature!==specialGreetingsOptionSignature){
+    specialGreetingsOptionSignature=specialGreetingSignature;
+    bookingSpecialGreetingsChoices.replaceChildren(...specialGreetingOptions.map(option=>{
+      const entry=document.createElement('div');
+      entry.className='booking-special-greetings-entry';
+      const label=document.createElement('label');
+      label.className='booking-special-greetings-option';
+      const input=document.createElement('input');
+      input.type='checkbox';
+      input.value=option.id;
+      input.checked=selectedSpecialGreetingIds.includes(option.id);
+      const copy=document.createElement('span');
+      copy.className='booking-special-greetings-copy';
+      const name=document.createElement('strong');
+      name.textContent=option.name;
+      const description=document.createElement('small');
+      description.textContent=option.description;
+      copy.append(name,description);
+      const price=document.createElement('em');
+      price.textContent=t('booking_special_greetings_per_room').replace('{price}',formatRoomPrice(option.price));
+      label.append(input,copy,price);
+      const noteLabel=document.createElement('label');
+      noteLabel.className='booking-special-greetings-note';
+      noteLabel.hidden=!input.checked;
+      const noteTitle=document.createElement('span');
+      noteTitle.textContent=t('booking_special_greetings_note_label').replace('{name}',option.name);
+      const noteInput=document.createElement('textarea');
+      noteInput.maxLength=250;
+      noteInput.rows=2;
+      noteInput.placeholder=t('booking_special_greetings_note_placeholder');
+      noteInput.value=selectedSpecialGreetingNotes[option.id]||'';
+      noteInput.dataset.specialGreetingNoteId=option.id;
+      noteInput.setAttribute('aria-label',t('booking_special_greetings_note_label').replace('{name}',option.name));
+      noteLabel.append(noteTitle,noteInput);
+      entry.append(label,noteLabel);
+      return entry;
+    }));
+  }
+  bookingSpecialGreetings.hidden=specialGreetingOptions.length===0;
   const selection={
     ...searchData,
     room_type:Number(room.room_id),
     include_breakfast:options.includeBreakfast,
     transport_addon:options.transportAddon,
-    extra_bed:options.extraBed,
-    room_preference:options.roomPreference,
-    bed_preference:options.bedPreference,
+    special_greetings:selectedSpecialGreetingIds,
+    special_greetings_notes:Object.fromEntries(
+      selectedSpecialGreetingIds
+        .filter(id=>(selectedSpecialGreetingNotes[id]||'').trim()!=='')
+        .map(id=>[id,selectedSpecialGreetingNotes[id].trim()])
+    ),
+    extra_bed:false,
     special_requests:bookingSpecialRequests.value.trim()
   };
   if(options.transportAddon){
     selection.transport_pickup_name=transportPickupDetails.name;
+    selection.transport_pickup_country_code=transportPickupDetails.whatsappCountryCode;
+    selection.transport_pickup_whatsapp=transportPickupDetails.whatsappNumber;
+    selection.transport_vehicle=transportPickupDetails.vehicle;
     selection.transport_capacity=transportPickupDetails.capacity;
     selection.transport_pickup_address=transportPickupDetails.address;
     selection.transport_time_period=transportPickupDetails.period;
@@ -1251,6 +2170,9 @@ const selectRoomResult=(room,searchData,selectedCard,options,shouldScroll=false)
     selection.transport_area_confirmed=transportPickupDetails.areaConfirmed;
   }else{
     delete selection.transport_pickup_name;
+    delete selection.transport_pickup_country_code;
+    delete selection.transport_pickup_whatsapp;
+    delete selection.transport_vehicle;
     delete selection.transport_capacity;
     delete selection.transport_pickup_address;
     delete selection.transport_time_period;
@@ -1264,47 +2186,67 @@ const selectRoomResult=(room,searchData,selectedCard,options,shouldScroll=false)
     bookingPromoStatus.textContent=t('booking_promo_selection_changed');
   }
   const activePromo=appliedRoomPromo?.context===context?appliedRoomPromo:null;
-  selectedRoomQuote={room,searchData,selectedCard,options:{...options}};
-  const breakdown=roomPriceBreakdown(room,searchData,options);
-  const originalTotal=breakdown.reduce((sum,line)=>sum+line.amount,0);
-  if(activePromo){
-    breakdown.push({label:`${t('booking_breakdown_promo')} (${activePromo.code})`,amount:-activePromo.discountAmount});
-  }
-  const total=breakdown.reduce((sum,line)=>sum+line.amount,0);
+  const selectedOptions={
+    ...options,
+    transportVehicle:options.transportAddon?transportPickupDetails.vehicle:'avanza',
+    specialGreetings:selectedSpecialGreetingIds,
+    specialGreetingNotes:selectedSpecialGreetingNotes
+  };
+  selectedRoomQuote={room,searchData,selectedCard,options:selectedOptions};
+  const breakdown=roomPriceBreakdown(room,searchData,selectedOptions);
+  renderBookingQuoteBreakdown(breakdown,activePromo);
   availableBookingData={
     ...selection,
     promo_code:activePromo?activePromo.code:''
   };
+  syncBookingPromoAddonNotice();
   bookingRoomCards.forEach(card=>{
     card.classList.toggle('is-selected',card===selectedCard);
-    card.querySelector('.booking-room-select')?.setAttribute('aria-pressed',String(card===selectedCard));
+    const selectedBadge=card.querySelector('.booking-room-selected-badge');
+    if(selectedBadge)selectedBadge.hidden=card!==selectedCard;
+    card.querySelectorAll('.booking-room-rate-offer').forEach(button=>{
+      button.setAttribute('aria-pressed',String(
+        card===selectedCard&&button.dataset.includeBreakfast===String(options.includeBreakfast)
+      ));
+    });
   });
-  selectedCard.append(bookingSelectionDetails);
-  bookingSelectionDetails.hidden=false;
-  document.getElementById('bookingAvailabilityStatus').textContent=t('availability_available');
-  bookingQuoteAmount.textContent=`Rp ${formatRoomPrice(total)}`;
-  if(bookingQuoteOriginalAmount){
-    bookingQuoteOriginalAmount.hidden=!activePromo||activePromo.discountAmount<1;
-    bookingQuoteOriginalAmount.textContent=`Rp ${formatRoomPrice(originalTotal)}`;
+  if(bookingSelectionDetails.previousElementSibling!==bookingRoomResults){
+    bookingRoomResults.after(bookingSelectionDetails);
   }
+  bookingSelectionDetails.hidden=false;
+  bookingSelectionDetails.classList.add('checkout-glass-panel');
+  bookingQuote.classList.add('checkout-summary');
+  bookingPromoSection.classList.add('checkout-promo');
+  bookingGuestDetails.classList.add('checkout-guest-panel');
+  bookingSummaryImage.src=room.room_image||bookingRoomResults.dataset.roomFallback;
+  delete bookingSummaryImage.dataset.fallbackAttempted;
+  bookingSummaryImage.onerror=()=>{
+    if(bookingRoomResults.dataset.roomFallback&&!bookingSummaryImage.dataset.fallbackAttempted){
+      bookingSummaryImage.dataset.fallbackAttempted='true';
+      bookingSummaryImage.src=bookingRoomResults.dataset.roomFallback;
+    }else{
+      bookingSummaryImage.onerror=null;
+      bookingSummaryImage.hidden=true;
+    }
+  };
+  bookingSummaryImage.hidden=false;
+  bookingSummaryRoomName.textContent=formatRoomName(room);
+  bookingSummaryCheckin.textContent=formatBookingDate(searchData.checkin);
+  bookingSummaryCheckout.textContent=formatBookingDate(searchData.checkout);
+  bookingCheckoutStatus.hidden=true;
+  bookingCheckoutStatus.textContent='';
+  bookingCheckoutStatus.removeAttribute('data-state');
+  document.getElementById('bookingAvailabilityStatus').textContent=t('availability_available');
   bookingQuoteDetails.textContent=t('booking_quote_summary')
     .replace('{nights}',String(room.nights))
     .replace('{rooms}',String(searchData.rooms))
-    .replace('{guests}',String(searchData.guests));
-  bookingQuoteBreakdown.replaceChildren(...breakdown.map(line=>{
-    const item=document.createElement('li');
-    if(line.amount<0)item.classList.add('is-discount');
-    const formattedAmount=line.amount<0
-      ?`−Rp ${formatRoomPrice(Math.abs(line.amount))}`
-      :`Rp ${formatRoomPrice(line.amount)}`;
-    item.textContent=`${line.label}: ${formattedAmount}`;
-    return item;
-  }));
+    .replace('{adults}',String(searchData.adults))
+    .replace('{children}',String(searchData.children));
   bookingQuote.hidden=false;
-  const shouldLoadBookingVouchers=bookingPromoSection.hidden;
+  clearPreparedRoomPayment();
+  setBookingCheckoutStage(2);
   bookingPromoSection.hidden=false;
-  if(shouldLoadBookingVouchers){
-    renderBookingClaimedVouchers([]);
+  if(booking.dataset.guestAuthenticated==='true'&&!bookingClaimedVouchersLoaded){
     void loadBookingClaimedVouchers();
   }else if(bookingClaimedVoucherData.length){
     const scrollPosition=bookingClaimedVoucherTrack.scrollLeft;
@@ -1314,21 +2256,128 @@ const selectRoomResult=(room,searchData,selectedCard,options,shouldScroll=false)
   }
   bookingClaimedVoucherTrack?.dispatchEvent(new Event('scroll'));
   bookingGuestDetails.hidden=false;
-  bookingPaymentOptions.disabled=false;
-  bookingPaymentOptions.hidden=false;
-  bookingPaymentSubmit.disabled=false;
-  bookingPaymentSubmit.hidden=false;
+  bookingPickupAddon.hidden=false;
+  bookingPickupAddonToggle.checked=options.transportAddon;
+  const transportRates=room.transport_rates||{avanza:room.transport_rate,hiace:500000};
+  if(bookingPickupAvanzaPrice)bookingPickupAvanzaPrice.textContent=formatRoomPrice(transportRates.avanza);
+  if(bookingPickupHiacePrice)bookingPickupHiacePrice.textContent=formatRoomPrice(transportRates.hiace);
+  bookingPickupAddonEdit.hidden=!options.transportAddon;
+  bookingPickupAddonStatus.hidden=!options.transportAddon;
+  bookingPickupAddonStatus.textContent=options.transportAddon
+    ?t('booking_pickup_details_saved')+` ${transportPickupDetails.vehicle==='hiace'?'Hiace':'Avanza'} · Rp ${formatRoomPrice(transportRates[transportPickupDetails.vehicle])}`
+    :'';
+  updateBookingPaymentSubmitState();
   updateBookingPromoControls();
+  if(booking.dataset.guestAuthenticated!=='true'
+    &&booking.dataset.guestBookingMode!=='anonymous'
+    &&!bookingGuestChoiceModal.classList.contains('open')){
+    bookingGuestChoiceModal.classList.add('open');
+    bookingGuestChoiceModal.setAttribute('aria-hidden','false');
+    bookingGuestChoiceModal.querySelector('[data-booking-continue-anonymous]')?.focus();
+  }else if(!bookingSelectionDetails.open){
+    bookingSelectionDetails.scrollTop=0;
+    bookingCheckoutScrollY=window.scrollY;
+    document.documentElement.classList.add('booking-checkout-scroll-locked');
+    document.body.classList.add('booking-checkout-scroll-locked');
+    bookingSelectionDetails.showModal();
+  }
   if(shouldScroll){
     bookingSelectionDetails.classList.remove('is-revealing');
     void bookingSelectionDetails.offsetWidth;
     bookingSelectionDetails.classList.add('is-revealing');
-    requestAnimationFrame(()=>bookingQuote.scrollIntoView({behavior:'smooth',block:'start'}));
+    requestAnimationFrame(()=>bookingSelectionDetails.scrollTo({top:0,behavior:motionReduced?'auto':'smooth'}));
   }
 };
+const previewTransportPickupQuote=vehicle=>{
+  if(!selectedRoomQuote)return;
+  const {room,searchData,options}=selectedRoomQuote;
+  const breakdown=roomPriceBreakdown(room,searchData,{
+    ...options,
+    transportAddon:true,
+    transportVehicle:vehicle
+  });
+  renderBookingQuoteBreakdown(breakdown);
+};
+const restoreSelectedBookingQuote=()=>{
+  if(!selectedRoomQuote||!availableBookingData)return;
+  const {room,searchData,options}=selectedRoomQuote;
+  const activePromo=appliedRoomPromo?.context===roomPromoContext(availableBookingData)
+    ?appliedRoomPromo
+    :null;
+  renderBookingQuoteBreakdown(roomPriceBreakdown(room,searchData,options),activePromo);
+};
+bookingPickupAddonToggle?.addEventListener('change',()=>{
+  if(!selectedRoomQuote){
+    bookingPickupAddonToggle.checked=false;
+    return;
+  }
+  const {room,searchData,selectedCard,options}=selectedRoomQuote;
+  if(!bookingPickupAddonToggle.checked){
+    if(!bookingPickupDetails.hidden)closeTransportPickupDetails(false);
+    selectRoomResult(room,searchData,selectedCard,{...options,transportAddon:false});
+    return;
+  }
+  const confirmPickup=()=>selectRoomResult(room,searchData,selectedCard,{
+    ...options,
+    transportAddon:true,
+    transportVehicle:transportPickupDetails?.vehicle||'avanza'
+  });
+  const cancelPickup=()=>{
+    bookingPickupAddonToggle.checked=false;
+    bookingPickupAddonStatus.hidden=true;
+    bookingPickupAddonStatus.textContent='';
+    restoreSelectedBookingQuote();
+  };
+  if(transportPickupDetails){
+    confirmPickup();
+    return;
+  }
+  if(!openTransportPickupDetails(confirmPickup,cancelPickup)){
+    cancelPickup();
+    window.showAppToast?.(t('booking_pickup_dialog_error'));
+  }
+});
+bookingPickupAddonEdit?.addEventListener('click',()=>{
+  if(!selectedRoomQuote)return;
+  const {room,searchData,selectedCard,options}=selectedRoomQuote;
+  if(!openTransportPickupDetails(
+    ()=>selectRoomResult(room,searchData,selectedCard,{
+      ...options,
+      transportAddon:true,
+      transportVehicle:transportPickupDetails?.vehicle||'avanza'
+    }),
+    restoreSelectedBookingQuote
+  )){
+    window.showAppToast?.(t('booking_pickup_dialog_error'));
+  }
+});
+bookingSpecialGreetingsToggle?.addEventListener('click',()=>{
+  const expanded=bookingSpecialGreetingsToggle.getAttribute('aria-expanded')==='true';
+  bookingSpecialGreetingsToggle.setAttribute('aria-expanded',String(!expanded));
+  bookingSpecialGreetingsChoices.hidden=expanded;
+  if(!expanded)bookingSpecialGreetingsChoices.querySelector('input[type="checkbox"]')?.focus();
+});
+bookingSpecialGreetingsChoices?.addEventListener('change',event=>{
+  if(!(event.target instanceof HTMLInputElement)||event.target.type!=='checkbox')return;
+  const noteLabel=event.target.closest('.booking-special-greetings-entry')?.querySelector('.booking-special-greetings-note');
+  if(noteLabel)noteLabel.hidden=!event.target.checked;
+  selectedSpecialGreetingIds=[...bookingSpecialGreetingsChoices.querySelectorAll('input[type="checkbox"]:checked')]
+    .map(input=>input.value);
+  if(!selectedRoomQuote)return;
+  const {room,searchData,selectedCard,options}=selectedRoomQuote;
+  selectRoomResult(room,searchData,selectedCard,options);
+});
+bookingSpecialGreetingsChoices?.addEventListener('input',event=>{
+  if(!(event.target instanceof HTMLTextAreaElement)||!selectedRoomQuote)return;
+  const optionId=event.target.dataset.specialGreetingNoteId;
+  if(!optionId||!selectedSpecialGreetingIds.includes(optionId))return;
+  selectedSpecialGreetingNotes[optionId]=event.target.value;
+  const {room,searchData,selectedCard,options}=selectedRoomQuote;
+  selectRoomResult(room,searchData,selectedCard,options);
+});
 const createRoomResult=(room,searchData)=>{
   const card=document.createElement('article');
-  card.className='booking-room-result';
+  card.className='booking-room-result room-glass-card';
   card.setAttribute('role','listitem');
   const roomName=formatRoomName(room);
   const photo=document.createElement('img');
@@ -1348,10 +2397,65 @@ const createRoomResult=(room,searchData)=>{
   const visual=document.createElement('div');
   visual.className='booking-room-result-visual';
   visual.appendChild(photo);
+  const selectedBadge=document.createElement('span');
+  selectedBadge.className='booking-room-selected-badge';
+  selectedBadge.textContent=t('booking_selected_room');
+  selectedBadge.hidden=true;
+  visual.appendChild(selectedBadge);
+  const cardImages=[...new Set([
+    room.room_image,
+    ...(Array.isArray(room.room_images)?room.room_images:[])
+  ].filter(image=>typeof image==='string'&&image!==''))];
+  let currentCardImage=0;
+  const setCardImage=index=>{
+    currentCardImage=(index+cardImages.length)%cardImages.length;
+    photo.hidden=false;
+    delete photo.dataset.fallback;
+    photo.onerror=()=>{
+      if(!photo.dataset.fallback&&bookingRoomResults.dataset.roomFallback){
+        photo.dataset.fallback='true';
+        photo.src=bookingRoomResults.dataset.roomFallback;
+      }else{
+        photo.onerror=null;
+        photo.hidden=true;
+      }
+    };
+    photo.src=cardImages[currentCardImage]||bookingRoomResults.dataset.roomFallback;
+  };
+  if(cardImages.length>1){
+    const photoControls=document.createElement('div');
+    photoControls.className='booking-room-result-photo-controls';
+    const previousPhoto=document.createElement('button');
+    previousPhoto.type='button';
+    previousPhoto.setAttribute('aria-label',t('room_photo_previous'));
+    previousPhoto.textContent='‹';
+    const photoCount=document.createElement('span');
+    photoCount.setAttribute('aria-live','polite');
+    const nextPhoto=document.createElement('button');
+    nextPhoto.type='button';
+    nextPhoto.setAttribute('aria-label',t('room_photo_next'));
+    nextPhoto.textContent='›';
+    const updatePhotoCount=()=>{photoCount.textContent=`${currentCardImage+1} / ${cardImages.length}`;};
+    previousPhoto.addEventListener('click',()=>{
+      setCardImage(currentCardImage-1);
+      updatePhotoCount();
+    });
+    nextPhoto.addEventListener('click',()=>{
+      setCardImage(currentCardImage+1);
+      updatePhotoCount();
+    });
+    photoControls.append(previousPhoto,photoCount,nextPhoto);
+    visual.appendChild(photoControls);
+    updatePhotoCount();
+  }
+  if(cardImages.length)setCardImage(0);
   const details=document.createElement('div');
   details.className='booking-room-result-details';
   const name=document.createElement('strong');
   name.textContent=roomName;
+  const cancellationPolicy=document.createElement('span');
+  cancellationPolicy.className='booking-room-policy-badge';
+  cancellationPolicy.textContent=t('booking_non_refundable');
   const descriptionLabel=document.createElement('small');
   descriptionLabel.className='booking-room-result-facilities-label';
   descriptionLabel.textContent=t('booking_room_facilities');
@@ -1383,176 +2487,62 @@ const createRoomResult=(room,searchData)=>{
   });
   const inventory=document.createElement('small');
   const availableCount=Number(room.available_rooms);
+  const maxAdults=Number(room.max_adults||2);
+  const adultsAllowed=room.adult_capacity_ok!==false;
   inventory.className=availableCount<1?'booking-room-inventory is-full':'booking-room-inventory';
   inventory.textContent=availableCount<1
     ?t('booking_room_full')
     :t('booking_room_inventory').replace('{count}',String(availableCount));
-  details.append(name,descriptionLabel,description,facts,amenities,inventory);
-  const canBook=availableCount>=Number(searchData.rooms);
-  const roomOptions=document.createElement('fieldset');
-  roomOptions.className='booking-room-options';
-  roomOptions.disabled=!canBook;
-  const planName=`room-package-${room.room_id}`;
-  const bedGroup=document.createElement('fieldset');
-  bedGroup.className='booking-room-option-group booking-room-bed-group';
-  const bedLegend=document.createElement('legend');
-  bedLegend.textContent=t('booking_bed_preference');
-  const bedPreferenceName=`room-bed-${room.room_id}`;
-  const bedInputs=[];
-  [['single','booking_bed_single'],['twin','booking_bed_twin'],['double','booking_bed_double'],['king','booking_bed_king']].forEach(([value,key])=>{
-    const label=document.createElement('label');
-    label.className='booking-room-option-choice';
-    const input=document.createElement('input');
-    input.type='radio';
-    input.name=bedPreferenceName;
-    input.value=value;
-    input.checked=searchData.bed_preference===value;
-    const text=document.createElement('span');
-    text.textContent=t(key);
-    label.append(input,text);
-    bedInputs.push(input);
-    bedGroup.appendChild(label);
-  });
-  bedGroup.prepend(bedLegend);
-  const smokingGroup=document.createElement('fieldset');
-  smokingGroup.className='booking-room-option-group booking-room-smoking-group';
-  const smokingLegend=document.createElement('legend');
-  smokingLegend.textContent=t('booking_room_preference_label');
-  const smokingPreferenceName=`room-smoking-${room.room_id}`;
-  const smokingInputs=[];
-  [['non_smoking','booking_room_non_smoking'],['smoking','booking_room_smoking']].forEach(([value,key])=>{
-    const label=document.createElement('label');
-    label.className='booking-room-option-choice';
-    const input=document.createElement('input');
-    input.type='radio';
-    input.name=smokingPreferenceName;
-    input.value=value;
-    input.checked=(searchData.room_preference||'non_smoking')===value;
-    const text=document.createElement('span');
-    text.textContent=t(key);
-    label.append(input,text);
-    smokingInputs.push(input);
-    smokingGroup.appendChild(label);
-  });
-  smokingGroup.prepend(smokingLegend);
-  const packageGroup=document.createElement('fieldset');
-  packageGroup.className='booking-room-option-group booking-room-package-group';
-  const packageLegend=document.createElement('legend');
-  packageLegend.textContent=t('booking_room_package');
-  const roomOnlyLabel=document.createElement('label');
-  roomOnlyLabel.className='booking-room-rate-offer';
-  const roomOnlyInput=document.createElement('input');
-  roomOnlyInput.type='radio';
-  roomOnlyInput.name=planName;
-  roomOnlyInput.value='room_only';
-  roomOnlyInput.checked=searchData.include_breakfast!==true;
-  const roomOnlyText=document.createElement('span');
-  roomOnlyText.textContent=t('booking_room_only');
-  const roomOnlyPrice=document.createElement('small');
-  roomOnlyPrice.className='booking-room-offer-price';
-  roomOnlyPrice.textContent=t('booking_room_rate').replace('{price}',formatRoomPrice(room.price_per_night));
-  roomOnlyLabel.append(roomOnlyInput,roomOnlyText,roomOnlyPrice);
-  const breakfastLabel=document.createElement('label');
-  breakfastLabel.className='booking-room-rate-offer';
-  const breakfastInput=document.createElement('input');
-  breakfastInput.type='radio';
-  breakfastInput.name=planName;
-  breakfastInput.value='breakfast';
-  breakfastInput.checked=searchData.include_breakfast===true;
-  const breakfastText=document.createElement('span');
-  breakfastText.textContent=t('booking_breakfast');
-  const breakfastPrice=document.createElement('small');
-  breakfastPrice.className='booking-room-offer-price';
-  breakfastPrice.textContent=t('booking_room_rate').replace('{price}',formatRoomPrice(room.price_per_night));
-  breakfastLabel.append(breakfastInput,breakfastText,breakfastPrice);
-  packageGroup.append(packageLegend,roomOnlyLabel,breakfastLabel);
-  const additionalGroup=document.createElement('fieldset');
-  additionalGroup.className='booking-room-option-group booking-room-additional-group';
-  const additionalLegend=document.createElement('legend');
-  additionalLegend.textContent=t('booking_additional');
-  const extraBedLabel=document.createElement('label');
-  extraBedLabel.className='booking-room-extra-bed-option';
-  const extraBedInput=document.createElement('input');
-  extraBedInput.type='checkbox';
-  extraBedInput.checked=searchData.extra_bed===true;
-  const extraBedText=document.createElement('span');
-  extraBedText.textContent=`${t('booking_extra_bed')} · ${t('booking_extra_bed_rate').replace('{price}',formatRoomPrice(room.extra_bed_rate))}`;
-  extraBedLabel.append(extraBedInput,extraBedText);
-  additionalGroup.append(additionalLegend,extraBedLabel);
-  const transportGroup=document.createElement('div');
-  transportGroup.className='booking-room-option-group booking-room-transport-group';
-  const transportCard=document.createElement('div');
-  transportCard.className='booking-room-transport-card';
-  const transportArt=document.createElement('div');
-  transportArt.className='booking-room-transport-art';
-  const serviceTransportIcon=document.querySelector('.service-card.transport .service-icon');
-  if(serviceTransportIcon){
-    const icon=serviceTransportIcon.cloneNode(true);
-    icon.classList.add('booking-room-transport-icon');
-    transportArt.appendChild(icon);
-  }
-  const transportContent=document.createElement('div');
-  transportContent.className='booking-room-transport-content';
-  const transportHeading=document.createElement('strong');
-  transportHeading.className='booking-room-transport-heading';
-  transportHeading.textContent=t('booking_transport_addon_heading');
-  const transportDescription=document.createElement('p');
-  transportDescription.className='booking-room-transport-description';
-  transportDescription.textContent=t('booking_transport_addon_description');
-  const transportLabel=document.createElement('label');
-  transportLabel.className='booking-room-transport-option';
-  const transportInput=document.createElement('input');
-  transportInput.type='checkbox';
-  transportInput.checked=searchData.transport_addon===true;
-  const transportText=document.createElement('span');
-  transportText.textContent=`${t('booking_transport_addon')} · ${t('booking_transport_rate').replace('{price}',formatRoomPrice(room.transport_rate))}`;
-  transportLabel.append(transportInput,transportText);
-  transportContent.append(transportHeading,transportDescription,transportLabel);
-  transportCard.append(transportArt,transportContent);
-  transportGroup.appendChild(transportCard);
-  const estimatedTotal=document.createElement('div');
-  estimatedTotal.className='booking-room-estimated-total';
-  const estimatedTotalLabel=document.createElement('span');
-  estimatedTotalLabel.textContent=t('booking_estimated_total').split(':')[0];
-  const estimatedTotalAmount=document.createElement('strong');
-  estimatedTotal.append(estimatedTotalLabel,estimatedTotalAmount);
-  const getOptions=()=>({
-    includeBreakfast:breakfastInput.checked,
-    transportAddon:transportInput.checked,
-    extraBed:extraBedInput.checked,
-    bedPreference:bedInputs.find(input=>input.checked)?.value||'',
-    roomPreference:smokingInputs.find(input=>input.checked)?.value||'non_smoking'
-  });
-  const refreshEstimate=()=>{
-    const total=roomPriceBreakdown(room,searchData,getOptions()).reduce((sum,line)=>sum+line.amount,0);
-    estimatedTotalAmount.textContent=`Rp ${formatRoomPrice(total)}`;
-    if(card.classList.contains('is-selected'))selectRoomResult(room,searchData,card,getOptions());
+  const capacity=document.createElement('small');
+  capacity.className='booking-room-inventory';
+  capacity.textContent=t('booking_room_max_adults').replace('{adults}',String(maxAdults));
+  details.append(name,cancellationPolicy,descriptionLabel,description,facts,amenities,capacity,inventory);
+  const canBook=availableCount>=Number(searchData.rooms)&&adultsAllowed;
+  const packageGroup=document.createElement('div');
+  packageGroup.className='booking-room-offers';
+  const createRateOffer=(includeBreakfast,labelKey)=>{
+    const offer=document.createElement('button');
+    offer.className='booking-room-rate-offer';
+    offer.type='button';
+    offer.disabled=!canBook;
+    offer.dataset.includeBreakfast=String(includeBreakfast);
+    offer.setAttribute('aria-pressed','false');
+    const title=document.createElement('span');
+    title.className='booking-room-offer-title';
+    title.textContent=t(labelKey);
+    const total=roomPriceBreakdown(room,searchData,{
+      includeBreakfast,
+      transportAddon:false
+    }).reduce((sum,line)=>sum+line.amount,0);
+    const price=document.createElement('strong');
+    price.className='booking-room-offer-total';
+    price.textContent=`Rp ${formatRoomPrice(total)}`;
+    const totalLabel=document.createElement('small');
+    totalLabel.className='booking-room-offer-period';
+    totalLabel.textContent=t('booking_stay_total');
+    const detail=document.createElement('small');
+    detail.className='booking-room-offer-detail';
+    detail.textContent=includeBreakfast
+      ?t('booking_breakfast_for_guests').replace('{guests}',String(room.breakfast_guest_count??searchData.guests))
+      :t('booking_room_rate').replace('{price}',formatRoomPrice(room.price_per_night));
+    const action=document.createElement('span');
+    action.className='booking-room-offer-action';
+    action.textContent=canBook?t('booking_rate_select')
+      :!adultsAllowed?t('booking_room_adult_limit').replace('{adults}',String(maxAdults*Number(searchData.rooms)))
+        :availableCount<1?t('booking_room_full'):t('booking_room_insufficient');
+    offer.append(title,price,totalLabel,detail,action);
+    offer.addEventListener('click',()=>{
+      selectRoomResult(room,searchData,card,{
+        includeBreakfast,
+        transportAddon:false
+      },true);
+    });
+    return offer;
   };
-  roomOptions.append(bedGroup,smokingGroup,packageGroup,additionalGroup,transportGroup,estimatedTotal);
-  roomOptions.addEventListener('change',event=>{
-    if(event.target!==transportInput)refreshEstimate();
-  });
-  transportInput.addEventListener('change',()=>{
-    if(!transportInput.checked){
-      refreshEstimate();
-      return;
-    }
-    const opened=openTransportPickupDialog(
-      refreshEstimate,
-      ()=>{
-        transportInput.checked=false;
-        refreshEstimate();
-      }
-    );
-    if(!opened){
-      transportInput.checked=false;
-      window.showAppToast?.(t('booking_pickup_dialog_error'));
-      refreshEstimate();
-    }
-  });
-  refreshEstimate();
-  const actions=document.createElement('div');
-  actions.className='booking-room-result-actions';
+  packageGroup.append(
+    createRateOffer(false,'booking_room_only'),
+    createRateOffer(true,'booking_breakfast')
+  );
   const previewButton=document.createElement('button');
   previewButton.className='booking-room-preview';
   previewButton.type='button';
@@ -1567,19 +2557,9 @@ const createRoomResult=(room,searchData)=>{
     fallback:bookingRoomResults.dataset.roomFallback
   }));
   visual.appendChild(previewButton);
-  const selectButton=document.createElement('button');
-  selectButton.className='button button-dark booking-room-select';
-  selectButton.type='button';
-  selectButton.textContent=canBook
-    ?t('booking_select_room')
-    :availableCount<1?t('booking_room_full'):t('booking_room_insufficient');
-  selectButton.disabled=!canBook;
-  selectButton.setAttribute('aria-pressed','false');
-  selectButton.addEventListener('click',()=>selectRoomResult(room,searchData,card,getOptions(),true));
-  actions.appendChild(selectButton);
   const checkout=document.createElement('div');
   checkout.className='booking-room-checkout';
-  checkout.append(roomOptions,actions);
+  checkout.appendChild(packageGroup);
   card.append(visual,details,checkout);
   return card;
 };
@@ -1587,17 +2567,7 @@ const runAvailabilitySearch=async d=>{
   const resultPanel=document.getElementById('bookingIntegrationResult');
   const status=document.getElementById('bookingAvailabilityStatus');
   const submitButton=booking.querySelector('[type="submit"]');
-  if(d.transport_addon===true&&typeof d.transport_pickup_name==='string'){
-    transportPickupDetails={
-      name:d.transport_pickup_name,
-      capacity:Number(d.transport_capacity)||0,
-      address:d.transport_pickup_address,
-      period:typeof d.transport_time_period==='string'?d.transport_time_period:'',
-      time:typeof d.transport_pickup_time==='string'?d.transport_pickup_time.slice(0,5):'',
-      mapsPin:d.transport_maps_pin,
-      areaConfirmed:d.transport_area_confirmed===true
-    };
-  }
+  transportPickupDetails=null;
   const promoCodeToReapply=typeof d.promo_code==='string'&&d.promo_code!==''?d.promo_code:sharedPromoCode;
   clearRoomPromo();
   bookingPromoCode.value=promoCodeToReapply;
@@ -1607,6 +2577,8 @@ const runAvailabilitySearch=async d=>{
   availableBookingData=null;
   resetRoomSelectionLayout();
   resultPanel.hidden=false;
+  bookingPanel?.classList.add('has-availability-results');
+  bookingPanel?.dispatchEvent(new Event('bookingavailabilitychange'));
   status.textContent=t('availability_loading');
   requestAnimationFrame(()=>{
     status.focus({preventScroll:true});
@@ -1622,19 +2594,10 @@ const runAvailabilitySearch=async d=>{
       checkin:d.checkin,
       checkout:d.checkout,
       guests:Number(d.guests),
-      rooms:Number(d.rooms),
-      include_breakfast:d.include_breakfast===true,
-      transport_addon:d.transport_addon===true
+      adults:Number(d.adults),
+      children:Number(d.children),
+      rooms:Number(d.rooms)
     };
-    if(searchRequest.transport_addon&&transportPickupDetails){
-      searchRequest.transport_pickup_name=transportPickupDetails.name;
-      searchRequest.transport_capacity=transportPickupDetails.capacity;
-      searchRequest.transport_pickup_address=transportPickupDetails.address;
-      searchRequest.transport_time_period=transportPickupDetails.period;
-      searchRequest.transport_pickup_time=transportPickupDetails.time;
-      searchRequest.transport_maps_pin=transportPickupDetails.mapsPin;
-      searchRequest.transport_area_confirmed=transportPickupDetails.areaConfirmed;
-    }
     if(d.room_type)searchRequest.room_type=Number(d.room_type);
     response=await fetch('api/availability.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(searchRequest)});
     data=await response.json();
@@ -1669,30 +2632,45 @@ const runAvailabilitySearch=async d=>{
   const searchData={
     ...d,
     guests:Number(d.guests),
+    adults:Number(d.adults),
+    children:Number(d.children),
     rooms:Number(d.rooms),
-    include_breakfast:d.include_breakfast===true,
-    transport_addon:d.transport_addon===true
+    include_breakfast:false,
+    transport_addon:false,
+    extra_bed:false
   };
-  bookingRoomCards=data.results.map(room=>createRoomResult(room,searchData));
+  const visibleResults=data.results;
+  bookingRoomCards=visibleResults.map(room=>createRoomResult(room,searchData));
   bookingRoomResults.replaceChildren(...bookingRoomCards);
   bookingRoomResults.hidden=false;
   if(d.room_type){
-    const selectedIndex=data.results.findIndex(room=>Number(room.room_id)===Number(d.room_type));
-    if(selectedIndex>=0&&Number(data.results[selectedIndex].available_rooms)>=Number(searchData.rooms)){
-      selectRoomResult(data.results[selectedIndex],searchData,bookingRoomCards[selectedIndex],{
+    const selectedIndex=visibleResults.findIndex(room=>Number(room.room_id)===Number(d.room_type));
+    if(selectedIndex>=0
+      &&Number(visibleResults[selectedIndex].available_rooms)>=Number(searchData.rooms)
+      &&visibleResults[selectedIndex].adult_capacity_ok!==false){
+      selectRoomResult(visibleResults[selectedIndex],searchData,bookingRoomCards[selectedIndex],{
         includeBreakfast:searchData.include_breakfast,
-        transportAddon:searchData.transport_addon
+        transportAddon:false
       });
       if(promoCodeToReapply)bookingPromoApply.click();
       return;
     }
   }
-  status.textContent=data.available?t('availability_choose_room'):t('availability_no_matching_stock');
+  status.textContent=data.available
+    ?t('availability_choose_room')
+    :data.adults_allowed===false?t('availability_no_matching_guest_rooms'):t('availability_no_matching_stock');
 };
 booking?.addEventListener('submit',e=>{
   e.preventDefault();
   const d=Object.fromEntries(new FormData(booking));
-  if(d.checkout<=d.checkin){alert(t('checkout_error'));return;}
+  if(!d.checkin||!d.checkout){
+    showBookingDateError(t('booking_date_required'));
+    return;
+  }
+  if(d.checkout<=d.checkin){
+    showBookingDateError(t('checkout_error'));
+    return;
+  }
   void runAvailabilitySearch(d);
 });
 const invalidateAvailabilitySearch=event=>{
@@ -1712,7 +2690,17 @@ const updateRoomGuestDetails=()=>{
   if(!availableBookingData)return;
   availableBookingData.special_requests=bookingSpecialRequests.value.trim();
 };
-bookingSpecialRequests?.addEventListener('input',updateRoomGuestDetails);
+const updateSpecialRequestCounter=()=>{
+  if(bookingSpecialRequestsCount){
+    bookingSpecialRequestsCount.textContent=t('checkout_request_count')
+      .replace('{count}',String(bookingSpecialRequests?.value.length||0));
+  }
+};
+bookingSpecialRequests?.addEventListener('input',()=>{
+  updateRoomGuestDetails();
+  updateSpecialRequestCounter();
+});
+updateSpecialRequestCounter();
 const roomPromoErrorMessage=code=>{
   const translationKeys={
     invalid_promo_code:'booking_promo_invalid',
@@ -1773,7 +2761,8 @@ bookingPromoApply?.addEventListener('click',async()=>{
     }
     if(response.status===409&&result.code==='room_no_longer_available'){
       document.getElementById('bookingAvailabilityStatus').textContent=t('booking_promo_room_changed');
-      bookingPaymentSubmit.disabled=true;
+      bookingCheckoutPreparationBlocked=true;
+      updateBookingPaymentSubmitState();
       bookingPromoStatus.textContent=t('booking_promo_room_changed');
       return;
     }
@@ -1801,6 +2790,7 @@ bookingPromoApply?.addEventListener('click',async()=>{
       Number(result.quote.price_per_night),
       Number(result.quote.room_amount),
       Number(result.quote.breakfast_rate),
+      Number(result.quote.breakfast_guest_count),
       Number(result.quote.transport_rate),
       Number(result.quote.total_amount),
       Number(result.quote.available_rooms)
@@ -1827,6 +2817,7 @@ bookingPromoApply?.addEventListener('click',async()=>{
     bookingPromoStatus.textContent=t('booking_promo_applied')
       .replace('{code}',result.promo.code)
       .replace('{amount}',formatRoomPrice(discountAmount));
+    syncBookingPromoAddonNotice();
     window.showAppToast?.(bookingPromoStatus.textContent);
   }catch(error){
     console.error('Room promo validation failed.',error);
@@ -1835,35 +2826,208 @@ bookingPromoApply?.addEventListener('click',async()=>{
     updateBookingPromoControls();
   }
 });
-bookingPaymentSubmit?.addEventListener('click',async()=>{
+const renderBookingConfirmationDetails=()=>{
+  const rows=[
+    ['checkout_guest_name',document.getElementById('bookingCheckoutGuestName').value.trim()],
+    ['checkout_guest_email',document.getElementById('bookingCheckoutGuestEmail').value.trim()],
+    ['checkout_guest_phone',document.getElementById('bookingCheckoutGuestPhone').value.trim()],
+    ['booking_guest_details_title',document.getElementById('bookingSpecialRequests').value.trim()||t('checkout_no_special_requests')],
+    ['checkout_promo_label',availableBookingData.promo_code||t('checkout_no_promo')]
+  ];
+  if(bookingPickupAddonToggle.checked&&transportPickupDetails){
+    const transportRates=selectedRoomQuote.room.transport_rates||{
+      avanza:selectedRoomQuote.room.transport_rate,
+      hiace:500000
+    };
+    const pickupValue=[
+      `${transportPickupDetails.vehicle==='hiace'?'Hiace':'Avanza'} · Rp ${formatRoomPrice(
+        transportRates[transportPickupDetails.vehicle]
+      )}`,
+      transportPickupDetails.name,
+      `WhatsApp: ${transportPickupDetails.whatsapp}`,
+      transportPickupDetails.address,
+      `${t('checkout_pickup_time_label')}: ${transportPickupDetails.time}`
+    ].filter(Boolean).join(' · ');
+    rows.push(['booking_transport_addon_heading',pickupValue]);
+  }else{
+    rows.push(['booking_transport_addon_heading',t('checkout_no_pickup')]);
+  }
+  const specialGreetings=(availableBookingData.special_greetings||[])
+    .map(id=>(selectedRoomQuote.room.special_greetings_options||[]).find(option=>option.id===id))
+    .filter(Boolean);
+  if(specialGreetings.length){
+    rows.push([
+      'booking_breakdown_special_greetings',
+      specialGreetings.map(option=>{
+        const quantity=Number(availableBookingData.rooms);
+        const note=(selectedSpecialGreetingNotes[option.id]||'').trim();
+        return `${option.name}${note?` — ${t('booking_special_greetings_note_prefix')} ${note}`:''} · Rp ${formatRoomPrice(option.price)} × ${
+          t('booking_special_greetings_room_count').replace('{count}',String(quantity))
+        } = Rp ${formatRoomPrice(Number(option.price)*quantity)}`;
+      }).join('; ')
+    ]);
+  }
+  bookingConfirmationDetails.replaceChildren(...rows.flatMap(([label,value])=>{
+    const term=document.createElement('dt');
+    term.textContent=t(label);
+    const description=document.createElement('dd');
+    description.textContent=value;
+    return [term,description];
+  }));
+};
+const validateAnonymousBookingContact=()=>{
+  if(booking.dataset.guestBookingMode!=='anonymous')return true;
+  [bookingCheckoutGuestName,bookingCheckoutGuestEmail,bookingCheckoutGuestPhone].forEach(field=>{
+    field.value=field.value.trim();
+    field.setCustomValidity('');
+  });
+  if(bookingCheckoutGuestName.value===''||bookingCheckoutGuestName.value.length>160){
+    bookingCheckoutGuestName.setCustomValidity(t('checkout_guest_name_invalid'));
+    bookingCheckoutGuestName.reportValidity();
+    return false;
+  }
+  if(!bookingCheckoutGuestEmail.checkValidity()){
+    bookingCheckoutGuestEmail.reportValidity();
+    return false;
+  }
+  if(!/^\+?[0-9][0-9 ()-]{5,38}[0-9]$/.test(bookingCheckoutGuestPhone.value)){
+    bookingCheckoutGuestPhone.setCustomValidity(t('checkout_guest_phone_invalid'));
+    bookingCheckoutGuestPhone.reportValidity();
+    return false;
+  }
+  return true;
+};
+bookingContinueToConfirmation?.addEventListener('click',()=>{
   if(!availableBookingData)return;
-  if(booking.dataset.guestAuthenticated!=='true'){
+  if(booking.dataset.guestAuthenticated!=='true'&&booking.dataset.guestBookingMode!=='anonymous'){
+    pendingBookingData=availableBookingData;
+    void showGuestAuth('login',bookingContinueToConfirmation);
+    return;
+  }
+  if(!validateAnonymousBookingContact())return;
+  renderBookingConfirmationDetails();
+  setBookingCheckoutStage(3);
+  window.requestAnimationFrame(()=>bookingSelectionDetails.scrollTo({top:0,behavior:'smooth'}));
+  bookingCheckoutStatus.hidden=true;
+  bookingCheckoutStatus.textContent='';
+  bookingCheckoutStatus.removeAttribute('data-state');
+  if(preparedRoomPaymentUrl){
+    if(bookingConfirmationExpiresAt>Date.now()){
+      startBookingConfirmationCountdown(
+        new Date(bookingConfirmationExpiresAt).toISOString(),
+        'checkout_payment_time_remaining',
+        'checkout_payment_time_expired'
+      );
+    }else{
+      bookingCheckoutPreparationBlocked=true;
+      updateBookingPaymentSubmitState();
+      setBookingConfirmationHoldStatus(t('checkout_payment_time_expired'),preparedRoomPaymentStatusUrl);
+    }
+    return;
+  }
+  bookingCheckoutPreparationBlocked=false;
+  setBookingConfirmationHoldStatus('');
+  bookingConfirmationCountdown.setAttribute('role','status');
+  bookingConfirmationCountdown.setAttribute('aria-live','polite');
+  bookingConfirmationCountdown.textContent=t('checkout_confirmation_payment_required');
+});
+const submitRoomCheckout=async()=>{
+  if(!availableBookingData)return;
+  if(preparedRoomPaymentUrl){
+    if(!bookingPaymentAgreement?.checked){
+      promptBookingPaymentAgreement();
+      return;
+    }
+    if(bookingConfirmationExpiresAt>Date.now()){
+      window.location.assign(preparedRoomPaymentUrl);
+    }else{
+      bookingCheckoutPreparationBlocked=true;
+      updateBookingPaymentSubmitState();
+      setBookingConfirmationHoldStatus(t('checkout_payment_time_expired'),preparedRoomPaymentStatusUrl);
+    }
+    return;
+  }
+  if(booking.dataset.guestAuthenticated!=='true'&&booking.dataset.guestBookingMode!=='anonymous'){
     pendingBookingData=availableBookingData;
     void showGuestAuth('login',bookingPaymentSubmit);
     return;
   }
-  const status=document.getElementById('bookingAvailabilityStatus');
-  bookingPaymentSubmit.disabled=true;
-  status.textContent=t('booking_payment_processing');
+  if(!bookingPaymentAgreement?.checked){
+    promptBookingPaymentAgreement();
+    return;
+  }
+  if(roomCheckoutRequestInProgress)return;
+  roomCheckoutRequestInProgress=true;
+  updateBookingPaymentSubmitState();
+  const status=bookingCheckoutStatus;
+  const setCheckoutStatus=(message,state='error')=>{
+    status.textContent=message;
+    status.dataset.state=state;
+    status.hidden=message==='';
+    if(state==='error')setBookingConfirmationHoldStatus('');
+  };
+  bookingPaymentSubmit.classList.add('is-loading');
+  bookingPaymentSubmit.setAttribute('aria-busy','true');
+  bookingPaymentSubmitLabel.textContent=t('booking_payment_processing');
+  bookingPaymentSpinner.hidden=false;
+  bookingPaymentSubmitArrow.hidden=true;
+  setCheckoutStatus(t('booking_payment_processing'),'pending');
+  let idempotencyKeyInfo=null;
   try{
+    const checkoutPayload={
+      ...availableBookingData,
+      guests:Number(availableBookingData.guests),
+      adults:Number(availableBookingData.adults),
+      children:Number(availableBookingData.children),
+      room_type:Number(availableBookingData.room_type),
+      guest_name:bookingCheckoutGuestName.value.trim(),
+      guest_email:bookingCheckoutGuestEmail.value.trim(),
+      guest_phone:bookingCheckoutGuestPhone.value.trim()
+    };
+    idempotencyKeyInfo=await getRoomCheckoutIdempotencyKey(checkoutPayload);
     const response=await fetch('api/room-checkout.php',{
       method:'POST',
       credentials:'same-origin',
-      headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-Token':booking.dataset.csrf},
-      body:JSON.stringify({...availableBookingData,guests:Number(availableBookingData.guests),room_type:Number(availableBookingData.room_type)})
+      headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-Token':booking.dataset.csrf,'Idempotency-Key':idempotencyKeyInfo.key},
+      body:JSON.stringify(checkoutPayload)
     });
     const result=await response.json();
+    if(response.status===503&&result.code==='email_delivery_not_configured'){
+      setCheckoutStatus(t('booking_email_not_configured'));
+      return;
+    }
+    if(response.status===503&&result.code==='email_delivery_failed'){
+      setCheckoutStatus(t('booking_email_failed'));
+      if(typeof result.status_url==='string'){
+        preparedRoomPaymentStatusUrl=result.status_url;
+        setBookingConfirmationHoldStatus(t('booking_email_failed'),result.status_url);
+      }
+      if(typeof result.payment_url==='string'){
+        const paymentLink=document.createElement('a');
+        paymentLink.href=result.payment_url;
+        paymentLink.textContent=t('booking_pay');
+        paymentLink.rel='noreferrer';
+        paymentLink.target='_blank';
+        bookingConfirmationHoldStatus.append(document.createTextNode(' '),paymentLink);
+      }
+      return;
+    }
     if(response.status===401&&result.code==='authentication_required'){
       pendingBookingData=availableBookingData;
+      setCheckoutStatus('');
       void showGuestAuth('login',bookingPaymentSubmit);
       return;
     }
     if(response.status===503&&result.code==='payment_gateway_not_configured'){
-      status.textContent=t('booking_gateway_not_configured');
+      setCheckoutStatus(t('booking_gateway_not_configured'));
+      return;
+    }
+    if(response.status===503&&result.code==='notification_url_not_ready'){
+      setCheckoutStatus(t('booking_notification_url_not_ready'));
       return;
     }
     if(response.status===503&&result.code==='channel_manager_adapter_missing'){
-      status.textContent=t('availability_pending');
+      setCheckoutStatus(t('availability_pending'));
       return;
     }
     if(response.status===422&&typeof result.code==='string'
@@ -1879,7 +3043,13 @@ bookingPaymentSubmit?.addEventListener('click',async()=>{
       );
       const message=roomPromoErrorMessage(result.code);
       bookingPromoStatus.textContent=message;
-      status.textContent=message;
+      setCheckoutStatus(message);
+      setBookingCheckoutStage(2);
+      return;
+    }
+    if(response.status===409&&result.code==='room_no_longer_available'){
+      setCheckoutStatus(t('booking_recheck_required'));
+      setBookingCheckoutStage(2);
       return;
     }
     if(response.status===502&&result.code==='payment_provider_error'){
@@ -1887,24 +3057,81 @@ bookingPaymentSubmit?.addEventListener('click',async()=>{
       const providerCode=typeof result.provider_error_code==='string'&&result.provider_error_code
         ? ' — '+result.provider_error_code
         : '';
-      status.textContent=t('booking_payment_provider_error')
+      setCheckoutStatus(t('booking_payment_provider_error')
         .replace('{status}',providerStatus)
-        .replace('{code}',providerCode);
+        .replace('{code}',providerCode));
       status.scrollIntoView({behavior:'smooth',block:'center'});
       return;
     }
-    if(!response.ok||result.ok!==true||typeof result.payment_url!=='string'){
-      status.textContent=t('booking_payment_error');
+    if(response.status===502&&result.code==='payment_provider_rejected'){
+      clearRoomCheckoutIdempotencyKey(idempotencyKeyInfo);
+      setCheckoutStatus(t('booking_payment_provider_error')
+        .replace('{status}',String(result.provider_http_status||'?'))
+        .replace('{code}',''));
       return;
     }
-    window.location.assign(result.payment_url);
+    if(response.status===202&&result.code==='payment_status_unknown'&&typeof result.status_url==='string'){
+      preparedRoomPaymentStatusUrl=result.status_url;
+      if(typeof result.payment_expires_at==='string')startBookingConfirmationCountdown(
+        result.payment_expires_at,
+        'checkout_payment_time_remaining',
+        'checkout_payment_time_expired'
+      );
+      setCheckoutStatus(t('checkout_status_unknown'),'pending');
+      setBookingConfirmationHoldStatus(t('checkout_status_unknown'),result.status_url);
+      bookingCheckoutPreparationBlocked=true;
+      updateBookingPaymentSubmitState();
+      window.location.assign(result.status_url);
+      return;
+    }
+    if(response.status===409&&result.code==='checkout_already_final'&&typeof result.status_url==='string'){
+      clearRoomCheckoutIdempotencyKey(idempotencyKeyInfo);
+      window.location.assign(result.status_url);
+      return;
+    }
+    if(response.status===409&&result.code==='payment_reconciliation_required'&&typeof result.status_url==='string'){
+      window.location.assign(result.status_url);
+      return;
+    }
+    if(response.status===409&&result.code==='idempotency_key_payload_mismatch'){
+      clearRoomCheckoutIdempotencyKey(idempotencyKeyInfo);
+      setCheckoutStatus(t('checkout_status_payload_changed'));
+      return;
+    }
+    if(!response.ok||result.ok!==true||typeof result.invoice!=='string'
+      ||!/^ROOM[0-9]{6}[0-9A-F]{12}$/.test(result.invoice)
+      ||typeof result.payment_url!=='string'
+      ||typeof result.payment_expires_at!=='string'){
+      setCheckoutStatus(t('booking_payment_error'));
+      return;
+    }
+    if(!Number.isFinite(Date.parse(result.payment_expires_at))){
+      throw new Error('Room checkout response contains an invalid payment expiry.');
+    }
+    preparedRoomPaymentUrl=result.payment_url;
+    preparedRoomPaymentInvoice=result.invoice;
+    preparedRoomPaymentStatusUrl=typeof result.status_url==='string'?result.status_url:'';
+    startBookingConfirmationCountdown(
+      result.payment_expires_at,
+      'checkout_payment_time_remaining',
+      'checkout_payment_time_expired'
+    );
+    setCheckoutStatus('');
+    window.location.assign(preparedRoomPaymentUrl);
   }catch(error){
     console.error('Room checkout failed.',error);
-    status.textContent=t('booking_payment_error');
+    setCheckoutStatus(t('booking_payment_error'));
   }finally{
-    bookingPaymentSubmit.disabled=false;
+    roomCheckoutRequestInProgress=false;
+    updateBookingPaymentSubmitState();
+    bookingPaymentSubmit.classList.remove('is-loading');
+    bookingPaymentSubmit.setAttribute('aria-busy','false');
+    bookingPaymentSubmitLabel.textContent=t('booking_pay');
+    bookingPaymentSpinner.hidden=true;
+    bookingPaymentSubmitArrow.hidden=false;
   }
-});
+};
+bookingPaymentSubmit?.addEventListener('click',()=>void submitRoomCheckout());
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{const m=document.getElementById(b.dataset.open);m.classList.add('open');m.setAttribute('aria-hidden','false');}));
 const guestAuthModal=document.getElementById('guestAuthModal');
 const guestAuthDialog=document.getElementById('guestAuthDialog');
@@ -1974,7 +3201,7 @@ const showGuestAuth=async(view,trigger=null)=>{
     if(requestId!==guestAuthRequest||!guestAuthModal.classList.contains('open'))return;
     const responseUrl=new URL(response.url,window.location.href);
     if(response.redirected&&(responseUrl.pathname.endsWith('/guest-profile.php')||responseUrl.pathname.endsWith('/index.php'))){
-      if(continuePendingBooking())return;
+      if(continuePendingBooking(html))return;
       window.location.assign(responseUrl.href);
       return;
     }
@@ -1996,11 +3223,28 @@ const closeGuestAuthModal=restoreFocus=>{
   guestAuthReturnFocus=null;
   if(restoreFocus&&focusTarget?.isConnected)requestAnimationFrame(()=>focusTarget.focus());
 };
-const continuePendingBooking=()=>{
+const continuePendingBooking=html=>{
   if(!pendingBookingData)return false;
   const data=pendingBookingData;
   pendingBookingData=null;
   booking.dataset.guestAuthenticated='true';
+  booking.dataset.guestBookingMode='account';
+  try{
+    const accountDocument=new DOMParser().parseFromString(html,'text/html');
+    const accountFields=[
+      ['bookingCheckoutGuestName','bookingCheckoutGuestName'],
+      ['bookingCheckoutGuestEmail','bookingCheckoutGuestEmail'],
+      ['bookingCheckoutGuestPhone','bookingCheckoutGuestPhone']
+    ];
+    accountFields.forEach(([targetId,sourceId])=>{
+      const source=accountDocument.getElementById(sourceId);
+      const target=document.getElementById(targetId);
+      if(source&&target)target.value=source.value;
+    });
+    configureBookingGuestFields(false);
+  }catch(error){
+    console.error('Guest account details could not be loaded after sign-in.',error);
+  }
   document.querySelectorAll('[data-i18n="nav_guest_login"]').forEach(link=>{
     link.href='guest-profile.php';
     link.removeAttribute('data-guest-auth-trigger');
@@ -2034,6 +3278,7 @@ const continuePendingBooking=()=>{
     }
   });
   closeGuestAuthModal(false);
+  if(bookingClaimedVoucherSignin)bookingClaimedVoucherSignin.hidden=true;
   void runAvailabilitySearch(data);
   return true;
 };
@@ -2106,7 +3351,7 @@ guestAuthContent?.addEventListener('submit',event=>{
       if(requestId!==guestAuthRequest||!guestAuthModal?.classList.contains('open'))return;
       const responseUrl=new URL(response.url,window.location.href);
       if(response.redirected&&(responseUrl.pathname.endsWith('/guest-profile.php')||responseUrl.pathname.endsWith('/index.php'))){
-        if(continuePendingBooking())return;
+        if(continuePendingBooking(html))return;
         window.location.assign(responseUrl.href);
         return;
       }
@@ -2121,13 +3366,17 @@ guestAuthContent?.addEventListener('submit',event=>{
   })();
 });
 const voucherClaimModal=document.getElementById('voucherClaimModal');
+const voucherClaimDialog=voucherClaimModal?.querySelector('.voucher-claim-dialog');
 const voucherClaimTitle=document.getElementById('voucherClaimTitle');
 const voucherClaimMessage=document.getElementById('voucherClaimMessage');
 const voucherClaimBookLink=document.getElementById('voucherClaimBookLink');
-const showVoucherClaimModal=(title,message,code='')=>{
+const voucherClaimIcon=document.getElementById('voucherClaimIcon');
+const showVoucherClaimModal=(title,message,code='',variant='success')=>{
   if(!voucherClaimModal||!voucherClaimTitle||!voucherClaimMessage)return;
   voucherClaimTitle.textContent=title;
   voucherClaimMessage.textContent=message;
+  voucherClaimDialog?.classList.toggle('is-error',variant==='error');
+  if(voucherClaimIcon)voucherClaimIcon.textContent=variant==='error'?'!':'✓';
   if(voucherClaimBookLink){
     voucherClaimBookLink.hidden=code==='';
     voucherClaimBookLink.href=code
@@ -2189,7 +3438,7 @@ document.querySelectorAll('[data-voucher-claim]').forEach(form=>{
           return;
         }
         if(!response.ok||result.ok!==true||result.code!=='voucher_claimed'){
-          showVoucherClaimModal(t('voucher_claim_error_title'),voucherClaimErrorMessage(result.code));
+          showVoucherClaimModal(t('voucher_claim_error_title'),voucherClaimErrorMessage(result.code),'','error');
           return;
         }
         markVoucherClaimed(form);
@@ -2197,7 +3446,7 @@ document.querySelectorAll('[data-voucher-claim]').forEach(form=>{
         showVoucherClaimModal(t('voucher_claim_success_title'),t('voucher_claim_success_message').replace('{code}',claimedCode),claimedCode);
       }catch(error){
         console.error('Unable to claim the landing voucher.',error);
-        showVoucherClaimModal(t('voucher_claim_error_title'),t('voucher_claim_error_message'));
+        showVoucherClaimModal(t('voucher_claim_error_title'),t('voucher_claim_error_message'),'','error');
       }finally{
         form.removeAttribute('aria-busy');
         if(submitButton.isConnected){
@@ -2270,6 +3519,8 @@ const roomModalTrack=document.getElementById('roomModalTrack');
 const roomPhotoPrevious=document.getElementById('roomPhotoPrevious');
 const roomPhotoNext=document.getElementById('roomPhotoNext');
 const roomModalPhotoCount=document.getElementById('roomModalPhotoCount');
+const roomModalRate=document.getElementById('roomModalRate');
+const roomModalAmenities=document.getElementById('roomModalAmenities');
 const updateRoomModalCarousel=()=>{
   if(!roomModalTrack)return;
   const slides=roomModalTrack.children.length;
@@ -2300,6 +3551,32 @@ const openRoomPreview=room=>{
   document.getElementById('roomModalTag').textContent=room.tag||'';
   document.getElementById('roomModalTitle').textContent=room.title||'';
   document.getElementById('roomModalDescription').textContent=room.description||t('booking_room_info_unavailable');
+  const roomPrice=Number(room.price);
+  if(roomModalRate){
+    roomModalRate.textContent=Number.isFinite(roomPrice)&&roomPrice>0
+      ?t('booking_room_rate').replace('{price}',formatRoomPrice(roomPrice))
+      :t('room_rate_unavailable');
+  }
+  if(roomModalAmenities){
+    const language=document.documentElement.lang;
+    const languageIndex=language==='en'?1:language==='zh'?2:0;
+    const roomAmenityKeys=new Set(Array.isArray(room.amenities)?room.amenities.filter(key=>typeof key==='string'):[]);
+    const amenityItems=roomAmenityCatalog.filter(amenity=>roomAmenityKeys.has(amenity.key)).map(amenity=>{
+      const item=document.createElement('li');
+      item.append(createRoomAmenityIcon(amenity.icon));
+      const label=document.createElement('span');
+      label.textContent=amenity.label[languageIndex];
+      item.appendChild(label);
+      return item;
+    });
+    if(amenityItems.length===0){
+      const item=document.createElement('li');
+      item.className='room-modal-amenities-empty';
+      item.textContent=t('booking_room_info_unavailable');
+      amenityItems.push(item);
+    }
+    roomModalAmenities.replaceChildren(...amenityItems);
+  }
   const imageSources=[...new Set([room.image,...(Array.isArray(room.images)?room.images:[])].filter(source=>typeof source==='string'&&source))];
   if(imageSources.length===0&&room.fallback)imageSources.push(room.fallback);
   const slides=document.createDocumentFragment();
@@ -2333,6 +3610,8 @@ document.querySelectorAll('[data-room-open]').forEach(card=>card.addEventListene
     tag:card.dataset.roomTag,
     title:card.dataset.roomTitle,
     description:card.dataset.roomDescription,
+    price:card.dataset.roomPrice,
+    amenities:JSON.parse(card.dataset.roomAmenities||'[]'),
     image:card.dataset.roomImage,
     images:JSON.parse(card.dataset.roomImages||'[]'),
     fallback:card.dataset.roomFallback
@@ -2374,10 +3653,8 @@ document.addEventListener('keydown',event=>{
   });
 });
 document.getElementById('transportForm')?.addEventListener('submit',e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.currentTarget));sendWA(`${t('transport_message')}\n${t('form_name')}: ${d.name}\n${t('date_label')}: ${d.datetime}\n${t('route_label')}: ${d.route}\n${t('passengers_label')}: ${d.pax}\n${t('notes_label')}: ${d.notes||'-'}`,'628113309958');});
-const checkin=document.querySelector('[name="checkin"]'),checkout=document.querySelector('[name="checkout"]');
-if(checkin&&checkout){const today=new Date().toISOString().slice(0,10);checkin.min=today;checkout.min=today;checkin.addEventListener('change',()=>{checkout.min=checkin.value;if(checkout.value<=checkin.value)checkout.value='';});}
-
 document.querySelectorAll('.booking-field,.datetime-picker-field').forEach(field=>{
+  if(field.classList.contains('booking-picker-field'))return;
   field.addEventListener('click',event=>{
     const control=field.querySelector('input,select');
     if(!control)return;
@@ -2415,6 +3692,7 @@ const promoBannerCarousel=document.querySelector('.landing-promo-banner-carousel
 if(promoBannerCarousel&&!motionReduced){
   const promoBannerTrack=promoBannerCarousel.querySelector('.landing-promo-banner-track');
   const promoBannerSlides=promoBannerTrack?[...promoBannerTrack.querySelectorAll('[data-promo-banner-slide]')]:[];
+  if(motionReduced)promoBannerSlides.forEach(slide=>slide.querySelector('video')?.pause());
   if(promoBannerTrack&&promoBannerSlides.length>1){
     let promoBannerStopped=false;
     let promoBannerStarted=false;
@@ -2443,13 +3721,21 @@ if(promoBannerCarousel&&!motionReduced){
       if(promoBannerStarted||promoBannerStopped)return;
       promoBannerStarted=true;
       await Promise.all(promoBannerSlides.slice(0,3).map(slide=>{
-        const image=slide.querySelector('img');
-        if(!image)return Promise.resolve();
-        image.loading='eager';
-        if(image.complete)return Promise.resolve();
+        const media=slide.querySelector('img,video');
+        if(!media)return Promise.resolve();
+        if(media instanceof HTMLImageElement){
+          media.loading='eager';
+          if(media.complete)return Promise.resolve();
+          return new Promise(resolve=>{
+            media.addEventListener('load',resolve,{once:true});
+            media.addEventListener('error',resolve,{once:true});
+          });
+        }
+        media.preload='metadata';
+        if(media.readyState>=1||media.error)return Promise.resolve();
         return new Promise(resolve=>{
-          image.addEventListener('load',resolve,{once:true});
-          image.addEventListener('error',resolve,{once:true});
+          media.addEventListener('loadedmetadata',resolve,{once:true});
+          media.addEventListener('error',resolve,{once:true});
         });
       }));
       if(promoBannerStopped)return;
@@ -2490,43 +3776,26 @@ if(promoBannerCarousel&&!motionReduced){
 }
 const hero=document.querySelector('.hero');
 const heroBackground=document.querySelector('.hero-bg');
-const visitorCounters=[...document.querySelectorAll('[data-visitor-counter]')];
-const visitorNumberLocale={id:'id-ID',en:'en-US',zh:'zh-CN'}[language]||'id-ID';
-const visitorNumberFormat=new Intl.NumberFormat(visitorNumberLocale);
-const animateVisitorCounter=element=>{
-  const target=Number(element.dataset.counterTarget);
-  if(!Number.isSafeInteger(target)||target<0)return;
-  if(motionReduced){
-    element.textContent=visitorNumberFormat.format(target);
-    return;
-  }
-  const duration=1800;
-  const startedAt=performance.now();
-  const updateCounter=now=>{
-    const progress=Math.min((now-startedAt)/duration,1);
-    const eased=1-Math.pow(1-progress,3);
-    element.textContent=visitorNumberFormat.format(Math.floor(target*eased));
-    if(progress<1)requestAnimationFrame(updateCounter);
-    else element.textContent=visitorNumberFormat.format(target);
-  };
-  requestAnimationFrame(updateCounter);
-};
-visitorCounters.forEach(counter=>{counter.textContent='0';});
-if(visitorCounters.length){
-  if(motionReduced||!('IntersectionObserver' in window)){
-    visitorCounters.forEach(animateVisitorCounter);
-  }else{
-    const visitorCounterObserver=new IntersectionObserver(entries=>{
-      entries.forEach(entry=>{
-        if(entry.isIntersecting){
-          animateVisitorCounter(entry.target);
-          visitorCounterObserver.unobserve(entry.target);
-        }
-      });
-    },{threshold:.35});
-    visitorCounters.forEach(counter=>visitorCounterObserver.observe(counter));
-  }
-}
+const heroVideo=heroBackground?.querySelector('video');
+if(motionReduced&&heroVideo)heroVideo.pause();
+const nearbyCategoryButtons=[...document.querySelectorAll('[data-nearby-toggle]')];
+const nearbyPanels=[...document.querySelectorAll('[data-nearby-panel]')];
+nearbyCategoryButtons.forEach(button=>{
+  button.addEventListener('click',()=>{
+    const shouldExpand=button.getAttribute('aria-expanded')!=='true';
+    const panel=document.getElementById(button.getAttribute('aria-controls'));
+    if(!(panel instanceof HTMLElement)){
+      console.error(`Nearby destination panel "${button.getAttribute('aria-controls')}" was not found.`);
+      return;
+    }
+    nearbyCategoryButtons.forEach(categoryButton=>categoryButton.setAttribute('aria-expanded','false'));
+    nearbyPanels.forEach(nearbyPanel=>{nearbyPanel.hidden=true;});
+    if(shouldExpand){
+      button.setAttribute('aria-expanded','true');
+      panel.hidden=false;
+    }
+  });
+});
 const bookingPanel=document.querySelector('.booking-panel');
 const bookingStickySpacer=document.querySelector('.booking-sticky-spacer');
 if(bookingPanel&&bookingStickySpacer){
@@ -2539,8 +3808,18 @@ if(bookingPanel&&bookingStickySpacer){
     });
   });
   const syncBookingPanel=()=>{
-    const shouldStick=window.scrollY>=bookingPanelStart-bookingStickyOffset();
+    const shouldStick=!bookingPanel.classList.contains('has-availability-results')
+      &&window.scrollY>=bookingPanelStart-bookingStickyOffset();
     const isSticky=bookingPanel.classList.contains('is-sticky');
+    if(bookingPanel.classList.contains('has-open-picker')){
+      if(isSticky){
+        bookingPanel.classList.remove('is-sticky');
+        bookingStickySpacer.hidden=true;
+        bookingStickySpacer.style.height='';
+        window.scrollTo({top:Math.max(0,bookingPanelStart-bookingStickyOffset()-24),behavior:'auto'});
+      }
+      return;
+    }
     if(shouldStick===isSticky)return;
     if(shouldStick){
       bookingStickySpacer.style.height=`${bookingPanel.offsetHeight}px`;
@@ -2552,6 +3831,8 @@ if(bookingPanel&&bookingStickySpacer){
     bookingStickySpacer.hidden=true;
     bookingStickySpacer.style.height='';
   };
+  bookingPanel.addEventListener('bookingpickerstatechange',syncBookingPanel);
+  bookingPanel.addEventListener('bookingavailabilitychange',syncBookingPanel);
   const refreshBookingPanelPosition=()=>{
     if(bookingPanel.classList.contains('is-sticky')){
       const spacerHeight=bookingStickySpacer.getBoundingClientRect().height;
@@ -2642,12 +3923,13 @@ if(!motionReduced&&'IntersectionObserver' in window){
   const motionTargets=document.querySelectorAll(
     '.hero-title-elegant,.hero-content>p,.hero-actions,.section-heading>div,.section-heading>p,'
     +'.booking-intro>div,.booking-intro>p,.promo-card,.facility-card,.service-card,.about-copy,'
-    +    '.visitor-stats,.gallery-group-item,.gallery-item,.landing-vouchers-heading,.landing-voucher-card,.review-grid>div,.map-copy,.map-frame,.contact-lines,.footer-top>*'
+    +'.nearby-selector .nearby-category-button,.gallery-group-item,.gallery-item,.landing-vouchers-heading,.landing-voucher-card,.review-grid>div,.map-copy,.map-frame,.contact-lines,.footer-top>*'
   );
   const staggeredGroups=[
     ['.promo-grid .promo-card',100,165],
     ['.facility-grid .facility-card',100,90],
     ['.service-grid .service-card',150,190],
+    ['.nearby-selector .nearby-category-button',100,110],
     ['.gallery-group-grid .gallery-group-item',100,135],
     ['.gallery-grid .gallery-item',100,110],
   ];
@@ -2656,7 +3938,6 @@ if(!motionReduced&&'IntersectionObserver' in window){
       element.style.setProperty('--motion-delay',`${baseDelay+index*stepDelay}ms`);
     });
   });
-  document.querySelector('.visitor-stats')?.style.setProperty('--motion-delay','220ms');
   motionTargets.forEach(element=>{
     element.classList.add('motion-reveal');
     if(element.matches('.section-heading>div,.booking-intro>div,.about-copy,.review-grid>div:first-child,.map-copy,.hero-title-elegant,.footer-top>:first-child')){

@@ -1,27 +1,33 @@
 <?php
 require '../config.php';
-admin_only();
+require_once __DIR__ . '/../includes/admin-permissions.php';
+maxone_admin_require_permission($pdo, 'restaurant_orders.manage');
+require_once __DIR__ . '/../includes/restaurant-payment-lifecycle.php';
 
 $pdo->exec(
     "UPDATE restaurant_orders
-     SET payment_status='expired'
+     SET payment_status='unknown'
      WHERE payment_status='pending'
        AND payment_expires_at IS NOT NULL
+       AND COALESCE(order_fulfillment_status,'')<>'cancelled'
        AND payment_expires_at<=UTC_TIMESTAMP()"
 );
 $orderStats = $pdo->query(
     "SELECT COUNT(*) AS total,
-            COALESCE(SUM(payment_status='pending'), 0) AS pending,
+            COALESCE(SUM(payment_status IN ('pending', 'unknown')), 0) AS pending,
             COALESCE(SUM(payment_status='paid'), 0) AS paid,
-            COALESCE(SUM(payment_status IN ('failed', 'expired')), 0) AS closed
+            COALESCE(SUM(payment_status IN ('failed', 'expired', 'voided', 'refunded')), 0) AS closed
      FROM restaurant_orders"
 )->fetch(PDO::FETCH_ASSOC);
 
 $statusLabels = [
     'pending' => 'Menunggu pembayaran',
+    'unknown' => 'Perlu rekonsiliasi',
     'paid' => 'Lunas',
     'failed' => 'Gagal',
     'expired' => 'Kedaluwarsa',
+    'voided' => 'Dibatalkan provider',
+    'refunded' => 'Refund tercatat',
 ];
 $selectedStatus = (string)($_GET['status'] ?? '');
 if ($selectedStatus !== '' && !array_key_exists($selectedStatus, $statusLabels)) {
@@ -29,7 +35,15 @@ if ($selectedStatus !== '' && !array_key_exists($selectedStatus, $statusLabels))
 }
 
 $sql = 'SELECT id, invoice_number, guest, delivery_time, notes, amount, promo_code_snapshot,
-               promo_discount_amount, payment_status, created_at, paid_at
+               promo_discount_amount, payment_status, provider_profile, receipt_session_hash, '
+        . (maxone_restaurant_fulfillment_schema_ready($pdo)
+            ? 'order_fulfillment_status'
+            : "'unavailable' AS order_fulfillment_status")
+        . ', created_at, paid_at,
+               (SELECT e.event_outcome FROM restaurant_payment_events e
+                WHERE e.restaurant_order_id=restaurant_orders.id
+                  AND e.event_outcome IN (\'transaction_id_mismatch\', \'late_success_manual_review\')
+                ORDER BY e.id DESC LIMIT 1) AS provider_anomaly
         FROM restaurant_orders';
 $params = [];
 if ($selectedStatus !== '') {
@@ -65,36 +79,40 @@ $adminPageTitle = 'Pesanan Restoran';
 include __DIR__ . '/layout-header.php';
 ?>
 <section class="content-header">
-  <div class="dashboard-heading">
+  <div class="restaurant-orders-heading">
     <div>
+      <span class="restaurant-orders-eyebrow"><i class="fas fa-utensils" aria-hidden="true"></i> OPERASIONAL RESTORAN</span>
       <h1>Pesanan restoran</h1>
-      <p class="text-muted mb-0">Pesanan terbaru, item, dan status pembayaran.</p>
+      <p class="text-muted mb-0">Kelola pembayaran, rincian menu, dan status pemenuhan pesanan.</p>
     </div>
+    <a class="btn btn-outline-secondary restaurant-orders-refresh" href="restaurant-orders.php">
+      <i class="fas fa-sync-alt" aria-hidden="true"></i><span>Perbarui data</span>
+    </a>
   </div>
 </section>
-<section class="content">
-  <div class="row">
+<section class="content restaurant-orders-page">
+  <div class="row restaurant-orders-summary">
     <div class="col-xl-3 col-sm-6">
-      <div class="small-box bg-info"><div class="inner"><h3><?=number_format((int)$orderStats['total'])?></h3><p>Total pesanan</p></div><div class="icon"><i class="fas fa-utensils"></i></div></div>
+      <div class="small-box bg-info restaurant-orders-stat is-total"><div class="inner"><h3><?=number_format((int)$orderStats['total'])?></h3><p>Total pesanan</p><small>Seluruh riwayat</small></div><div class="icon"><i class="fas fa-receipt" aria-hidden="true"></i></div></div>
     </div>
     <div class="col-xl-3 col-sm-6">
-      <div class="small-box bg-warning"><div class="inner"><h3><?=number_format((int)$orderStats['pending'])?></h3><p>Menunggu pembayaran</p></div><div class="icon"><i class="fas fa-clock"></i></div></div>
+      <div class="small-box bg-warning restaurant-orders-stat is-pending"><div class="inner"><h3><?=number_format((int)$orderStats['pending'])?></h3><p>Belum terselesaikan</p><small>Menunggu atau perlu rekonsiliasi</small></div><div class="icon"><i class="fas fa-clock" aria-hidden="true"></i></div></div>
     </div>
     <div class="col-xl-3 col-sm-6">
-      <div class="small-box bg-success"><div class="inner"><h3><?=number_format((int)$orderStats['paid'])?></h3><p>Lunas</p></div><div class="icon"><i class="fas fa-check-circle"></i></div></div>
+      <div class="small-box bg-success restaurant-orders-stat is-paid"><div class="inner"><h3><?=number_format((int)$orderStats['paid'])?></h3><p>Pembayaran lunas</p><small>Pesanan terbayar</small></div><div class="icon"><i class="fas fa-check-circle" aria-hidden="true"></i></div></div>
     </div>
     <div class="col-xl-3 col-sm-6">
-      <div class="small-box bg-secondary"><div class="inner"><h3><?=number_format((int)$orderStats['closed'])?></h3><p>Gagal / kedaluwarsa</p></div><div class="icon"><i class="fas fa-ban"></i></div></div>
+      <div class="small-box bg-secondary restaurant-orders-stat is-closed"><div class="inner"><h3><?=number_format((int)$orderStats['closed'])?></h3><p>Status akhir</p><small>Gagal, kedaluwarsa, void, atau refund</small></div><div class="icon"><i class="fas fa-archive" aria-hidden="true"></i></div></div>
     </div>
   </div>
-  <div class="card">
-    <div class="card-header d-flex flex-wrap justify-content-between align-items-center">
+  <div class="card restaurant-orders-history">
+    <div class="card-header restaurant-orders-toolbar">
       <h2 class="h5 mb-2 mb-md-0">Riwayat pesanan</h2>
       <label class="sr-only" for="orderSearch">Cari invoice, tamu, atau menu</label>
-      <input class="form-control mb-2 mb-md-0" style="max-width:280px" type="search" id="orderSearch" placeholder="Cari invoice, tamu, menu...">
-      <form method="get" class="d-flex align-items-center" aria-label="Filter status pesanan">
+      <input class="form-control restaurant-orders-search" type="search" id="orderSearch" placeholder="Cari invoice, tamu, atau menu..." autocomplete="off">
+      <form method="get" class="restaurant-orders-filter" aria-label="Filter status pesanan">
         <label class="sr-only" for="orderStatus">Status pembayaran</label>
-        <select class="form-control mr-2" id="orderStatus" name="status" onchange="this.form.submit()">
+        <select class="form-control" id="orderStatus" name="status" onchange="this.form.submit()">
           <option value="">Semua status</option>
           <?php foreach ($statusLabels as $status => $label): ?>
             <option value="<?=h($status)?>" <?=$selectedStatus===$status?'selected':''?>><?=h($label)?></option>
@@ -103,48 +121,81 @@ include __DIR__ . '/layout-header.php';
         <noscript><button class="btn btn-primary" type="submit">Filter</button></noscript>
       </form>
     </div>
-    <div class="card-body">
+    <div class="card-body restaurant-orders-body">
       <?php if ($orders === []): ?>
-        <p class="text-muted mb-0">Belum ada pesanan untuk filter ini.</p>
+        <div class="restaurant-orders-empty">
+          <span><i class="fas fa-inbox" aria-hidden="true"></i></span>
+          <strong>Belum ada pesanan</strong>
+          <p>Pesanan yang sesuai dengan filter ini akan muncul di sini.</p>
+          <?php if ($selectedStatus !== ''): ?><a href="restaurant-orders.php">Lihat semua status</a><?php endif; ?>
+        </div>
       <?php else: ?>
+        <div class="restaurant-orders-results">
+          <span id="restaurantOrdersResultCount" aria-live="polite">Menampilkan <?=count($orders)?> pesanan</span>
+          <span>Maksimal 100 pesanan terbaru</span>
+        </div>
         <div class="table-responsive">
-          <table class="table table-hover align-middle" id="restaurantOrdersTable">
+          <table class="table table-hover align-middle restaurant-orders-table" id="restaurantOrdersTable">
             <thead>
-              <tr><th>Invoice / Tanggal</th><th>Tamu</th><th>Menu</th><th>Pengantaran</th><th>Total</th><th>Status</th></tr>
+              <tr><th scope="col">Invoice / tanggal</th><th scope="col">Tamu</th><th scope="col">Menu &amp; catatan</th><th scope="col">Pengantaran</th><th scope="col">Total</th><th scope="col">Status / rekonsiliasi</th></tr>
             </thead>
             <tbody>
               <?php foreach ($orders as $order): ?>
                 <tr data-order-row>
-                  <td>
+                  <td data-label="Invoice / tanggal">
                     <a href="../api/restaurant-payment.php?invoice=<?=rawurlencode((string)$order['invoice_number'])?>" target="_blank" rel="noopener">
                       <strong><?=h($order['invoice_number'])?></strong>
                     </a>
-                    <div class="text-muted small"><?=h($order['created_at'])?></div>
+                    <div class="restaurant-order-created-at"><i class="far fa-calendar-alt mr-1" aria-hidden="true"></i><?=h($order['created_at'])?></div>
                   </td>
-                  <td><?=h($order['guest'])?></td>
-                  <td>
+                  <td data-label="Tamu"><?=h($order['guest'])?></td>
+                  <td data-label="Menu & catatan">
                     <?php foreach ($itemsByOrder[(int)$order['id']] ?? [] as $item): ?>
-                      <div><?=h($item['item_name'])?> × <?=number_format((int)$item['quantity'])?>
-                        <span class="text-muted small">(Rp <?=number_format((int)$item['line_total'], 0, ',', '.')?>)</span>
+                      <div class="restaurant-order-menu-item">
+                        <?=h($item['item_name'])?> <b>× <?=number_format((int)$item['quantity'])?></b>
+                        <span class="text-muted small">Rp <?=number_format((int)$item['line_total'], 0, ',', '.')?></span>
                       </div>
                     <?php endforeach; ?>
                     <?php if (trim((string)$order['notes']) !== ''): ?>
-                      <small class="d-block text-muted mt-1">Catatan: <?=h($order['notes'])?></small>
+                      <small class="restaurant-order-note"><i class="far fa-sticky-note mr-1" aria-hidden="true"></i>Catatan: <?=h($order['notes'])?></small>
                     <?php endif; ?>
                   </td>
-                  <td><?=h($deliveryLabels[$order['delivery_time']] ?? $order['delivery_time'])?></td>
-                  <td>
+                  <td data-label="Pengantaran"><?=h($deliveryLabels[$order['delivery_time']] ?? $order['delivery_time'])?></td>
+                  <td data-label="Total pembayaran" class="restaurant-order-total-cell">
                     <?php if ((int)$order['promo_discount_amount'] > 0): ?>
-                      <small class="d-block text-muted"><s>Rp <?=number_format((int)$order['amount'] + (int)$order['promo_discount_amount'], 0, ',', '.')?></s></small>
-                      <small class="d-block text-muted"><?=h($order['promo_code_snapshot'])?> · −Rp <?=number_format((int)$order['promo_discount_amount'], 0, ',', '.')?></small>
+                      <small class="restaurant-order-original">Sebelum promo: Rp <?=number_format((int)$order['amount'] + (int)$order['promo_discount_amount'], 0, ',', '.')?></small>
+                      <small class="restaurant-order-promo"><?=h($order['promo_code_snapshot'])?> · hemat Rp <?=number_format((int)$order['promo_discount_amount'], 0, ',', '.')?></small>
                     <?php endif; ?>
                     <strong>Rp <?=number_format((int)$order['amount'], 0, ',', '.')?></strong>
                   </td>
-                  <td>
-                    <span class="badge badge-<?= $order['payment_status']==='paid'?'success':($order['payment_status']==='pending'?'warning':'secondary') ?>">
-                      <?=h($statusLabels[$order['payment_status']] ?? $order['payment_status'])?>
+                  <td data-label="Status / rekonsiliasi" class="restaurant-order-status-cell">
+                    <?php
+                    $displayPaymentStatus = (string)$order['payment_status'];
+                    $legacyProfile = maxone_restaurant_effective_provider_profile($order) === 'legacy_unknown';
+                    if ($legacyProfile
+                        && !in_array($displayPaymentStatus, ['paid', 'refunded'], true)) {
+                        $displayPaymentStatus = 'unknown';
+                    }
+                    $fulfillmentLabels = [
+                        'pending' => 'Menunggu diproses',
+                        'manual_review' => 'Menunggu tinjauan manual',
+                        'processing' => 'Sedang diproses',
+                        'completed' => 'Selesai',
+                        'cancelled' => 'Dibatalkan',
+                        'unavailable' => 'Belum tersedia',
+                    ];
+                    ?>
+                    <span class="badge badge-<?=$displayPaymentStatus==='paid'?'success':(in_array($displayPaymentStatus, ['pending', 'unknown'], true)?'warning':'secondary')?> restaurant-order-payment-badge status-<?=h($displayPaymentStatus)?>">
+                      <?=h($statusLabels[$displayPaymentStatus] ?? $displayPaymentStatus)?>
                     </span>
-                    <?php if ($order['paid_at'] !== null): ?><small class="d-block text-muted mt-1"><?=h($order['paid_at'])?></small><?php endif; ?>
+                    <small class="restaurant-order-fulfillment"><i class="fas fa-box mr-1" aria-hidden="true"></i><?=h($fulfillmentLabels[$order['order_fulfillment_status'] ?? 'unavailable'] ?? 'Perlu verifikasi')?></small>
+                    <?php if ($legacyProfile): ?>
+                      <small class="restaurant-order-warning"><i class="fas fa-exclamation-circle mr-1" aria-hidden="true"></i>Order lama: profil provider perlu diverifikasi.</small>
+                    <?php endif; ?>
+                    <?php if ($order['provider_anomaly'] !== null): ?>
+                      <small class="restaurant-order-anomaly"><i class="fas fa-exclamation-triangle mr-1" aria-hidden="true"></i>Anomali provider: <?=h($order['provider_anomaly'])?> — perlu tinjauan manual.</small>
+                    <?php endif; ?>
+                    <?php if ($order['paid_at'] !== null): ?><small class="restaurant-order-paid-at">Dibayar <?=h($order['paid_at'])?></small><?php endif; ?>
                   </td>
                 </tr>
               <?php endforeach; ?>
@@ -158,6 +209,8 @@ include __DIR__ . '/layout-header.php';
             const input = document.getElementById('orderSearch');
             const rows = [...document.querySelectorAll('#restaurantOrdersTable [data-order-row]')];
             const emptyRow = document.getElementById('restaurantOrdersNoSearchResults');
+            const resultCount = document.getElementById('restaurantOrdersResultCount');
+            const total = rows.length;
             input?.addEventListener('input', () => {
               const query = input.value.trim().toLocaleLowerCase();
               let visible = 0;
@@ -166,6 +219,11 @@ include __DIR__ . '/layout-header.php';
                 if (!row.hidden) visible += 1;
               });
               if (emptyRow) emptyRow.hidden = visible > 0;
+              if (resultCount) {
+                resultCount.textContent = query === ''
+                  ? `Menampilkan ${total} pesanan`
+                  : `Menampilkan ${visible} dari ${total} pesanan`;
+              }
             });
           })();
         </script>

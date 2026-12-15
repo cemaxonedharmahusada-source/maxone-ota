@@ -119,7 +119,7 @@ function hb_seed_settings(PDO $pdo, string $now): void
         ['whatsapp',                '+6281234567890',        'contact', 1],
         ['phone',                   '+6281234567890',        'contact', 1],
         ['email',                   'reservation@example.com', 'contact', 1],
-        // Pembayaran (non-rahasia; mode & kredensial ada di config/payment.php)
+        // Pembayaran (non-rahasia; kredensial dikelola di Admin atau environment).
         ['payment_expiry_minutes',  '60',    'payment', 1],
         ['pay_at_hotel_enabled',    '1',     'payment', 1],
         ['doku_enabled',            '1',     'payment', 1],
@@ -529,11 +529,7 @@ function hb_seed_cms(PDO $pdo, string $now): void
         'eyebrow'       => $T('WEBSITE RESMI HOTEL', 'OFFICIAL HOTEL WEBSITE', '酒店官方网站'),
         'title1'        => $T('Pelarian kota Anda.', 'Your city escape.', '您的城市度假之选。'),
         'title2'        => $T('Penuh kenangan.', 'Made memorable.', '留下难忘回忆。'),
-        'text'          => $T(
-            'Temukan kenyamanan menginap, pengalaman kuliner, dan layanan terbaik di jantung Surabaya.',
-            'Discover comfortable stays, great dining, and warm service in the heart of Surabaya.',
-            '在泗水市中心，体验舒适住宿、美食与贴心服务。'
-        ),
+        'text'          => $T('', '', ''),
         'cta_primary'   => $T('Jelajahi & Pesan', 'Explore & Book', '探索并预订'),
         'cta_secondary' => $T('Kenali MAXONE', 'Discover MAXONE', '了解 MAXONE'),
         'note_stars'    => $S('★★★★★'),
@@ -711,13 +707,13 @@ function hb_seed_cms(PDO $pdo, string $now): void
 
     // ---- Layanan tambahan ----
     $id = $addSection('services', 'Layanan Tambahan (Transport & Restoran)', 1, null, [
-        'eyebrow' => $T('LEBIH DARI SEKADAR KAMAR', 'MORE THAN A ROOM', '不止是客房'),
-        'title1'  => $T('Menginap,', 'Your stay,', '您的入住，'),
-        'title2'  => $T('cara Anda.', 'your way.', '由您定义。'),
+        'eyebrow' => $T('LAYANAN HOTEL', 'HOTEL SERVICES', '酒店服务'),
+        'title1'  => $T('Layanan', 'Hotel', '酒店'),
+        'title2'  => $T('untuk tamu', 'services', '服务'),
         'sub'     => $T(
-            'Layanan tambahan yang bisa dipesan dengan mudah melalui tim hotel.',
-            'Extra services you can request easily through our team.',
-            '可通过酒店团队轻松预约的增值服务。'
+            'Informasi dan pemesanan layanan dapat ditanyakan kepada tim hotel.',
+            'Contact our team for information and service bookings.',
+            '如需了解服务信息或预约，请联系酒店团队。'
         ),
     ]);
     $addItems($id, [
@@ -725,11 +721,11 @@ function hb_seed_cms(PDO $pdo, string $now): void
             'key' => 'transport', 'meta' => ['kind' => 'transport', 'art' => '🚘', 'modal' => 'transportModal'],
             'content' => [
                 'tag'    => $T('LAYANAN TRANSPORTASI', 'TRANSPORT SERVICE', '交通服务'),
-                'title'  => $T("Bepergian\ndengan mudah.", "Move around\nwith ease.", "出行\n轻松自如。"),
+                'title'  => $T("Transportasi\ndi Surabaya", "Transport\nin Surabaya", "泗水\n市内交通服务"),
                 'text'   => $T(
-                    'Butuh airport transfer atau transportasi selama di Surabaya? Kirim permintaan perjalanan Anda.',
-                    'Need an airport transfer or transport around Surabaya? Send us your trip request.',
-                    '需要机场接送或泗水市内交通？请发送您的出行需求。'
+                    'Perlu antar-jemput bandara atau transportasi di Surabaya? Hubungi kami untuk informasi dan pemesanan.',
+                    'For airport transfers or local transport in Surabaya, contact our team for information and bookings.',
+                    '如需机场接送或泗水市内交通，请联系我们了解详情并预约。'
                 ),
                 'button' => $T('Pesan Transportasi', 'Order Transport', '预约交通'),
             ],
@@ -738,11 +734,11 @@ function hb_seed_cms(PDO $pdo, string $now): void
             'key' => 'dining', 'meta' => ['kind' => 'dining', 'art' => '☕', 'modal' => 'foodModal'],
             'content' => [
                 'tag'    => $T('PESANAN RESTORAN', 'RESTAURANT ORDER', '餐厅点餐'),
-                'title'  => $T("Sesuatu yang enak\nsedang disiapkan.", "Something good\nis cooking.", "美味\n正在烹制中。"),
+                'title'  => $T("Menu restoran\nhotel", "Hotel restaurant\nmenu", "酒店餐厅\n菜单"),
                 'text'   => $T(
-                    'Pesan makanan atau minuman dari restoran hotel untuk dinikmati selama menginap.',
-                    'Order food or drinks from the hotel restaurant to enjoy during your stay.',
-                    '入住期间可向酒店餐厅点选餐食与饮品。'
+                    'Pesan makanan dan minuman dari restoran hotel selama menginap.',
+                    'Order food and drinks from the hotel restaurant during your stay.',
+                    '入住期间可预订酒店餐厅的餐食和饮品。'
                 ),
                 'button' => $T('Pesan Makanan & Minuman', 'Order Food & Drink', '点餐与饮品'),
             ],
@@ -853,16 +849,16 @@ function hb_seed_cms(PDO $pdo, string $now): void
 
     // ---- Ulasan Google ----
     $addSection('reviews', 'Ulasan Google', 1, null, [
-        'eyebrow'     => $T('KISAH TAMU', 'GUEST STORIES', '宾客故事'),
-        'title1'      => $T('Kenangan indah', 'Good memories', '美好回忆，'),
-        'title2'      => $T('melangkah jauh.', 'travel far.', '传得更远。'),
-        'text'        => $T('Lihat ulasan dan pengalaman tamu melalui Google Maps.', 'Read guest reviews and experiences on Google Maps.', '在 Google 地图上查看宾客评价与体验。'),
+        'eyebrow'     => $T('ULASAN TAMU', 'GUEST REVIEWS', '宾客评价'),
+        'title1'      => $T('Baca ulasan', 'Read', '查看'),
+        'title2'      => $T('dari tamu di Google Maps.', 'guest reviews on Google Maps.', 'Google 地图上的宾客评价。'),
+        'text'        => $T('Lihat ulasan tamu MAXONE Hotel Dharmahusada di Google Maps.', 'View guest reviews for MAXONE Hotel Dharmahusada on Google Maps.', '在 Google 地图查看 MAXONE Hotel Dharmahusada 的宾客评价。'),
         'button'      => $T('Baca Ulasan Google', 'Read Google Reviews', '查看谷歌评价'),
         'glass_title' => $T('Ulasan tamu', 'Guest reviews', '宾客评价'),
         'glass_text'  => $T(
-            'Pengalaman nyata dari para tamu membantu kami terus memberikan pelayanan yang lebih baik.',
-            'Real guest experiences help us keep improving our service.',
-            '宾客的真实体验帮助我们不断提升服务。'
+            'Masukan dari tamu membantu kami meningkatkan layanan hotel.',
+            'Guest feedback helps us improve our hotel service.',
+            '宾客反馈有助于我们改进酒店服务。'
         ),
         'glass_link'  => $T('Lihat di Google Maps', 'View on Google Maps', '在谷歌地图查看'),
     ]);

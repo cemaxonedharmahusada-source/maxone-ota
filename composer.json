@@ -1,0 +1,9 @@
+{
+  "name": "maxone/ota",
+  "description": "MAXONE Hotel OTA reservation website",
+  "type": "project",
+  "license": "proprietary",
+  "require": {
+    "dompdf/dompdf": "^3.1"
+  }
+}

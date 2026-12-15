@@ -8,10 +8,14 @@ header('X-Content-Type-Options: nosniff');
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/includes/guest-auth.php';
 require_once dirname(__DIR__) . '/includes/doku-checkout.php';
+require_once dirname(__DIR__) . '/includes/room-payment-lifecycle.php';
+require_once dirname(__DIR__) . '/includes/room-booking-access.php';
+require_once dirname(__DIR__) . '/includes/room-booking-email.php';
 if (!defined('HB_APP')) {
     define('HB_APP', true);
 }
-$paymentConfig = require dirname(__DIR__) . '/config/payment.php';
+require_once dirname(__DIR__) . '/includes/payment-config-loader.php';
+$paymentConfig = maxone_load_payment_config(dirname(__DIR__));
 
 function room_booking_status_response(int $status, array $body): void
 {
@@ -20,15 +24,28 @@ function room_booking_status_response(int $status, array $body): void
     exit;
 }
 
+function room_booking_status_confirmation_email(PDO $pdo, array $booking, string $invoice): string
+{
+    if (($booking['payment_status'] ?? null) !== 'paid') {
+        return 'not_applicable';
+    }
+    try {
+        $sent = maxone_room_booking_send_confirmation_notifications($pdo, $invoice);
+        return ($sent['guest'] || $sent['hotel'])
+            ? 'sent'
+            : 'already_sent_or_in_progress';
+    } catch (Throwable $e) {
+        error_log('Room booking confirmation notifications failed for ' . $invoice . ': ' . $e->getMessage());
+        return 'failed';
+    }
+}
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Allow: POST');
     room_booking_status_response(405, ['ok' => false, 'code' => 'method_not_allowed']);
 }
 
 $guest = guest_auth_current_user($pdo);
-if ($guest === null) {
-    room_booking_status_response(401, ['ok' => false, 'code' => 'authentication_required']);
-}
 $sessionToken = $_SESSION['csrf'] ?? null;
 $requestToken = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
 if (!is_string($sessionToken) || !is_string($requestToken) || !hash_equals($sessionToken, $requestToken)) {
@@ -41,37 +58,65 @@ try {
     room_booking_status_response(400, ['ok' => false, 'code' => 'invalid_request']);
 }
 $invoice = is_array($request) ? trim((string)($request['invoice'] ?? '')) : '';
+$accessToken = is_array($request) && is_string($request['access'] ?? null)
+    ? (string)$request['access']
+    : '';
 if (!preg_match('/^ROOM[0-9]{6}[0-9A-F]{12}$/', $invoice)) {
     room_booking_status_response(400, ['ok' => false, 'code' => 'invalid_invoice']);
 }
 
 $bookingQuery = $pdo->prepare(
-    'SELECT invoice_number, amount, payment_status, booking_status, payment_provider
-     FROM room_bookings WHERE invoice_number = ? AND guest_account_id = ?'
+    'SELECT invoice_number, guest_account_id, guest_access_token_hash, amount,
+            payment_status, booking_status, payment_provider, cancellation_status
+     FROM room_bookings WHERE invoice_number = ?'
 );
-$bookingQuery->execute([$invoice, (int)$guest['id']]);
+$bookingQuery->execute([$invoice]);
 $booking = $bookingQuery->fetch();
-if (!is_array($booking)) {
+if (!is_array($booking)
+    || ($booking['guest_account_id'] !== null
+        && ($guest === null || (int)$booking['guest_account_id'] !== (int)$guest['id']))
+    || ($booking['guest_account_id'] === null && !maxone_room_booking_access_matches($booking, $accessToken))) {
     room_booking_status_response(404, ['ok' => false, 'code' => 'booking_not_found']);
 }
+$statusUrlToken = $booking['guest_account_id'] === null ? $accessToken : null;
+$statusUrl = maxone_room_booking_status_url($invoice, $statusUrlToken);
 
-if ($booking['payment_status'] !== 'pending') {
+if (($booking['cancellation_status'] ?? null) === 'cancelled'
+    && !in_array($booking['payment_status'], ['pending', 'unknown'], true)) {
+    $confirmationEmail = room_booking_status_confirmation_email($pdo, $booking, $invoice);
     room_booking_status_response(200, [
         'ok' => true,
         'payment_status' => $booking['payment_status'],
         'booking_status' => $booking['booking_status'],
+        'cancellation_status' => 'cancelled',
+        'confirmation_email' => $confirmationEmail,
+        'bill_url' => null,
+    ]);
+}
+
+if (!in_array($booking['payment_status'], ['pending', 'unknown', 'expired', 'failed'], true)) {
+    $confirmationEmail = room_booking_status_confirmation_email($pdo, $booking, $invoice);
+    room_booking_status_response(200, [
+        'ok' => true,
+        'payment_status' => $booking['payment_status'],
+        'booking_status' => $booking['booking_status'],
+        'cancellation_status' => $booking['cancellation_status'],
+        'confirmation_email' => $confirmationEmail,
         'bill_url' => $booking['payment_status'] === 'paid' && $booking['booking_status'] === 'confirmed'
-            ? 'room-booking-bill.php?invoice=' . rawurlencode($invoice)
+            ? maxone_room_booking_bill_url($invoice, $statusUrlToken)
             : null,
     ]);
 }
 
 $profile = maxone_doku_profile_for_booking($paymentConfig, (string)$booking['payment_provider']);
 if ($profile === null) {
+    $confirmationEmail = room_booking_status_confirmation_email($pdo, $booking, $invoice);
     room_booking_status_response(200, [
         'ok' => true,
         'payment_status' => $booking['payment_status'],
         'booking_status' => $booking['booking_status'],
+        'cancellation_status' => $booking['cancellation_status'],
+        'confirmation_email' => $confirmationEmail,
         'bill_url' => null,
     ]);
 }
@@ -127,47 +172,82 @@ try {
     error_log('DOKU status check returned invalid JSON for room booking ' . $invoice . '.');
     room_booking_status_response(502, ['ok' => false, 'code' => 'payment_status_provider_error']);
 }
-$order = $gatewayResponse['order'] ?? $gatewayResponse['response']['order'] ?? null;
-$transaction = $gatewayResponse['transaction'] ?? $gatewayResponse['response']['transaction'] ?? null;
-$returnedInvoice = is_array($order) ? ($order['invoice_number'] ?? null) : null;
-$returnedAmount = is_array($order) ? maxone_doku_amount($order['amount'] ?? null) : null;
-$transactionStatus = is_array($transaction) ? strtoupper((string)($transaction['status'] ?? '')) : '';
-$transactionId = is_array($transaction) ? ($transaction['id'] ?? null) : null;
-$transactionId = is_int($transactionId) ? (string)$transactionId : $transactionId;
-if ($returnedInvoice !== $invoice || $returnedAmount === null || $returnedAmount !== (int)$booking['amount']
-    || !in_array($transactionStatus, ['SUCCESS', 'FAILED', 'EXPIRED', 'PENDING', 'TIMEOUT', 'REDIRECT', 'VOIDED', 'REFUNDED'], true)
-    || ($transactionId !== null && (!is_string($transactionId) || strlen($transactionId) > 100))) {
+$statusData = is_array($gatewayResponse)
+    ? maxone_doku_status_response_data($gatewayResponse, $invoice, (int)$booking['amount'])
+    : null;
+if (!is_array($statusData)) {
     error_log('DOKU status response failed validation for room booking ' . $invoice . '.');
     room_booking_status_response(502, ['ok' => false, 'code' => 'payment_status_provider_error']);
 }
+$transactionStatus = $statusData['status'];
+$transactionId = $statusData['transaction_id'];
 
-if (in_array($transactionStatus, ['SUCCESS', 'FAILED', 'EXPIRED', 'VOIDED', 'REFUNDED'], true)) {
+if (in_array($transactionStatus, ['SUCCESS', 'FAILED', 'EXPIRED', 'TIMEOUT', 'VOIDED', 'REFUNDED'], true)) {
     $pdo->beginTransaction();
     try {
         $lock = $pdo->prepare(
-            'SELECT id, payment_status FROM room_bookings
-             WHERE invoice_number = ? AND guest_account_id = ? FOR UPDATE'
+            'SELECT id, invoice_number, guest_account_id, guest_access_token_hash,
+                    amount, payment_status, booking_status, payment_provider,
+                    cancellation_status,
+                    provider_txn_id, manual_review_reason,
+                    (payment_expires_at <= UTC_TIMESTAMP()) AS hold_expired
+             FROM room_bookings
+             WHERE invoice_number = ? FOR UPDATE'
         );
-        $lock->execute([$invoice, (int)$guest['id']]);
+        $lock->execute([$invoice]);
         $lockedBooking = $lock->fetch();
-        if (is_array($lockedBooking) && $lockedBooking['payment_status'] === 'pending') {
-            if ($transactionStatus === 'SUCCESS') {
-                $pdo->prepare(
-                    "UPDATE room_bookings SET payment_status = 'paid', booking_status = 'confirmed',
-                     provider_txn_id = COALESCE(?, provider_txn_id), paid_at = COALESCE(paid_at, UTC_TIMESTAMP())
-                     WHERE id = ? AND payment_status = 'pending'"
-                )->execute([$transactionId, $lockedBooking['id']]);
-            } elseif ($transactionStatus === 'REFUNDED') {
-                $pdo->prepare(
-                    "UPDATE room_bookings SET payment_status = 'refunded', booking_status = 'cancelled'
-                     WHERE id = ? AND payment_status = 'pending'"
-                )->execute([$lockedBooking['id']]);
-            } else {
-                $paymentStatus = $transactionStatus === 'EXPIRED' ? 'expired' : 'failed';
-                $pdo->prepare(
-                    "UPDATE room_bookings SET payment_status = ?, booking_status = 'cancelled'
-                     WHERE id = ? AND payment_status = 'pending'"
-                )->execute([$paymentStatus, $lockedBooking['id']]);
+        if (is_array($lockedBooking)
+            && (($lockedBooking['guest_account_id'] !== null && $guest !== null
+                 && (int)$lockedBooking['guest_account_id'] === (int)$guest['id'])
+                || ($lockedBooking['guest_account_id'] === null
+                    && maxone_room_booking_access_matches($lockedBooking, $accessToken)))) {
+            $fingerprint = maxone_room_payment_event_fingerprint(
+                $invoice,
+                $transactionStatus,
+                $transactionId,
+                (int)$booking['amount']
+            );
+            $eventCheck = $pdo->prepare('SELECT id FROM room_payment_events WHERE event_fingerprint=?');
+            $eventCheck->execute([$fingerprint]);
+            if ($eventCheck->fetchColumn() === false) {
+                $transition = maxone_room_payment_transition(
+                    $lockedBooking,
+                    $transactionStatus,
+                    $transactionId,
+                    (bool)$lockedBooking['hold_expired']
+                );
+                $event = $pdo->prepare(
+                    'INSERT INTO room_payment_events
+                     (room_booking_id, invoice_number, event_fingerprint, provider_status,
+                      provider_transaction_id, amount, event_outcome, received_at)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())'
+                );
+                $event->execute([
+                    $lockedBooking['id'],
+                    $invoice,
+                    $fingerprint,
+                    $transactionStatus,
+                    $transactionId,
+                    (int)$booking['amount'],
+                    $transition['outcome'],
+                ]);
+                $update = $pdo->prepare(
+                    'UPDATE room_bookings
+                     SET payment_status=?, booking_status=?, provider_txn_id=?, manual_review_reason=?,
+                         provider_reconciled_at=CASE WHEN ?=1 THEN COALESCE(provider_reconciled_at, UTC_TIMESTAMP())
+                                                     ELSE provider_reconciled_at END,
+                         paid_at=CASE WHEN ? = 1 THEN COALESCE(paid_at, UTC_TIMESTAMP()) ELSE paid_at END
+                     WHERE id=?'
+                );
+                $update->execute([
+                    $transition['payment_status'],
+                    $transition['booking_status'],
+                    $transition['provider_txn_id'],
+                    $transition['manual_review_reason'],
+                    in_array($transactionStatus, ['SUCCESS', 'EXPIRED', 'VOIDED', 'REFUNDED'], true) ? 1 : 0,
+                    $transition['payment_status'] === 'paid' ? 1 : 0,
+                    $lockedBooking['id'],
+                ]);
             }
         }
         $pdo->commit();
@@ -180,19 +260,22 @@ if (in_array($transactionStatus, ['SUCCESS', 'FAILED', 'EXPIRED', 'VOIDED', 'REF
 }
 
 $refresh = $pdo->prepare(
-    'SELECT payment_status, booking_status FROM room_bookings
-     WHERE invoice_number = ? AND guest_account_id = ?'
+    'SELECT payment_status, booking_status, cancellation_status, guest_account_id
+     FROM room_bookings WHERE invoice_number = ?'
 );
-$refresh->execute([$invoice, (int)$guest['id']]);
+$refresh->execute([$invoice]);
 $updatedBooking = $refresh->fetch();
 if (!is_array($updatedBooking)) {
     room_booking_status_response(404, ['ok' => false, 'code' => 'booking_not_found']);
 }
+$confirmationEmail = room_booking_status_confirmation_email($pdo, $updatedBooking, $invoice);
 room_booking_status_response(200, [
     'ok' => true,
     'payment_status' => $updatedBooking['payment_status'],
     'booking_status' => $updatedBooking['booking_status'],
+    'cancellation_status' => $updatedBooking['cancellation_status'],
+    'confirmation_email' => $confirmationEmail,
     'bill_url' => $updatedBooking['payment_status'] === 'paid' && $updatedBooking['booking_status'] === 'confirmed'
-        ? 'room-booking-bill.php?invoice=' . rawurlencode($invoice)
+        ? maxone_room_booking_bill_url($invoice, $statusUrlToken)
         : null,
 ]);

@@ -4,8 +4,10 @@ declare(strict_types=1);
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/includes/guest-auth.php';
 require_once __DIR__ . '/includes/room-booking.php';
+require_once __DIR__ . '/includes/room-booking-access.php';
 guest_auth_no_store();
-$guest = guest_auth_require_user($pdo);
+$guest = guest_auth_current_user($pdo);
+header('Referrer-Policy: no-referrer');
 
 $invoice = trim((string)($_GET['invoice'] ?? ''));
 if (!preg_match('/^ROOM[0-9]{6}[0-9A-F]{12}$/', $invoice)) {
@@ -13,25 +15,35 @@ if (!preg_match('/^ROOM[0-9]{6}[0-9A-F]{12}$/', $invoice)) {
     exit('Nomor reservasi tidak valid.');
 }
 $statement = $pdo->prepare(
-    "SELECT b.invoice_number, b.room_name_snapshot, b.checkin, b.checkout, b.room_count, b.guests,
+    "SELECT b.invoice_number, b.room_name_snapshot, b.checkin, b.checkout, b.room_count, b.guests, b.adults, b.children,
             b.room_preference, b.bed_preference, b.extra_bed, b.extra_bed_rate, b.special_requests,
-            b.include_breakfast, b.breakfast_rate, b.transport_addon, b.transport_rate,
-            b.transport_capacity, b.transport_pickup_name, b.transport_pickup_address, b.transport_pickup_time, b.transport_maps_pin,
+            b.include_breakfast, b.breakfast_rate, b.breakfast_guest_count,
+            b.transport_addon, b.transport_vehicle, b.transport_rate,
+            b.transport_capacity, b.transport_pickup_name, b.transport_pickup_whatsapp, b.transport_pickup_address, b.transport_pickup_time, b.transport_maps_pin,
+            b.special_greetings_json,
             b.promo_code_snapshot, b.promo_discount_amount, b.amount,
             b.currency, b.payment_status, b.booking_status, b.payment_provider, b.provider_txn_id,
             b.paid_at, b.created_at, b.price_per_night, p.title AS current_room_name,
-            g.full_name, g.email, g.phone
+            b.guest_account_id, b.guest_access_token_hash,
+            COALESCE(NULLIF(b.guest_name_snapshot, ''), g.full_name) AS full_name,
+            COALESCE(NULLIF(b.guest_email_snapshot, ''), g.email) AS email,
+            COALESCE(NULLIF(b.guest_phone_snapshot, ''), g.phone) AS phone
      FROM room_bookings b
-     JOIN guest_accounts g ON g.id = b.guest_account_id
+     LEFT JOIN guest_accounts g ON g.id = b.guest_account_id
      LEFT JOIN promos p ON p.id = b.room_type_id
-     WHERE b.invoice_number = ? AND b.guest_account_id = ?"
+     WHERE b.invoice_number = ?"
 );
-$statement->execute([$invoice, (int)$guest['id']]);
+$statement->execute([$invoice]);
 $booking = $statement->fetch();
-if (!is_array($booking)) {
+if (!is_array($booking)
+    || ($booking['guest_account_id'] !== null
+        && ($guest === null || (int)$booking['guest_account_id'] !== (int)$guest['id']))
+    || ($booking['guest_account_id'] === null
+        && !maxone_room_booking_access_matches($booking, is_string($_GET['access'] ?? null) ? $_GET['access'] : ''))) {
     http_response_code(404);
     exit('Tagihan tidak ditemukan.');
 }
+$accessToken = $booking['guest_account_id'] === null ? (string)$_GET['access'] : null;
 $hotelStatement = $pdo->query(
     'SELECT hotel_name, city, address, phone, landline, email, logo FROM settings WHERE id = 1'
 );
@@ -56,9 +68,13 @@ $nights = (int)(new DateTimeImmutable($booking['checkout']))->diff(new DateTimeI
 $roomName = (string)($booking['room_name_snapshot'] ?: $booking['current_room_name'] ?: 'Kamar');
 $unitPrice = (int)$booking['price_per_night'];
 $roomAmount = $unitPrice * $nights * (int)$booking['room_count'];
-$breakfastAmount = (int)$booking['include_breakfast'] * (int)$booking['breakfast_rate'] * $nights * (int)$booking['guests'];
+$breakfastGuestCount = max(0, (int)$booking['breakfast_guest_count']);
+$breakfastAmount = (int)$booking['include_breakfast'] * (int)$booking['breakfast_rate'] * $nights * $breakfastGuestCount;
 $extraBedAmount = (int)$booking['extra_bed'] * (int)$booking['extra_bed_rate'] * $nights * (int)$booking['room_count'];
 $transportAmount = (int)$booking['transport_addon'] * (int)$booking['transport_rate'];
+$specialGreetings = maxone_room_booking_decode_special_greetings_snapshot(
+    is_string($booking['special_greetings_json'] ?? null) ? $booking['special_greetings_json'] : null
+);
 $promoDiscountAmount = (int)$booking['promo_discount_amount'];
 $checkinDisplay = (new DateTimeImmutable($booking['checkin']))->format('d/m/Y');
 $checkoutDisplay = (new DateTimeImmutable($booking['checkout']))->format('d/m/Y');
@@ -127,15 +143,21 @@ include __DIR__ . '/includes/guest-page-header.php';
         <div><dt>Tanggal menginap</dt><dd><?=h($checkinDisplay)?> – <?=h($checkoutDisplay)?> · <?=h($nights)?> malam</dd></div>
         <div><dt>Jumlah kamar</dt><dd><?=h($booking['room_count'])?></dd></div>
         <div><dt>Jumlah tamu</dt><dd><?=h($booking['guests'])?></dd></div>
-        <div><dt>Pilihan bed</dt><dd><?=h(maxone_room_bed_preference_label($booking['bed_preference'] !== null ? (string)$booking['bed_preference'] : null))?></dd></div>
-        <div><dt>Extra bed</dt><dd><?=$booking['extra_bed'] ? 'Ya' : 'Tidak'?></dd></div>
-        <div><dt>Preferensi kamar</dt><dd><?=$booking['room_preference'] === 'smoking' ? 'Smoking' : 'Non-Smoking'?></dd></div>
+        <div><dt>Dewasa dan anak</dt><dd><?=h($booking['adults'])?> dewasa · <?=h($booking['children'])?> anak</dd></div>
+        <?php if ($booking['bed_preference'] !== null): ?><div><dt>Pilihan bed</dt><dd><?=h(maxone_room_bed_preference_label((string)$booking['bed_preference']))?></dd></div><?php endif; ?>
+        <?php if ($booking['extra_bed']): ?><div><dt>Extra bed</dt><dd>Ya</dd></div><?php endif; ?>
+        <?php if ($booking['room_preference'] === 'smoking'): ?><div><dt>Preferensi kamar</dt><dd>Smoking</dd></div><?php endif; ?>
         <?php if ((int)$booking['transport_addon'] === 1 && $hasTransportPickupDetails): ?>
+          <?php if (!empty($booking['transport_vehicle'])): ?><div><dt>Kendaraan</dt><dd><?=h(ucfirst((string)$booking['transport_vehicle']))?></dd></div><?php endif; ?>
           <div><dt>Nama penjemputan</dt><dd><?=h($booking['transport_pickup_name'])?></dd></div>
-          <?php if ((int)($booking['transport_capacity'] ?? 0) > 0): ?><div><dt>Kapasitas mobil</dt><dd>Maks. <?=(int)$booking['transport_capacity']?> orang</dd></div><?php endif; ?>
+          <?php if (!empty($booking['transport_pickup_whatsapp'])): ?><div><dt>WhatsApp penjemputan</dt><dd><?=h($booking['transport_pickup_whatsapp'])?></dd></div><?php endif; ?>
+          <?php if ((int)($booking['transport_capacity'] ?? 0) > 0): ?><div><dt>Kapasitas mobil</dt><dd>Maks. <?=(int)$booking['transport_capacity']?> orang<?=in_array((int)$booking['transport_capacity'],[4,13],true)?' dengan koper':' tanpa koper'?></dd></div><?php endif; ?>
           <div><dt>Tanggal dan jam penjemputan</dt><dd><?=h($checkinDisplay)?> · <?=h(substr((string)$booking['transport_pickup_time'], 0, 5))?></dd></div>
           <div><dt>Alamat penjemputan</dt><dd><?=nl2br(h($booking['transport_pickup_address']))?></dd></div>
           <div><dt>Pin lokasi</dt><dd><a href="<?=h($booking['transport_maps_pin'])?>" target="_blank" rel="noopener">Buka lokasi penjemputan di Google Maps</a></dd></div>
+        <?php endif; ?>
+        <?php if ($specialGreetings !== []): ?>
+          <div><dt>Special Greetings</dt><dd><?=implode(' · ', array_map(static fn(array $option): string => h($option['name']) . (trim((string)($option['note'] ?? '')) !== '' ? ' — Catatan: ' . h($option['note']) : ''), $specialGreetings))?></dd></div>
         <?php endif; ?>
         <?php if ($booking['special_requests']): ?><div><dt>Permintaan khusus</dt><dd><?=nl2br(h($booking['special_requests']))?></dd></div><?php endif; ?>
       </dl>
@@ -154,7 +176,7 @@ include __DIR__ . '/includes/guest-page-header.php';
           <?php if ((int)$booking['include_breakfast'] === 1): ?>
             <tr>
               <td>Include Breakfast</td>
-              <td>Rp <?=number_format((int)$booking['breakfast_rate'], 0, ',', '.')?> / tamu / malam × <?=h($booking['guests'])?> tamu × <?=h($nights)?> malam</td>
+              <td>Rp <?=number_format((int)$booking['breakfast_rate'], 0, ',', '.')?> / porsi / malam × <?=h($breakfastGuestCount)?> porsi × <?=h($nights)?> malam</td>
               <td class="room-document-number">Rp <?=number_format($breakfastAmount, 0, ',', '.')?></td>
             </tr>
           <?php else: ?>
@@ -173,8 +195,8 @@ include __DIR__ . '/includes/guest-page-header.php';
           <?php endif; ?>
           <?php if ((int)$booking['transport_addon'] === 1): ?>
             <tr>
-              <td><?=$hasTransportPickupDetails ? 'Penjemputan satu arah ke hotel' : 'Antar-jemput pulang-pergi'?></td>
-              <td><?=$hasTransportPickupDetails ? 'Surabaya · '.h($checkinDisplay).' pukul '.h(substr((string)$booking['transport_pickup_time'], 0, 5)) : 'Satu kali per booking'?></td>
+              <td><?=$hasTransportPickupDetails ? 'Penjemputan '.h(ucfirst((string)($booking['transport_vehicle'] ?? 'kendaraan lama'))) : 'Antar-jemput pulang-pergi'?></td>
+              <td><?=$hasTransportPickupDetails ? 'Surabaya · '.h($checkinDisplay).' pukul '.h(substr((string)$booking['transport_pickup_time'], 0, 5)).' · maks. '.h((string)$booking['transport_capacity']).' orang'.(in_array((int)$booking['transport_capacity'],[4,13],true)?' dengan koper':' tanpa koper') : 'Satu kali per booking'?></td>
               <td class="room-document-number">Rp <?=number_format($transportAmount, 0, ',', '.')?></td>
             </tr>
           <?php else: ?>
@@ -184,6 +206,13 @@ include __DIR__ . '/includes/guest-page-header.php';
               <td class="room-document-number">Rp 0</td>
             </tr>
           <?php endif; ?>
+          <?php foreach ($specialGreetings as $option): ?>
+            <tr>
+              <td>Special Greetings · <?=h($option['name'])?></td>
+              <td>Rp <?=number_format($option['price'], 0, ',', '.')?> / kamar × <?=h($option['quantity'])?> kamar<?=trim((string)($option['note'] ?? '')) !== '' ? '<br>Catatan: ' . h($option['note']) : ''?></td>
+              <td class="room-document-number">Rp <?=number_format($option['amount'], 0, ',', '.')?></td>
+            </tr>
+          <?php endforeach; ?>
           <?php if ($promoDiscountAmount > 0): ?>
             <tr>
               <td>Diskon promo <?=h($booking['promo_code_snapshot'])?></td>
@@ -219,7 +248,7 @@ include __DIR__ . '/includes/guest-page-header.php';
   <?php endif; ?>
   <div class="room-document-actions">
     <?php if ($isPaid): ?><button class="button" type="button" onclick="window.print()">Download / Cetak Bukti Booking (PDF)</button><small class="room-document-print-help">Di dialog cetak browser, pilih “Save as PDF” atau “Simpan sebagai PDF” untuk menyimpan voucher sebagai PDF.</small><?php endif; ?>
-    <a href="guest-profile.php">Kembali ke riwayat reservasi</a>
+    <?php if ($guest !== null): ?><a href="guest-profile.php#guest-bookings">Kembali ke Profil Anda &gt; Booking</a><?php else: ?><a href="index.php#booking">Kembali ke website</a><?php endif; ?>
   </div>
 </section>
 <?php include __DIR__ . '/includes/guest-page-footer.php'; ?>

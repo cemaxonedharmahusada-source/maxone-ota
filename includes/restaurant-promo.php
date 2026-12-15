@@ -91,7 +91,7 @@ function maxone_restaurant_apply_promo(
     }
 
     $query = $pdo->prepare(
-        'SELECT id, code, promo_type, audience, discount_type, discount_value, maximum_discount_amount,
+        'SELECT id, code, promo_type, audience, discount_type, discount_value,
                 valid_from, valid_until, minimum_transaction_amount, total_quota, per_account_limit
          FROM promo_codes
          WHERE code=? AND applies_to=\'restaurant\' AND is_active=1'
@@ -124,6 +124,13 @@ function maxone_restaurant_apply_promo(
         if ($guestAccountId === null || $guestAccountId < 1) {
             throw new RestaurantPromoUnavailableException('Masuk ke akun tamu untuk menggunakan voucher ini.', 'account_required');
         }
+        if ($promo['audience'] === 'assigned_users'
+            && !maxone_guest_voucher_is_assigned($pdo, (int)$promo['id'], $guestAccountId)) {
+            throw new RestaurantPromoUnavailableException(
+                'Voucher ini tidak diberikan kepada akun Anda.',
+                'voucher_not_assigned'
+            );
+        }
         $claimQuery = $pdo->prepare(
             'SELECT redeemed_restaurant_order_id FROM promo_claims WHERE promo_code_id=? AND guest_account_id=?'
             . ($pdo->inTransaction() ? ' FOR UPDATE' : '')
@@ -154,7 +161,29 @@ function maxone_restaurant_apply_promo(
                 throw new RestaurantPromoUnavailableException('Voucher ini sudah digunakan atau sedang dipesan.', 'voucher_already_redeemed');
             }
         }
-    } elseif ($promo['promo_type'] !== 'promo_code') {
+    } elseif ($promo['promo_type'] === 'promo_code') {
+        if ($promo['audience'] === 'assigned_users') {
+            if ($guestAccountId === null || $guestAccountId < 1) {
+                throw new RestaurantPromoUnavailableException('Masuk ke akun tamu untuk menggunakan kode promo ini.', 'account_required');
+            }
+            if (!maxone_guest_voucher_is_assigned($pdo, (int)$promo['id'], $guestAccountId)) {
+                throw new RestaurantPromoUnavailableException(
+                    'Kode promo ini tidak diberikan kepada akun Anda.',
+                    'voucher_not_assigned'
+                );
+            }
+        } elseif ($promo['audience'] === 'new_users') {
+            if ($guestAccountId === null || $guestAccountId < 1) {
+                throw new RestaurantPromoUnavailableException('Masuk ke akun tamu untuk menggunakan kode promo ini.', 'account_required');
+            }
+            if (!maxone_room_booking_guest_is_new($pdo, $guestAccountId)) {
+                throw new RestaurantPromoUnavailableException(
+                    'Kode promo ini hanya tersedia untuk akun yang dibuat dalam 30 hari terakhir.',
+                    'new_user_only'
+                );
+            }
+        }
+    } else {
         throw new RestaurantPromoUnavailableException('Jenis promo tidak valid.');
     }
 
@@ -187,9 +216,6 @@ function maxone_restaurant_apply_promo(
     $discountValue = (int)$promo['discount_value'];
     if ($discountType === 'percent' && $discountValue >= 1 && $discountValue <= 100) {
         $discountAmount = intdiv($subtotal * $discountValue, 100);
-        if ($promo['maximum_discount_amount'] !== null) {
-            $discountAmount = min($discountAmount, (int)$promo['maximum_discount_amount']);
-        }
     } elseif ($discountType === 'fixed' && $discountValue > 0) {
         $discountAmount = min($subtotal, $discountValue);
     } else {
