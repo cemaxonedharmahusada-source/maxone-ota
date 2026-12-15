@@ -2,6 +2,8 @@
 
 Panduan ini untuk menyiapkan salinan uji (staging) melalui hPanel Hostinger. Nama menu bisa sedikit berbeda menurut paket atau versi hPanel. Staging harus memakai database dan kredensial pembayaran yang terpisah dari situs produksi.
 
+**Paket tidak dapat langsung terhubung ke MySQL tanpa konfigurasi.** Hostinger membuat nama database, pengguna, host, dan kata sandi yang berbeda untuk setiap akun. ZIP tidak menyimpan kata sandi tersebut. Minimal, buat database dan pengguna di hPanel, impor file `database.hostinger.sql`, lalu isi `.env` dengan kredensial dari hPanel.
+
 ## Sebelum mulai
 
 - Siapkan domain yang sudah diarahkan ke Hostinger. Disarankan memakai subdomain seperti `staging.domainanda.com`.
@@ -57,14 +59,14 @@ Pertahankan `.htaccess`; file ini membantu melindungi file konfigurasi dan data 
 
 ## 5. Impor struktur database
 
-Untuk database staging yang baru:
+Untuk database staging yang baru dan masih kosong:
 
 1. Ekstrak ZIP juga di komputer Anda.
 2. Di phpMyAdmin, pilih database staging yang baru dibuat, lalu buka tab **Import**.
-3. Pilih file `database.sql` dari hasil ekstraksi lokal, lalu jalankan impor.
+3. Pilih file **`database.hostinger.sql`** dari hasil ekstraksi lokal, lalu jalankan impor. File ini tidak menjalankan `CREATE DATABASE` atau `USE maxone_ota`; impor akan memakai database yang sedang dipilih di phpMyAdmin.
 4. Pastikan phpMyAdmin menyatakan impor selesai tanpa error.
 
-Langkah ini untuk database kosong yang baru. Jangan impor `database.sql` ke database produksi atau database staging berisi data yang ingin dipertahankan. Untuk database lama, backup terlebih dahulu dan jalankan hanya migrasi yang memang belum diterapkan.
+Jangan impor ke database produksi atau database staging berisi data yang ingin dipertahankan. Jangan gunakan `database.sql` langsung untuk impor Hostinger: file itu ditujukan untuk setup lokal dan memilih database `maxone_ota`. Jika database staging sudah pernah diimpor sebagian, periksa tabelnya dahulu dan jangan mengimpor ulang secara acak.
 
 ## 6. Buat file `.env`
 
