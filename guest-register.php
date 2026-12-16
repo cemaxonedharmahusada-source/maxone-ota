@@ -176,7 +176,7 @@ $guestUseEmailOtpResend = $stage === 'otp';
 $guestPageTitle = guest_auth_translate('title_register');
 include __DIR__ . '/includes/guest-page-header.php';
 ?>
-<section class="guest-account-card" aria-labelledby="guestRegisterTitle">
+<section class="guest-account-card" aria-labelledby="guestRegisterTitle" <?php if ($stage === 'verified'): ?>data-guest-email-verified<?php endif; ?>>
   <h1 id="guestRegisterTitle"><?=h(guest_auth_translate('register_heading'))?></h1>
   <?php if ($success !== ''): ?><p class="guest-account-message guest-account-success" role="status"><?=h($success)?></p><?php endif; ?>
   <?php if ($error !== ''): ?><p class="guest-account-message" role="alert"><?=h($error)?></p><?php endif; ?>

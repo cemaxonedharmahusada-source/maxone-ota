@@ -42,6 +42,7 @@ $pdo->exec(
         (5,'verified@example.com','Guest Five','+62 81234567894','2026-01-01 00:00:00',NULL)"
 );
 
+$otpIssuedAt = time();
 $code = guest_auth_create_email_otp($pdo, 1);
 guest_email_verification_assert(is_string($code) && preg_match('/^[0-9]{6}$/D', $code) === 1, 'A six-digit email OTP should be issued.');
 $storedCode = $pdo->query('SELECT email_verification_code_hash FROM guest_accounts WHERE id=1')->fetchColumn();
@@ -49,9 +50,25 @@ guest_email_verification_assert(
     is_string($storedCode) && password_verify($code, $storedCode),
     'Only a password hash of the low-entropy OTP should be stored.'
 );
+$expiryValue = $pdo->query('SELECT email_verification_code_expires_at FROM guest_accounts WHERE id=1')->fetchColumn();
+$expiryRemaining = strtotime((string)$expiryValue . ' UTC') - $otpIssuedAt;
+guest_email_verification_assert(
+    $expiryRemaining >= 179 && $expiryRemaining <= 180,
+    'Email OTPs should expire three minutes after issuance.'
+);
 $resendWait = guest_auth_email_otp_resend_wait($pdo, 1);
-guest_email_verification_assert($resendWait > 0 && $resendWait <= 60, 'The resend cooldown should expose its remaining time.');
+guest_email_verification_assert($resendWait > 0 && $resendWait <= 180, 'The resend cooldown should expose its remaining time.');
 guest_email_verification_assert(guest_auth_create_email_otp($pdo, 1) === null, 'Email OTP resends should be throttled during the cooldown.');
+$_SESSION['site_lang'] = 'id';
+$emailContent = guest_auth_email_otp_content('123456');
+guest_email_verification_assert(
+    str_contains($emailContent['html'], '123456')
+        && str_contains($emailContent['html'], '3 menit')
+        && str_contains($emailContent['html'], '<table role="presentation"')
+        && str_contains($emailContent['plain'], '3 menit'),
+    'OTP emails should provide a styled HTML message and a three-minute plain-text fallback.'
+);
+unset($_SESSION['site_lang']);
 guest_email_verification_assert(
     guest_auth_verify_email_otp($pdo, 'guest@example.com', $code === '999999' ? '000000' : '999999') === 'invalid',
     'An incorrect email OTP should be rejected.'
@@ -74,6 +91,26 @@ $pdo->prepare(
 guest_email_verification_assert(
     guest_auth_verify_email_otp($pdo, 'expired@example.com', $expiredCode) === 'expired',
     'Expired email OTPs should be rejected.'
+);
+$legacySentAt = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('-4 minutes')->format('Y-m-d H:i:s');
+$legacyExpiry = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('+6 minutes')->format('Y-m-d H:i:s');
+$pdo->prepare(
+    'UPDATE guest_accounts SET email_verification_code_hash=?, email_verification_code_sent_at=?,
+        email_verification_code_expires_at=? WHERE id=2'
+)->execute([password_hash($expiredCode, PASSWORD_DEFAULT), $legacySentAt, $legacyExpiry]);
+guest_email_verification_assert(
+    guest_auth_verify_email_otp($pdo, 'expired@example.com', $expiredCode) === 'expired',
+    'Previously issued ten-minute OTPs should not remain valid beyond the new three-minute limit.'
+);
+$oldSentAt = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('-181 seconds')->format('Y-m-d H:i:s');
+$pdo->prepare('UPDATE guest_accounts SET email_verification_code_sent_at=? WHERE id=2')->execute([$oldSentAt]);
+guest_email_verification_assert(
+    guest_auth_email_otp_resend_wait($pdo, 2) === 0,
+    'The resend cooldown should end after three minutes.'
+);
+guest_email_verification_assert(
+    is_string(guest_auth_create_email_otp($pdo, 2)),
+    'A new email OTP should be allowed after the three-minute resend cooldown.'
 );
 
 $attemptCode = guest_auth_create_email_otp($pdo, 3);

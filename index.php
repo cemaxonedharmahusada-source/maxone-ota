@@ -983,5 +983,5 @@ $titleSuffix=['id'=>'Reservasi Resmi','en'=>'Official Booking','zh'=>'官方预�
 <div id="google_translate_element" class="google-translate-widget" aria-hidden="true"></div>
 <script src="assets/js/google-translate-widget.js?v=<?=filemtime(__DIR__.'/assets/js/google-translate-widget.js')?>"></script>
 <?php endif;?>
-<script>window.HOTEL_WA = <?=json_encode($wa)?>;window.SITE_LANG=<?=json_encode($lang)?>;</script><script src="assets/js/password-toggle.js?v=<?=filemtime(__DIR__.'/assets/js/password-toggle.js')?>" defer></script><script src="assets/app.js?v=<?=filemtime(__DIR__.'/assets/app.js')?>"></script>
+<script>window.HOTEL_WA = <?=json_encode($wa)?>;window.SITE_LANG=<?=json_encode($lang)?>;</script><script src="assets/js/password-toggle.js?v=<?=filemtime(__DIR__.'/assets/js/password-toggle.js')?>" defer></script><script src="assets/js/email-otp-resend.js?v=<?=filemtime(__DIR__.'/assets/js/email-otp-resend.js')?>"></script><script src="assets/app.js?v=<?=filemtime(__DIR__.'/assets/app.js')?>"></script>
 </body></html>

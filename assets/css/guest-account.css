@@ -43,6 +43,7 @@
 .guest-account-form .button{width:100%;min-height:46px;margin-top:3px}
 .guest-account-message{margin:0 0 16px;padding:11px 13px;border:1px solid #f1c7c7;border-radius:10px;background:#fff1f1;color:#8e2d2d;font-size:12px;line-height:1.5}
 .guest-account-success{border-color:#b9ddcd;background:#edf8f1;color:#286247}
+.guest-email-otp-resend-button:disabled{opacity:.5;filter:grayscale(.2);cursor:not-allowed}
 .guest-account-links{margin:18px 0 0;color:var(--muted);font-size:12px;text-align:center}
 .guest-account-links a,.guest-account-card a{color:var(--brand-blue-deep);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .guest-profile-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:24px}

@@ -27,7 +27,7 @@ function guest_auth_translate(string $key): string
         'register_link' => ['Daftar di sini', 'Create an account', '创建账户'],
         'register_heading' => ['Buat akun', 'Create an account', '创建账户'],
         'verification_heading' => ['Verifikasi email', 'Verify your email', '验证电子邮箱'],
-        'verification_intro' => ['Masukkan kode OTP 6 digit yang dikirim ke email Anda. Kode berlaku selama 10 menit.', 'Enter the 6-digit OTP sent to your email. It expires in 10 minutes.', '请输入发送到邮箱的 6 位验证码，有效期为 10 分钟。'],
+        'verification_intro' => ['Masukkan kode OTP 6 digit yang dikirim ke email Anda. Kode berlaku selama 3 menit.', 'Enter the 6-digit OTP sent to your email. It expires in 3 minutes.', '请输入发送到邮箱的 6 位验证码，有效期为 3 分钟。'],
         'verification_legacy_intro' => ['Anda membuka tautan verifikasi email yang masih berlaku. Konfirmasikan untuk mengaktifkan akun.', 'You opened a valid legacy email verification link. Confirm it to activate your account.', '您打开了仍有效的旧版邮箱验证链接，请确认以激活账户。'],
         'verification_confirm' => ['Verifikasi email', 'Verify email', '验证邮箱'],
         'verification_code' => ['Kode OTP 6 digit', '6-digit OTP', '6 位验证码'],
@@ -438,7 +438,7 @@ function guest_auth_create_email_otp(PDO $pdo, int $guestId): ?string
     }
 
     $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
-    $cutoff = $now->modify('-60 seconds');
+    $cutoff = $now->modify('-180 seconds');
     $windowStart = $account['email_verification_send_window_started_at'] ?? null;
     $sendCount = (int)($account['email_verification_send_count'] ?? 0);
     if (is_string($windowStart) && $windowStart !== '') {
@@ -482,7 +482,7 @@ function guest_auth_create_email_otp(PDO $pdo, int $guestId): ?string
     );
     $statement->execute([
         $codeHash,
-        $now->modify('+10 minutes')->format('Y-m-d H:i:s'),
+        $now->modify('+3 minutes')->format('Y-m-d H:i:s'),
         $nowValue,
         $now->modify('-24 hours')->format('Y-m-d H:i:s'),
         $now->modify('-24 hours')->format('Y-m-d H:i:s'),
@@ -516,7 +516,7 @@ function guest_auth_email_otp_resend_wait(PDO $pdo, int $guestId): int
         if ($lastSent === false) {
             throw new RuntimeException('Waktu kirim kode verifikasi email tersimpan tidak valid.');
         }
-        $waitSeconds = max($waitSeconds, 60 - ($now->getTimestamp() - $lastSent->getTimestamp()));
+        $waitSeconds = max($waitSeconds, 180 - ($now->getTimestamp() - $lastSent->getTimestamp()));
     }
 
     $windowStart = $account['email_verification_send_window_started_at'] ?? null;
@@ -545,7 +545,8 @@ function guest_auth_verify_email_otp(PDO $pdo, string $email, string $code): str
 
     $accountQuery = $pdo->prepare(
         'SELECT id, email_verified_at, email_verification_code_hash,
-                email_verification_code_expires_at, email_verification_attempts
+                email_verification_code_expires_at, email_verification_code_sent_at,
+                email_verification_attempts
          FROM guest_accounts WHERE email=? LIMIT 1'
     );
     $accountQuery->execute([$email]);
@@ -558,11 +559,17 @@ function guest_auth_verify_email_otp(PDO $pdo, string $email, string $code): str
     }
     $codeHash = $account['email_verification_code_hash'] ?? null;
     $expiresAt = $account['email_verification_code_expires_at'] ?? null;
-    if (!is_string($codeHash) || !is_string($expiresAt)) {
+    $sentAt = $account['email_verification_code_sent_at'] ?? null;
+    if (!is_string($codeHash) || !is_string($expiresAt) || !is_string($sentAt)) {
         return 'expired';
     }
     $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
-    if ($expiresAt <= $now) {
+    $sentDate = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $sentAt, new DateTimeZone('UTC'));
+    if ($sentDate === false) {
+        throw new RuntimeException('Waktu kirim kode verifikasi email tersimpan tidak valid.');
+    }
+    $maximumExpiry = $sentDate->modify('+3 minutes')->format('Y-m-d H:i:s');
+    if (min($expiresAt, $maximumExpiry) <= $now) {
         $pdo->prepare(
             'UPDATE guest_accounts SET email_verification_code_hash=NULL,
                 email_verification_code_expires_at=NULL, email_verification_attempts=0
@@ -611,34 +618,107 @@ function guest_auth_verify_email_otp(PDO $pdo, string $email, string $code): str
     return $verifiedAt !== false && $verifiedAt !== null ? 'already_verified' : 'expired';
 }
 
-function guest_auth_send_email_otp(PDO $pdo, string $email, string $code): void
+function guest_auth_email_otp_content(string $code): array
 {
     if (preg_match('/^[0-9]{6}$/D', $code) !== 1) {
         throw new InvalidArgumentException('Email verification code must contain six digits.');
     }
-    require_once __DIR__ . '/smtp-mailer.php';
     $messages = [
         'id' => [
             'subject' => 'Kode OTP akun MAXONE',
-            'message' => 'Kode konfirmasi pendaftaran MAXONE Anda adalah: ' . $code
-                . "\n\nKode berlaku selama 10 menit. Jangan bagikan kode ini kepada siapa pun."
-                . "\n\nJika Anda tidak membuat akun ini, abaikan email ini.",
+            'preheader' => 'Kode verifikasi email akun MAXONE Anda.',
+            'eyebrow' => 'VERIFIKASI AKUN',
+            'title' => 'Verifikasi email Anda',
+            'intro' => 'Gunakan kode berikut untuk melanjutkan verifikasi email akun MAXONE Anda.',
+            'code_label' => 'KODE OTP',
+            'expiry' => 'Kode ini berlaku selama 3 menit sejak dikirim.',
+            'security' => 'Demi keamanan, jangan bagikan kode ini kepada siapa pun.',
+            'ignore' => 'Jika Anda tidak meminta kode ini, abaikan email ini.',
+            'footer' => 'Email otomatis dari MAXONE Hotel Dharmahusada. Mohon jangan membalas email ini.',
         ],
         'en' => [
             'subject' => 'Your MAXONE account verification code',
-            'message' => 'Your MAXONE registration confirmation code is: ' . $code
-                . "\n\nThis code expires in 10 minutes. Do not share it with anyone."
-                . "\n\nIf you did not create this account, you can ignore this email.",
+            'preheader' => 'Your MAXONE account email verification code.',
+            'eyebrow' => 'ACCOUNT VERIFICATION',
+            'title' => 'Verify your email',
+            'intro' => 'Use the following code to continue verifying your MAXONE account email.',
+            'code_label' => 'ONE-TIME CODE',
+            'expiry' => 'This code is valid for 3 minutes after it is sent.',
+            'security' => 'For your security, do not share this code with anyone.',
+            'ignore' => 'If you did not request this code, you can ignore this email.',
+            'footer' => 'Automated email from MAXONE Hotel Dharmahusada. Please do not reply.',
         ],
         'zh' => [
             'subject' => 'MAXONE 账户验证码',
-            'message' => '您的 MAXONE 注册确认码为：' . $code
-                . "\n\n验证码将在 10 分钟后失效。请勿与任何人分享。"
-                . "\n\n如果您没有创建此账户，请忽略此邮件。",
+            'preheader' => '您的 MAXONE 账户邮箱验证码。',
+            'eyebrow' => '账户验证',
+            'title' => '验证您的邮箱',
+            'intro' => '请使用以下验证码继续验证您的 MAXONE 账户邮箱。',
+            'code_label' => '一次性验证码',
+            'expiry' => '验证码自发送起 3 分钟内有效。',
+            'security' => '为了您的账户安全，请勿与任何人分享此验证码。',
+            'ignore' => '如果您没有请求此验证码，请忽略此邮件。',
+            'footer' => 'MAXONE Dharmahusada 酒店自动发送的邮件，请勿直接回复。',
         ],
     ];
     $copy = $messages[guest_auth_language()];
-    maxone_smtp_send($pdo, $email, $copy['subject'], $copy['message']);
+    $escape = static fn(string $value): string => htmlspecialchars(
+        $value,
+        ENT_QUOTES | ENT_SUBSTITUTE,
+        'UTF-8'
+    );
+    $plain = $copy['intro'] . "\n\n"
+        . $copy['code_label'] . ': ' . $code . "\n"
+        . $copy['expiry'] . "\n"
+        . $copy['security'] . "\n\n"
+        . $copy['ignore'] . "\n\n"
+        . 'MAXONE Hotel Dharmahusada';
+    $html = '<!doctype html><html lang="' . guest_auth_language() . '"><head><meta charset="utf-8">'
+        . '<meta name="viewport" content="width=device-width,initial-scale=1"><title>' . $escape($copy['title']) . '</title></head>'
+        . '<body style="margin:0;padding:0;background:#f4f7fb;color:#25282a;font-family:Arial,Helvetica,sans-serif">'
+        . '<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">'
+        . $escape($copy['preheader']) . '</div>'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f7fb">'
+        . '<tr><td align="center" style="padding:24px 12px">'
+        . '<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;border:1px solid #dfe7f2;border-radius:12px;overflow:hidden;background:#fff">'
+        . '<tr><td style="padding:18px 22px;background:#fff">'
+        . '<p style="margin:0;color:#25282a;font-size:20px;font-weight:800;letter-spacing:2px">MAXONE</p>'
+        . '<p style="margin:5px 0 0;color:#607183;font-size:10px;letter-spacing:1px">HOTEL DHARMAHUSADA</p>'
+        . '</td></tr><tr><td style="height:4px;background:#2978ff;font-size:0;line-height:0">&nbsp;</td></tr>'
+        . '<tr><td style="padding:26px 24px 28px">'
+        . '<p style="margin:0 0 7px;color:#2978ff;font-size:10px;font-weight:700;letter-spacing:1px">'
+        . $escape($copy['eyebrow']) . '</p>'
+        . '<h1 style="margin:0 0 13px;color:#25282a;font-size:22px;line-height:1.3">'
+        . $escape($copy['title']) . '</h1>'
+        . '<p style="margin:0 0 20px;color:#4f5964;font-size:14px;line-height:1.6">'
+        . $escape($copy['intro']) . '</p>'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px;border:1px solid #dfe7f2;border-radius:10px;background:#f4f7fb">'
+        . '<tr><td align="center" style="padding:18px 12px">'
+        . '<p style="margin:0 0 8px;color:#607183;font-size:10px;font-weight:700;letter-spacing:1px">'
+        . $escape($copy['code_label']) . '</p>'
+        . '<p style="margin:0;color:#1d5fcf;font-size:30px;font-weight:800;letter-spacing:8px">'
+        . $escape($code) . '</p></td></tr></table>'
+        . '<p style="margin:0 0 8px;color:#4f5964;font-size:12px;line-height:1.55">'
+        . $escape($copy['expiry']) . '</p>'
+        . '<p style="margin:0 0 8px;color:#4f5964;font-size:12px;line-height:1.55">'
+        . $escape($copy['security']) . '</p>'
+        . '<p style="margin:0;color:#687174;font-size:12px;line-height:1.55">'
+        . $escape($copy['ignore']) . '</p>'
+        . '</td></tr><tr><td style="padding:14px 18px;border-top:1px solid #dfe7f2;background:#f4f7fb;color:#6d7476;font-size:11px;line-height:1.5;text-align:center">'
+        . $escape($copy['footer']) . '</td></tr></table></td></tr></table></body></html>';
+
+    return [
+        'subject' => $copy['subject'],
+        'plain' => $plain,
+        'html' => $html,
+    ];
+}
+
+function guest_auth_send_email_otp(PDO $pdo, string $email, string $code): void
+{
+    require_once __DIR__ . '/smtp-mailer.php';
+    $content = guest_auth_email_otp_content($code);
+    maxone_smtp_send($pdo, $email, $content['subject'], $content['plain'], [], $content['html']);
 }
 
 function guest_auth_send_email_verification(PDO $pdo, string $email, string $token): void

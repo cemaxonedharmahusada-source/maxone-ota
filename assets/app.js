@@ -3162,9 +3162,14 @@ const renderGuestAuthResponse=(html,status)=>{
     setGuestAuthError(status>=500||!bodyMessage?t('guest_auth_response_error'):bodyMessage);
     return false;
   }
+  if(card.hasAttribute('data-guest-email-verified')){
+    void showGuestAuth('login');
+    return true;
+  }
   const accountCard=document.importNode(card,true);
   guestAuthContent.replaceChildren(accountCard);
   guestAuthContent.removeAttribute('aria-busy');
+  window.maxoneInitializeEmailOtpResend?.(accountCard);
   const heading=accountCard.querySelector('h1');
   if(heading?.id){
     guestAuthDialog.setAttribute('aria-labelledby',heading.id);
