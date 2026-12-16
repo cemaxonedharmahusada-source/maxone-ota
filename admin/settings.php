@@ -498,15 +498,15 @@ include __DIR__ . '/layout-header.php';
                 <?php endif; ?>
               </div>
               <div class="form-group admin-form-wide">
-                <label for="heroDesignerCreditEnabled">Kredit arsitek di About Hotel</label>
+                <label for="heroDesignerCreditEnabled">Kredit desain pada hero</label>
                 <div class="admin-checkbox-with-help">
                   <div class="form-check form-switch">
                     <input type="hidden" name="hero_designer_credit_enabled" value="0">
                     <input class="form-check-input" id="heroDesignerCreditEnabled" name="hero_designer_credit_enabled" type="checkbox" role="switch" value="1" <?=$heroDesignerCreditEnabled ? 'checked' : ''?>>
-                    <label class="form-check-label" for="heroDesignerCreditEnabled">Tampilkan Designed by pada About Hotel</label>
+                    <label class="form-check-label" for="heroDesignerCreditEnabled">Tampilkan Designed by pada banner utama</label>
                     <span class="badge <?=$heroDesignerCreditEnabled ? 'bg-success' : 'bg-secondary'?>"><?=$heroDesignerCreditEnabled ? 'Aktif' : 'Nonaktif'?></span>
                   </div>
-                  <small class="form-text text-muted">Aktifkan atau sembunyikan kredit arsitek pada foto di section About Hotel.</small>
+                  <small class="form-text text-muted">Aktifkan atau sembunyikan frame Designed by pada hero banner halaman utama.</small>
                 </div>
               </div>
               <div class="form-group admin-form-wide">

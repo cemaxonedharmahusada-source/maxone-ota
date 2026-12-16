@@ -497,9 +497,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand-blue);box-shado
   .hero-designer-credit strong{font-size:clamp(12px,3.5vw,15px)}
   .hero-designer-credit-masterpiece{font-size:8px}
 }
-.hotel-about-section .about-architect-credit{top:auto;right:18px;bottom:18px;left:auto;width:min(250px,calc(100% - 36px));padding:15px;transform:none;border-radius:16px}
-@media(max-width:650px){.hotel-about-section .about-architect-credit{right:12px;bottom:12px;width:min(220px,calc(100% - 24px));padding:12px}}
-
 .button,.button-dark,.theme-toggle,.language-trigger,.nav-toggle,.modal-close,
 .hero-actions .text-link,.about-copy .light-link,.map-copy>.text-link,.glass-link{
   border:1px solid rgba(255,255,255,.48);
