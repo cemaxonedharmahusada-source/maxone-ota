@@ -15,6 +15,98 @@
   passwordConfirmDialog?.addEventListener('click', event => {
     if (event.target === passwordConfirmDialog) passwordConfirmDialog.close();
   });
+  const profilePanel = document.getElementById('guest-profile');
+  profilePanel?.addEventListener('submit', event => {
+    const passwordForm = event.target;
+    if (!(passwordForm instanceof HTMLFormElement)
+      || !passwordForm.matches('[data-profile-password-change-form]')) return;
+    event.preventDefault();
+
+    const action = passwordForm.querySelector('input[name="action"]')?.value || '';
+    const flow = document.getElementById('guestProfilePasswordChangeFlow');
+    const otpStage = flow?.querySelector('[data-profile-password-otp-stage]');
+    const newPasswordStage = flow?.querySelector('[data-profile-password-new-stage]');
+    const status = flow?.querySelector('[data-profile-password-change-status]');
+    const submitButton = passwordForm.querySelector('button[type="submit"]');
+    if (!flow || !otpStage || !newPasswordStage || !status || !submitButton) return;
+
+    const showStatus = (message, isError = false) => {
+      status.hidden = !message;
+      status.textContent = message;
+      status.className = isError
+        ? 'guest-account-message guest-profile-password-change-status'
+        : 'guest-account-message guest-account-success guest-profile-password-change-status';
+      status.setAttribute('role', isError ? 'alert' : 'status');
+    };
+
+    if (action === 'request_profile_password_change_otp') {
+      passwordConfirmDialog?.close();
+      flow.hidden = false;
+      otpStage.hidden = false;
+      newPasswordStage.hidden = true;
+      document.querySelector('[data-profile-password-change-open]')?.setAttribute('hidden', '');
+      showStatus(flow.dataset.sendingOtp || '', false);
+      flow.querySelector('input[name="code"]')?.focus();
+    } else if (action === 'verify_profile_password_change_otp') {
+      showStatus(flow.dataset.verifyingOtp || '', false);
+    } else if (action === 'resend_profile_password_change_otp') {
+      showStatus(flow.dataset.sendingOtp || '', false);
+    } else if (action === 'complete_profile_password_change') {
+      showStatus(flow.dataset.savingPassword || '', false);
+    }
+
+    submitButton.disabled = true;
+    passwordForm.setAttribute('aria-busy', 'true');
+    const requestId = Number(flow.dataset.passwordChangeRequestId || 0) + 1;
+    flow.dataset.passwordChangeRequestId = String(requestId);
+
+    void (async () => {
+      try {
+        const actionUrl = passwordForm.getAttribute('action');
+        if (!actionUrl) throw new Error('Password-change form action is missing.');
+        const response = await fetch(actionUrl, {
+          method: 'POST',
+          body: new FormData(passwordForm),
+          credentials: 'same-origin',
+          headers: { Accept: 'text/html' },
+        });
+        const html = await response.text();
+        if (Number(flow.dataset.passwordChangeRequestId) !== requestId) return;
+        const responseDocument = new DOMParser().parseFromString(html, 'text/html');
+        const responseFlow = responseDocument.getElementById('guestProfilePasswordChangeFlow');
+        if (!responseFlow) {
+          throw new Error(responseDocument.body?.textContent.trim().slice(0, 400) || 'Password-change response did not contain its form.');
+        }
+
+        const updatedFlow = document.importNode(responseFlow, true);
+        flow.replaceWith(updatedFlow);
+        const responseButton = responseDocument.querySelector('[data-profile-password-change-open]');
+        const changePasswordButton = profilePanel.querySelector('[data-profile-password-change-open]');
+        if (responseButton && changePasswordButton) changePasswordButton.hidden = responseButton.hidden;
+        window.maxoneInitializeEmailOtpResend?.(updatedFlow);
+        const newPasswordInput = updatedFlow.querySelector('[data-profile-password-new-stage]:not([hidden]) input[type="password"]');
+        if (newPasswordInput) requestAnimationFrame(() => newPasswordInput.focus());
+
+        if (updatedFlow.hidden) {
+          const message = responseDocument.querySelector('.guest-account-message');
+          if (message) window.showAppToast?.(message.textContent.trim());
+        }
+      } catch (error) {
+        console.error('Guest profile password change could not be completed.', error);
+        const currentFlow = document.getElementById('guestProfilePasswordChangeFlow');
+        const currentStatus = currentFlow?.querySelector('[data-profile-password-change-status]');
+        if (currentStatus) {
+          currentStatus.hidden = false;
+          currentStatus.className = 'guest-account-message guest-profile-password-change-status';
+          currentStatus.setAttribute('role', 'alert');
+          currentStatus.textContent = currentFlow.dataset.requestError || '';
+        }
+      } finally {
+        passwordForm.removeAttribute('aria-busy');
+        if (submitButton.isConnected) submitButton.disabled = false;
+      }
+    })();
+  });
   if (!form || !fileInput || !croppedInput || !preview || !dialog || !cropImage || !cancelButton || !applyButton) return;
 
   let cropper = null;

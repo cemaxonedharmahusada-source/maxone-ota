@@ -123,8 +123,8 @@ $profilePasswordVerified = $profilePasswordChangeSessionGuestId === (int)$user['
 $profilePasswordOtpPending = $profilePasswordChangeSessionGuestId === (int)$user['id']
     && ($_SESSION['profile_password_change_requested'] ?? false) === true
     && !$profilePasswordVerified;
-$profileEditOpen = $error !== '' || is_array($_SESSION['pending_profile_values'] ?? null)
-    || $profilePasswordOtpPending || $profilePasswordVerified;
+$profileEditOpen = ($error !== '' && !$profilePasswordOtpPending && !$profilePasswordVerified)
+    || is_array($_SESSION['pending_profile_values'] ?? null);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     guest_auth_check_csrf();
@@ -447,8 +447,8 @@ $profilePasswordVerified = $profilePasswordChangeSessionGuestId === (int)$user['
 $profilePasswordOtpPending = $profilePasswordChangeSessionGuestId === (int)$user['id']
     && ($_SESSION['profile_password_change_requested'] ?? false) === true
     && !$profilePasswordVerified;
-$profileEditOpen = $error !== '' || is_array($_SESSION['pending_profile_values'] ?? null)
-    || $profilePasswordOtpPending || $profilePasswordVerified;
+$profileEditOpen = ($error !== '' && !$profilePasswordOtpPending && !$profilePasswordVerified)
+    || is_array($_SESSION['pending_profile_values'] ?? null);
 $profileEmailOtpWaitSeconds = $emailOtpPending
     ? guest_auth_email_action_otp_resend_wait($pdo, (int)$user['id'], 'profile_email_change')
     : 0;
@@ -524,7 +524,7 @@ $guestProfileDrawer = isset($_GET['drawer']) && $_GET['drawer'] === '1';
 $guestNavigationTarget = $guestProfileDrawer ? ' target="_top"' : '';
 $guestProfilePage = true;
 $guestUseAvatarCropper = true;
-$guestUseEmailOtpResend = $emailOtpPending || $profilePasswordOtpPending;
+$guestUseEmailOtpResend = true;
 $guestPageTitle = guest_auth_translate('title_profile');
 $guestBodyClass = ($guestProfileDrawer ? 'guest-profile-drawer-page ' : '') . 'guest-profile-page';
 include __DIR__ . '/includes/guest-page-header.php';
@@ -542,8 +542,8 @@ include __DIR__ . '/includes/guest-page-header.php';
     <a id="guest-bookings-tab" role="tab" href="#guest-bookings" aria-controls="guest-bookings" aria-selected="false" tabindex="-1"><?=h(guest_auth_translate('booking_tab'))?></a>
     <a id="guest-vouchers-tab" role="tab" href="#guest-vouchers" aria-controls="guest-vouchers" aria-selected="false" tabindex="-1"><?=h(guest_auth_translate('vouchers_tab'))?></a>
   </nav>
-  <?php if ($error !== ''): ?><p class="guest-account-message" role="alert"><?=h($error)?></p><?php endif; ?>
-  <?php if ($success !== ''): ?><p class="guest-account-message guest-account-success" role="status"><?=h($success)?></p><?php endif; ?>
+  <?php if ($error !== '' && !$profilePasswordOtpPending && !$profilePasswordVerified): ?><p class="guest-account-message" role="alert"><?=h($error)?></p><?php endif; ?>
+  <?php if ($success !== '' && !$profilePasswordOtpPending && !$profilePasswordVerified): ?><p class="guest-account-message guest-account-success" role="status"><?=h($success)?></p><?php endif; ?>
   <div id="guest-profile" class="guest-profile-panel" role="tabpanel" aria-labelledby="guest-profile-tab" tabindex="0">
     <section class="guest-profile-summary" id="guestProfileSummary"<?=$profileEditOpen ? ' hidden' : ''?>>
       <div class="guest-profile-summary-avatar">
@@ -604,14 +604,28 @@ include __DIR__ . '/includes/guest-page-header.php';
     <div class="guest-profile-form-actions">
       <button class="button" type="submit"><?=h(guest_auth_translate('save_profile'))?></button>
       <button class="guest-profile-edit-cancel" type="button" data-profile-edit-cancel><?=h(guest_auth_translate('cancel_edit'))?></button>
-      <?php if (!$profilePasswordOtpPending && !$profilePasswordVerified): ?>
-        <button class="guest-profile-change-password" type="button" data-profile-password-change-open><?=h(guest_auth_translate('change_password'))?></button>
-      <?php endif; ?>
     </div>
   </form>
-  <?php if ($profilePasswordOtpPending): ?>
+  <div class="guest-profile-password-actions">
+    <button class="guest-profile-change-password" type="button" data-profile-password-change-open
+      <?php if ($profilePasswordOtpPending || $profilePasswordVerified): ?>hidden<?php endif; ?>
+    ><?=h(guest_auth_translate('change_password'))?></button>
+  </div>
+  <section id="guestProfilePasswordChangeFlow" class="guest-profile-password-change-flow"
+    data-sending-otp="<?=h(guest_auth_translate('password_change_sending_otp'))?>"
+    data-verifying-otp="<?=h(guest_auth_translate('password_change_verifying_otp'))?>"
+    data-saving-password="<?=h(guest_auth_translate('password_change_saving'))?>"
+    data-request-error="<?=h(guest_auth_translate('password_change_request_error'))?>"
+    <?php if (!$profilePasswordOtpPending && !$profilePasswordVerified): ?>hidden<?php endif; ?>
+  >
+    <p class="guest-profile-password-change-status<?=($error !== '' ? ' guest-account-message' : ($success !== '' ? ' guest-account-message guest-account-success' : ''))?>"
+      data-profile-password-change-status
+      role="<?=$error !== '' ? 'alert' : 'status'?>"
+      <?php if ($error === '' && $success === ''): ?>hidden<?php endif; ?>
+    ><?=h($error !== '' ? $error : $success)?></p>
+    <div data-profile-password-otp-stage<?php if (!$profilePasswordOtpPending): ?> hidden<?php endif; ?>>
     <p class="guest-account-intro"><?=h(guest_auth_translate('password_change_otp_sent_to'))?> <?=h($user['email'])?></p>
-    <form class="guest-account-form guest-profile-password-change-form" method="post" action="guest-profile.php<?=$guestProfileDrawer ? '?drawer=1' : ''?>#guest-profile">
+    <form class="guest-account-form guest-profile-password-change-form" method="post" data-profile-password-change-form action="guest-profile.php<?=$guestProfileDrawer ? '?drawer=1' : ''?>#guest-profile">
       <input type="hidden" name="csrf" value="<?=h(csrf())?>">
       <input type="hidden" name="action" value="verify_profile_password_change_otp">
       <label for="guestProfilePasswordCode"><?=h(guest_auth_translate('password_reset_code'))?>
@@ -619,7 +633,7 @@ include __DIR__ . '/includes/guest-page-header.php';
       </label>
       <button class="button" type="submit"><?=h(guest_auth_translate('password_change_verify_otp'))?></button>
     </form>
-    <form class="guest-account-form guest-email-otp-resend-form" method="post" action="guest-profile.php<?=$guestProfileDrawer ? '?drawer=1' : ''?>#guest-profile">
+    <form class="guest-account-form guest-email-otp-resend-form" method="post" data-profile-password-change-form action="guest-profile.php<?=$guestProfileDrawer ? '?drawer=1' : ''?>#guest-profile">
       <input type="hidden" name="csrf" value="<?=h(csrf())?>">
       <input type="hidden" name="action" value="resend_profile_password_change_otp">
       <button class="button guest-email-otp-resend-button" type="submit" data-email-otp-resend
@@ -629,8 +643,9 @@ include __DIR__ . '/includes/guest-page-header.php';
         <?php if ($profilePasswordOtpWaitSeconds > 0): ?>disabled<?php endif; ?>
       ><?=h(guest_auth_translate('password_reset_resend'))?></button>
     </form>
-  <?php elseif ($profilePasswordVerified): ?>
-    <form class="guest-account-form guest-profile-password-change-form" method="post" action="guest-profile.php<?=$guestProfileDrawer ? '?drawer=1' : ''?>#guest-profile">
+    </div>
+    <div data-profile-password-new-stage<?php if (!$profilePasswordVerified): ?> hidden<?php endif; ?>>
+    <form class="guest-account-form guest-profile-password-change-form" method="post" data-profile-password-change-form action="guest-profile.php<?=$guestProfileDrawer ? '?drawer=1' : ''?>#guest-profile">
       <input type="hidden" name="csrf" value="<?=h(csrf())?>">
       <input type="hidden" name="action" value="complete_profile_password_change">
       <label for="guestProfileNewPassword"><?=h(guest_auth_translate('password_rule'))?>
@@ -641,13 +656,13 @@ include __DIR__ . '/includes/guest-page-header.php';
       </label>
       <button class="button" type="submit"><?=h(guest_auth_translate('password_reset_submit'))?></button>
     </form>
-  <?php endif; ?>
-  <?php if (!$profilePasswordOtpPending && !$profilePasswordVerified): ?>
+    </div>
+  </section>
   <dialog class="guest-password-confirm-dialog" id="guestPasswordChangeConfirmDialog" aria-labelledby="guestPasswordChangeConfirmTitle">
     <div class="guest-password-confirm-content">
       <h2 id="guestPasswordChangeConfirmTitle"><?=h(guest_auth_translate('change_password'))?></h2>
       <p><?=h(guest_auth_translate('password_change_confirm'))?></p>
-      <form method="post" action="guest-profile.php<?=$guestProfileDrawer ? '?drawer=1' : ''?>#guest-profile">
+      <form method="post" data-profile-password-change-form action="guest-profile.php<?=$guestProfileDrawer ? '?drawer=1' : ''?>#guest-profile">
         <input type="hidden" name="csrf" value="<?=h(csrf())?>">
         <input type="hidden" name="action" value="request_profile_password_change_otp">
         <div class="guest-password-confirm-actions">
@@ -657,7 +672,6 @@ include __DIR__ . '/includes/guest-page-header.php';
       </form>
     </div>
   </dialog>
-  <?php endif; ?>
   <?php if ($emailOtpPending): ?>
     <p class="guest-account-intro"><?=h(guest_auth_translate('profile_email_otp_intro'))?></p>
     <form class="guest-account-form" method="post" action="guest-profile.php<?=$guestProfileDrawer ? '?drawer=1' : ''?>#guest-profile">
