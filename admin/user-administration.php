@@ -325,7 +325,7 @@ include __DIR__ . '/layout-header.php';
     <div class="card-header"><h2 class="card-title">Daftar akun admin</h2></div>
     <div class="table-responsive">
       <table class="table admin-table">
-        <thead><tr><th>Akun</th><th>Peran</th><th>Status</th><th>Google Authenticator</th><th>Dibuat</th><th>Aksi</th></tr></thead>
+        <thead><tr><th>Akun</th><th>Peran</th><th>Status</th><th>Google Authenticator</th><th>Dibuat</th><th>Aksi</th><th>Reset TOTP</th></tr></thead>
         <tbody>
           <?php foreach ($admins as $admin): ?>
             <?php
@@ -384,18 +384,26 @@ include __DIR__ . '/layout-header.php';
                       <?=((int)$admin['is_active'] === 1 ? 'Nonaktifkan' : 'Aktifkan')?>
                     </button>
                   </form>
-                  <?php if ($actorIsSuperadmin && (int)$admin['totp_configured'] === 1): ?>
-                    <form method="post" class="mt-1" onsubmit="return confirm('Reset Google Authenticator admin ini? Admin harus menautkan ulang saat login berikutnya.')">
-                      <input type="hidden" name="csrf" value="<?=h(csrf())?>">
-                      <input type="hidden" name="action" value="reset_totp">
-                      <input type="hidden" name="admin_id" value="<?=$targetId?>">
-                      <button class="btn btn-sm btn-outline-warning" type="submit">Reset TOTP</button>
-                    </form>
-                  <?php endif; ?>
                 <?php elseif ($isSelf): ?>
                   <span class="text-muted">Kelola profil melalui Akun Admin</span>
                 <?php else: ?>
                   <span class="text-muted">Perlu superadmin</span>
+                <?php endif; ?>
+              </td>
+              <td>
+                <?php if ($isSelf): ?>
+                  <span class="text-muted">Akun sendiri</span>
+                <?php elseif (!$actorIsSuperadmin): ?>
+                  <span class="text-muted">Perlu superadmin</span>
+                <?php elseif ((int)$admin['totp_configured'] !== 1): ?>
+                  <span class="text-muted">TOTP belum aktif</span>
+                <?php else: ?>
+                  <form method="post" onsubmit="return confirm('Reset Google Authenticator admin ini? Admin harus menautkan ulang saat login berikutnya.')">
+                    <input type="hidden" name="csrf" value="<?=h(csrf())?>">
+                    <input type="hidden" name="action" value="reset_totp">
+                    <input type="hidden" name="admin_id" value="<?=$targetId?>">
+                    <button class="btn btn-sm btn-outline-danger" type="submit">Reset TOTP</button>
+                  </form>
                 <?php endif; ?>
               </td>
             </tr>
