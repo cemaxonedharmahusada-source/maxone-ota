@@ -56,6 +56,9 @@ if ($dokuMode === 'live') {
 $activeDokuProfile = $dokuMode === 'production' ? 'production' : 'sandbox';
 $callbackUrl = $configuredValue('CALLBACK_URL');
 $publicBaseUrl = $configuredValue('DOKU_PUBLIC_BASE_URL');
+if (!defined('DOKU_PUBLIC_BASE_URL')) {
+    define('DOKU_PUBLIC_BASE_URL', $publicBaseUrl);
+}
 
 return [
     'sandbox' => [

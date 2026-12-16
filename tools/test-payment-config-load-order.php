@@ -76,16 +76,32 @@ putenv('DOKU_MODE=');
 $channelConfig = require dirname(__DIR__) . '/config/channel_manager.php';
 $fixtureRoot = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'maxone-payment-config-' . bin2hex(random_bytes(8));
 $fixtureConfigDirectory = $fixtureRoot . DIRECTORY_SEPARATOR . 'config';
+$fixtureIncludesDirectory = $fixtureRoot . DIRECTORY_SEPARATOR . 'includes';
 if (!mkdir($fixtureConfigDirectory, 0700, true)) {
     throw new RuntimeException('Unable to create the temporary payment config fixture.');
 }
 try {
+    if (!mkdir($fixtureIncludesDirectory, 0700)) {
+        throw new RuntimeException('Unable to create the temporary payment config include fixture.');
+    }
+    foreach (['env.php', 'integration-settings.php'] as $dependency) {
+        if (file_put_contents($fixtureIncludesDirectory . DIRECTORY_SEPARATOR . $dependency, "<?php\n") === false) {
+            throw new RuntimeException('Unable to create a temporary payment config include fixture.');
+        }
+    }
+
     $exampleFixture = $fixtureConfigDirectory . DIRECTORY_SEPARATOR . 'payment.example.php';
     if (!copy(dirname(__DIR__) . '/config/payment.example.php', $exampleFixture)) {
         throw new RuntimeException('Unable to copy the example payment config fixture.');
     }
     if (maxone_payment_config_path($fixtureRoot) !== $exampleFixture) {
         throw new RuntimeException('The example payment config must be used when the local config is absent.');
+    }
+    $fallbackPaymentConfig = maxone_load_payment_config($fixtureRoot);
+    if (($fallbackPaymentConfig['public_base_url'] ?? null) !== 'https://hotel.example.com'
+        || !defined('DOKU_PUBLIC_BASE_URL')
+        || DOKU_PUBLIC_BASE_URL !== 'https://hotel.example.com') {
+        throw new RuntimeException('The fallback payment config must expose the public booking URL to booking links.');
     }
 
     $localFixture = $fixtureConfigDirectory . DIRECTORY_SEPARATOR . 'payment.php';
@@ -114,12 +130,17 @@ try {
         }
     }
 } finally {
-    foreach (glob($fixtureConfigDirectory . DIRECTORY_SEPARATOR . '*') ?: [] as $fixtureFile) {
-        if (is_file($fixtureFile) && !unlink($fixtureFile)) {
-            throw new RuntimeException('Unable to remove a temporary payment config fixture.');
+    foreach ([$fixtureConfigDirectory, $fixtureIncludesDirectory] as $fixtureDirectory) {
+        foreach (glob($fixtureDirectory . DIRECTORY_SEPARATOR . '*') ?: [] as $fixtureFile) {
+            if (is_file($fixtureFile) && !unlink($fixtureFile)) {
+                throw new RuntimeException('Unable to remove a temporary payment config fixture.');
+            }
+        }
+        if (is_dir($fixtureDirectory) && !rmdir($fixtureDirectory)) {
+            throw new RuntimeException('Unable to remove a temporary payment config fixture directory.');
         }
     }
-    if (!rmdir($fixtureConfigDirectory) || !rmdir($fixtureRoot)) {
+    if (!rmdir($fixtureRoot)) {
         throw new RuntimeException('Unable to remove the temporary payment config directories.');
     }
 }
