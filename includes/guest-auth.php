@@ -26,7 +26,7 @@ function guest_auth_translate(string $key): string
         'login_submit' => ['Masuk ke akun', 'Sign in', '登录账户'],
         'forgot_password' => ['Lupa kata sandi?', 'Forgot password?', '忘记密码？'],
         'password_reset_heading' => ['Atur ulang kata sandi', 'Reset your password', '重置密码'],
-        'password_reset_intro' => ['Masukkan email akun Anda. Jika akun cocok, kami akan mengirim OTP 6 digit yang berlaku selama 3 menit.', 'Enter your account email. If an account matches, we will send a 6-digit OTP valid for 3 minutes.', '请输入账户邮箱。如账户匹配，我们将发送有效期为 3 分钟的 6 位验证码。'],
+        'password_reset_intro' => ['Masukkan email akun Anda. Kami akan mengirim OTP 6 digit ke email Anda.', 'Enter your account email. If an account matches, we will send a 6-digit OTP valid for 3 minutes.', '请输入账户邮箱。如账户匹配，我们将发送有效期为 3 分钟的 6 位验证码。'],
         'password_reset_request' => ['Kirim OTP', 'Send OTP', '发送验证码'],
         'password_reset_notice' => ['Jika email cocok dengan akun terverifikasi, OTP akan dikirim bila tidak sedang cooldown. Periksa kotak masuk atau folder spam, lalu coba lagi setelah hitung mundur selesai.', 'If the email matches a verified account, an OTP will be sent when it is not in cooldown. Check your inbox or spam folder, then try again after the countdown.', '如果邮箱对应已验证账户且不在冷却期内，我们会发送验证码。请检查收件箱或垃圾邮件文件夹，并在倒计时结束后重试。'],
         'password_reset_send_failed' => ['OTP belum dapat dikirim. Periksa konfigurasi email atau coba kirim ulang setelah hitung mundur selesai.', 'The OTP could not be sent. Check the email configuration or try resending after the countdown.', '验证码无法发送，请检查邮件配置或在倒计时结束后重试。'],
