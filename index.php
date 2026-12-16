@@ -912,16 +912,16 @@ $titleSuffix=['id'=>'Reservasi Resmi','en'=>'Official Booking','zh'=>'官方预�
 </section>
 
 <section class="about-section hotel-about-section" id="about">
-  <div class="wrap about-grid hotel-about-grid">
+  <div class="wrap about-grid hotel-about-grid<?= $heroDesignerCreditEnabled ? '' : ' hotel-about-grid--without-credit' ?>">
+    <?php if ($heroDesignerCreditEnabled): ?>
+      <aside class="hero-designer-credit about-architect-credit glass-card" translate="no" aria-label="Hotel designed by Sonny Susanto">
+        <span class="hero-designer-credit-label">Hotel Designed by:</span>
+        <strong>SONNY SUSANTO</strong>
+        <span class="hero-designer-credit-masterpiece">— ARCHITECT’S MASTERPIECE</span>
+      </aside>
+    <?php endif; ?>
     <div class="about-image">
       <img src="<?=e($hotel['about_image'])?>" alt="<?=e($hotel['name'])?>" loading="lazy" decoding="async">
-      <?php if ($heroDesignerCreditEnabled): ?>
-        <aside class="hero-designer-credit about-architect-credit glass-card" translate="no" aria-label="Hotel designed by Sonny Susanto">
-          <span class="hero-designer-credit-label">Hotel Designed by:</span>
-          <strong>SONNY SUSANTO</strong>
-          <span class="hero-designer-credit-masterpiece">— ARCHITECT’S MASTERPIECE</span>
-        </aside>
-      <?php endif; ?>
     </div>
     <div class="about-copy">
       <h2 data-i18n="about_hotel_title">MAXONE HOTEL DHARMAHUSADA</h2>

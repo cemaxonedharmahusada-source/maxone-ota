@@ -396,12 +396,17 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand-blue);box-shado
 .about-copy .eyebrow{justify-content:center}
 .about-copy h2{margin:8px 0 0;font-size:clamp(18px,2.8vw,32px);font-weight:600;line-height:1.15;letter-spacing:-.03em;white-space:nowrap}
 .nearby-section .about-copy>p{max-width:760px;margin:12px auto 0}
-.hotel-about-section{padding:86px 0}
-.hotel-about-grid{max-width:1080px;grid-template-columns:minmax(0,.98fr) minmax(0,1.02fr);gap:clamp(22px,3.5vw,46px)}
-.hotel-about-section .about-image{height:clamp(260px,32vw,380px)}
+.hotel-about-section{padding:36px 0}
+.hotel-about-grid{max-width:1080px;grid-template-columns:minmax(125px,.38fr) minmax(0,.96fr) minmax(0,1.1fr);gap:clamp(14px,2vw,28px)}
+.hotel-about-grid--without-credit{grid-template-columns:minmax(0,.98fr) minmax(0,1.02fr);gap:clamp(22px,3.5vw,46px)}
+.hotel-about-section .about-image{height:clamp(220px,24vw,300px)}
+.hotel-about-section .about-architect-credit{position:relative;top:auto;right:auto;bottom:auto;left:auto;align-self:center;width:auto;padding:12px;transform:none;border-radius:14px}
+.hotel-about-section .about-architect-credit .hero-designer-credit-label{font-size:clamp(7px,.8vw,9px);letter-spacing:.08em}
+.hotel-about-section .about-architect-credit strong{font-size:clamp(11px,1.2vw,15px)}
+.hotel-about-section .about-architect-credit .hero-designer-credit-masterpiece{font-size:clamp(8px,.8vw,10px)}
 .hotel-about-section .about-copy{max-width:560px;margin:0;text-align:left}
-.hotel-about-section .about-copy h2{margin:10px 0 14px;font-size:clamp(28px,3.3vw,40px);line-height:1.12;letter-spacing:-.035em;white-space:normal}
-.hotel-about-section .about-copy>p{max-width:520px;margin:0;color:rgba(255,255,255,.82);font-size:12px;line-height:1.8}
+.hotel-about-section .about-copy h2{margin:0 0 10px;font-size:clamp(28px,3.3vw,40px);line-height:1.12;letter-spacing:-.035em;white-space:normal}
+.hotel-about-section .about-copy>p{max-width:520px;margin:0;color:rgba(255,255,255,.82);font-size:12px;line-height:1.7}
 .nearby-selector{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
 .nearby-category-button{display:flex;min-width:0;min-height:132px;flex-direction:column;align-items:center;justify-content:center;gap:11px;padding:15px 10px;border:1px solid rgba(255,255,255,.16);border-radius:18px;background:rgba(255,255,255,.06);color:#fff;text-align:center;cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .22s ease,border-color .22s ease,background .22s ease}
 .nearby-category-button:hover,.nearby-category-button:focus-visible,.nearby-category-button[aria-expanded="true"]{transform:translateY(-2px);border-color:rgba(213,227,38,.55);background:rgba(255,255,255,.11);outline:none}
@@ -440,7 +445,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand-blue);box-shado
 @keyframes nearbyCarePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.16)}}
 @keyframes nearbyTrainMove{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}
 @media(max-width:1100px){.nearby-selector{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:760px){.hotel-about-grid{grid-template-columns:1fr;gap:28px}.hotel-about-section .about-image{height:300px}.hotel-about-section .about-copy{max-width:none}.hotel-about-section .about-copy h2{font-size:clamp(30px,7vw,40px)}}
+@media(max-width:700px){.hotel-about-section{padding:34px 0}.hotel-about-grid{grid-template-columns:1fr;gap:16px}.hotel-about-section .about-architect-credit{justify-self:start;width:max-content;max-width:100%}.hotel-about-section .about-image{height:clamp(210px,60vw,270px)}.hotel-about-section .about-copy{max-width:none}.hotel-about-section .about-copy h2{font-size:clamp(27px,7vw,34px)}}
 @media(max-width:650px){.nearby-selector{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.nearby-category-button{min-height:116px;padding:13px 8px;border-radius:15px}.nearby-dropdown{padding:16px;border-radius:15px}.nearby-list,.nearby-list[data-category="sports"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.nearby-list a{padding:8px;font-size:10px}}
 
 .hero-title-elegant{
@@ -606,8 +611,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand-blue);box-shado
 }
 .promo-card:active,.service-card:active,.facility-card:active{transform:scale(.985)}
 .promo-card{transition:transform .28s ease,box-shadow .28s ease}
-.hotel-about-section .about-architect-credit{top:auto;right:16px;bottom:16px;left:auto;width:min(230px,calc(100% - 32px));padding:14px;transform:none;border-radius:16px}
-@media(max-width:650px){.hotel-about-section .about-architect-credit{right:12px;bottom:12px;width:min(210px,calc(100% - 24px));padding:12px}}
 .promo-card:hover{transform:translateY(-7px)}
 .promo-card.is-tilting,.service-card.is-tilting{transform:perspective(900px) rotateX(var(--card-tilt-x,0deg)) rotateY(var(--card-tilt-y,0deg)) translateY(-4px);transition:transform .08s ease-out}
 .promo-card:hover .round-arrow{animation:arrowBounce .8s ease-in-out infinite alternate}
