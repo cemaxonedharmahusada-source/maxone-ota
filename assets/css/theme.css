@@ -396,13 +396,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand-blue);box-shado
 .hotel-about-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(28px,6vw,80px)}
 .hotel-about-section .about-image{height:clamp(280px,36vw,430px)}
 .hotel-about-section .about-copy{max-width:620px;margin:0;text-align:left}
-.hotel-about-section .about-copy .eyebrow{justify-content:flex-start}
 .hotel-about-section .about-copy h2{margin:12px 0 18px;font-size:clamp(30px,3.8vw,44px);line-height:1.12;letter-spacing:-.035em;white-space:normal}
 .hotel-about-section .about-copy>p{max-width:560px;margin:0;color:rgba(255,255,255,.82);font-size:13px;line-height:1.85}
-.hotel-about-section .about-points{margin:24px 0}
-.hotel-about-section .about-points div{gap:16px;padding-bottom:11px}
-.hotel-about-section .about-points span{font-size:12px}
-.about-hotel-contact{display:inline-flex;align-items:center;gap:10px;font-weight:700}
 .nearby-selector{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
 .nearby-category-button{display:flex;min-width:0;min-height:132px;flex-direction:column;align-items:center;justify-content:center;gap:11px;padding:15px 10px;border:1px solid rgba(255,255,255,.16);border-radius:18px;background:rgba(255,255,255,.06);color:#fff;text-align:center;cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .22s ease,border-color .22s ease,background .22s ease}
 .nearby-category-button:hover,.nearby-category-button:focus-visible,.nearby-category-button[aria-expanded="true"]{transform:translateY(-2px);border-color:rgba(213,227,38,.55);background:rgba(255,255,255,.11);outline:none}
@@ -502,6 +497,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand-blue);box-shado
   .hero-designer-credit strong{font-size:clamp(12px,3.5vw,15px)}
   .hero-designer-credit-masterpiece{font-size:8px}
 }
+.hotel-about-section .about-architect-credit{top:auto;right:18px;bottom:18px;left:auto;width:min(250px,calc(100% - 36px));padding:15px;transform:none;border-radius:16px}
+@media(max-width:650px){.hotel-about-section .about-architect-credit{right:12px;bottom:12px;width:min(220px,calc(100% - 24px));padding:12px}}
 
 .button,.button-dark,.theme-toggle,.language-trigger,.nav-toggle,.modal-close,
 .hero-actions .text-link,.about-copy .light-link,.map-copy>.text-link,.glass-link{

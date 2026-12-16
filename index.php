@@ -180,6 +180,8 @@ if($settings){$hotel['name']=$settings['hotel_name'];$hotel['logo']=$settings['l
 $directionsOrigin=trim((string)($hotel['maps_query']??''));
 if($directionsOrigin==='')$directionsOrigin=trim(($hotel['name']?:'MAXONE Hotel Dharmahusada').', '.($hotel['address']?:'Surabaya'));
 $heroMediaIsMp4=preg_match('~\.mp4(?:[?#].*)?$~i',(string)$hotel['hero_image'])===1;
+$heroImagePath=trim((string)$hotel['hero_image']);
+$aboutHotelImage=$heroImagePath!==''&&!$heroMediaIsMp4?$heroImagePath:$galleryGroupCovers['room'];
 $hotel['tagline']=$hotel['tagline_'.$lang]??$hotel['tagline']??'';
 $wa = preg_replace('/[^0-9]/', '', $hotel['phone']);
 $transportWhatsappTemplates=[
@@ -282,7 +284,7 @@ $titleSuffix=['id'=>'Reservasi Resmi','en'=>'Official Booking','zh'=>'官方预�
 <?php $restaurantPendingPanelOnIndex=true; include __DIR__.'/includes/restaurant-pending-payment-panel.php'; unset($restaurantPendingPanelOnIndex);?>
 <main>
 <section class="hero" id="home">
-  <div class="hero-bg<?=$hotel['hero_image'] ? ' hero-bg-custom' : ''?>"><?php if($hotel['hero_image']):?><?php if($heroMediaIsMp4):?><video class="hero-bg-video" src="<?=e($hotel['hero_image'])?>" autoplay muted loop playsinline preload="auto" aria-hidden="true" onerror="this.closest('.hero-bg').classList.remove('hero-bg-custom');this.remove();"></video><?php else:?><img src="<?=e($hotel['hero_image'])?>" alt=""><?php endif;?><?php endif;?></div><div class="hero-shade"></div>
+  <div class="hero-bg"></div><div class="hero-shade"></div>
   <div class="hero-content wrap">
     <?php if ($heroTitleImage !== ''): ?>
       <h1 class="hero-title-image" translate="no"><img src="<?=e($heroTitleImage)?>" alt="<?=e($heroTitleImageAlt)?>"></h1>
@@ -290,13 +292,6 @@ $titleSuffix=['id'=>'Reservasi Resmi','en'=>'Official Booking','zh'=>'官方预�
       <h1 class="hero-title-elegant" translate="no"><span data-i18n="hero_title_one">Close to</span><br><em data-i18n="hero_title_two">everything.</em></h1>
     <?php endif; ?>
   </div>
-  <?php if ($heroDesignerCreditEnabled): ?>
-    <aside class="hero-designer-credit glass-card" translate="no" aria-label="Hotel designed by Sonny Susanto">
-      <span class="hero-designer-credit-label">Hotel Designed by:</span>
-      <strong>SONNY SUSANTO</strong>
-      <span class="hero-designer-credit-masterpiece">— ARCHITECT’S MASTERPIECE</span>
-    </aside>
-  <?php endif; ?>
 </section>
 
 <section class="booking-section wrap" id="booking">
@@ -919,22 +914,18 @@ $titleSuffix=['id'=>'Reservasi Resmi','en'=>'Official Booking','zh'=>'官方预�
 <section class="about-section hotel-about-section" id="about">
   <div class="wrap about-grid hotel-about-grid">
     <div class="about-image">
-      <img src="<?=e($galleryGroupCovers['room'])?>" alt="<?=e($hotel['name'])?>" loading="lazy" decoding="async">
-      <div class="image-caption glass-card">
-        <b data-i18n="about_hotel_caption_title">MAXONE EXPERIENCE</b>
-        <span data-i18n="about_hotel_caption_text">Kenyamanan sederhana, layanan penuh perhatian.</span>
-      </div>
+      <img src="<?=e($aboutHotelImage)?>" alt="<?=e($hotel['name'])?>" loading="lazy" decoding="async">
+      <?php if ($heroDesignerCreditEnabled): ?>
+        <aside class="hero-designer-credit about-architect-credit glass-card" translate="no" aria-label="Hotel designed by Sonny Susanto">
+          <span class="hero-designer-credit-label">Hotel Designed by:</span>
+          <strong>SONNY SUSANTO</strong>
+          <span class="hero-designer-credit-masterpiece">— ARCHITECT’S MASTERPIECE</span>
+        </aside>
+      <?php endif; ?>
     </div>
     <div class="about-copy">
-      <span class="eyebrow" data-i18n="about_hotel_eyebrow">TENTANG HOTEL</span>
-      <h2><span data-i18n="about_hotel_title_one">Lebih dari</span> <em data-i18n="about_hotel_title_two">sekadar tempat menginap.</em></h2>
-      <p data-i18n="about_hotel_description">MAXONE Hotel Dharmahusada hadir untuk memberikan pengalaman menginap yang nyaman, praktis, dan berkesan. Baik untuk perjalanan bisnis maupun liburan, tim kami siap menyambut setiap momen Anda.</p>
-      <div class="about-points">
-        <div><b>01</b><span data-i18n="about_hotel_point_one">Keramahan yang hangat</span></div>
-        <div><b>02</b><span data-i18n="about_hotel_point_two">Akomodasi yang nyaman</span></div>
-        <div><b>03</b><span data-i18n="about_hotel_point_three">Akses kota yang mudah</span></div>
-      </div>
-      <a class="text-link light-link about-hotel-contact" href="#contact"><span data-i18n="about_hotel_contact">Hubungi kami</span><span aria-hidden="true">↗</span></a>
+      <h2><span data-i18n="about_hotel_title_one">MAXONEHOTELS.COM</span><br><em data-i18n="about_hotel_title_two">@DHARMAHUSADA</em></h2>
+      <p data-i18n="about_hotel_description">An upscale 3-star hotel with 100 rooms, MAXONE Hotel Dharmahusada offers a value-design experience with a welcoming feel. Strategically located on Jl. Dharmahusada, it is a popular choice among travelers in Surabaya. The rooms are categorized into three types: Happiness, Max Warmth, and Love.</p>
     </div>
   </div>
 </section>
