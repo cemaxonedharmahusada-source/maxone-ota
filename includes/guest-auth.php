@@ -39,7 +39,10 @@ function guest_auth_translate(string $key): string
         'change_password' => ['Ubah kata sandi', 'Change password', '更改密码'],
         'password_change_confirm' => ['Yakin ingin memperbarui kata sandi? Kami akan mengirim OTP ke email akun Anda.', 'Are you sure you want to update your password? We will send an OTP to your account email.', '确定要更新密码吗？我们将向您的账户邮箱发送验证码。'],
         'password_change_send_otp' => ['Ya, kirim kode OTP', 'Yes, send OTP', '是，发送验证码'],
-        'password_change_otp_intro' => ['Masukkan kode OTP yang dikirim ke email akun Anda, lalu tentukan kata sandi baru.', 'Enter the OTP sent to your account email, then choose a new password.', '请输入发送到您账户邮箱的验证码，然后设置新密码。'],
+        'password_change_otp_sent' => ['OTP untuk mengubah kata sandi telah dikirim ke email akun Anda.', 'The password-change OTP was sent to your account email.', '更改密码的验证码已发送至您的账户邮箱。'],
+        'password_change_otp_sent_to' => ['Kode OTP dikirim ke email akun:', 'An OTP was sent to account email:', '验证码已发送至账户邮箱：'],
+        'password_change_verify_otp' => ['Verifikasi kode OTP', 'Verify OTP', '验证验证码'],
+        'password_change_otp_verified' => ['OTP terverifikasi. Silakan buat kata sandi baru.', 'OTP verified. Please set a new password.', '验证码已验证，请设置新密码。'],
         'profile_email_otp_intro' => ['Untuk mengubah email, masukkan kode OTP yang dikirim ke email lama Anda. Kode berlaku selama 3 menit.', 'To change your email, enter the OTP sent to your old email address. It expires in 3 minutes.', '如需更改邮箱，请输入发送到旧邮箱的验证码，有效期为 3 分钟。'],
         'profile_email_otp_sent' => ['OTP untuk perubahan email dikirim ke email lama Anda.', 'An email-change OTP was sent to your old email address.', '更改邮箱的验证码已发送到您的旧邮箱。'],
         'profile_email_otp_verified' => ['OTP terverifikasi. Simpan profil untuk melanjutkan perubahan email.', 'OTP verified. Save your profile to continue changing your email.', '验证码已通过。请保存资料以继续更改邮箱。'],
@@ -749,6 +752,20 @@ function guest_auth_verify_email_action_otp(PDO $pdo, int $guestId, string $purp
     return $consumeQuery->rowCount() === 1 ? 'verified' : 'expired';
 }
 
+function guest_auth_update_password(PDO $pdo, int $guestId, string $newPassword): bool
+{
+    if (guest_auth_text_length($newPassword) < 8 || strlen($newPassword) > 72) {
+        return false;
+    }
+
+    $updateQuery = $pdo->prepare(
+        'UPDATE guest_accounts SET password_hash=?
+         WHERE id=? AND email_verified_at IS NOT NULL'
+    );
+    $updateQuery->execute([password_hash($newPassword, PASSWORD_DEFAULT), $guestId]);
+    return $updateQuery->rowCount() === 1;
+}
+
 function guest_auth_complete_password_reset(PDO $pdo, int $guestId, string $code, string $newPassword): string
 {
     if (guest_auth_text_length($newPassword) < 8 || strlen($newPassword) > 72) {
@@ -759,12 +776,7 @@ function guest_auth_complete_password_reset(PDO $pdo, int $guestId, string $code
     try {
         $result = guest_auth_verify_email_action_otp($pdo, $guestId, 'password_reset', $code);
         if ($result === 'verified') {
-            $updateQuery = $pdo->prepare(
-                'UPDATE guest_accounts SET password_hash=?
-                 WHERE id=? AND email_verified_at IS NOT NULL'
-            );
-            $updateQuery->execute([password_hash($newPassword, PASSWORD_DEFAULT), $guestId]);
-            if ($updateQuery->rowCount() !== 1) {
+            if (!guest_auth_update_password($pdo, $guestId, $newPassword)) {
                 $result = 'expired';
             }
         }

@@ -98,9 +98,14 @@ $emailChangeAuthorized = is_string($_SESSION['profile_email_change_authorized_em
     && hash_equals((string)$_SESSION['profile_email_change_authorized_email'], $values['email'])
     && (int)($_SESSION['profile_email_change_authorized_until'] ?? 0) >= time();
 $emailOtpPending = is_array($_SESSION['pending_profile_values'] ?? null) && !$emailChangeAuthorized;
-$profilePasswordOtpPending = (int)($_SESSION['profile_password_change_guest_id'] ?? 0) === (int)$user['id']
-    && ($_SESSION['profile_password_change_requested'] ?? false) === true;
-$profileEditOpen = $error !== '' || is_array($_SESSION['pending_profile_values'] ?? null) || $profilePasswordOtpPending;
+$profilePasswordChangeSessionGuestId = (int)($_SESSION['profile_password_change_guest_id'] ?? 0);
+$profilePasswordVerified = $profilePasswordChangeSessionGuestId === (int)$user['id']
+    && (int)($_SESSION['profile_password_change_verified_until'] ?? 0) >= time();
+$profilePasswordOtpPending = $profilePasswordChangeSessionGuestId === (int)$user['id']
+    && ($_SESSION['profile_password_change_requested'] ?? false) === true
+    && !$profilePasswordVerified;
+$profileEditOpen = $error !== '' || is_array($_SESSION['pending_profile_values'] ?? null)
+    || $profilePasswordOtpPending || $profilePasswordVerified;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     guest_auth_check_csrf();
@@ -164,14 +169,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($action === 'request_profile_password_change_otp') {
         $_SESSION['profile_password_change_guest_id'] = (int)$user['id'];
         $_SESSION['profile_password_change_requested'] = true;
+        unset($_SESSION['profile_password_change_verified_until']);
         $profilePasswordOtpPending = true;
+        $profilePasswordVerified = false;
         $code = guest_auth_create_email_action_otp($pdo, (int)$user['id'], 'password_reset');
         if ($code === null) {
             $error = guest_auth_translate('verification_resend_limited');
         } else {
             try {
                 guest_auth_send_email_otp($pdo, (string)$user['email'], $code);
-                $success = guest_auth_translate('password_reset_notice');
+                $success = guest_auth_translate('password_change_otp_sent');
             } catch (RuntimeException $exception) {
                 $pdo->prepare(
                     'UPDATE guest_email_action_otps SET code_hash=NULL, expires_at=NULL
@@ -179,6 +186,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 )->execute([(int)$user['id'], 'password_reset']);
                 error_log('Guest profile password-change OTP delivery failed: ' . $exception->getMessage());
                 $error = guest_auth_translate('password_reset_send_failed');
+            }
+        }
+    } elseif ($action === 'verify_profile_password_change_otp') {
+        if (!$profilePasswordOtpPending) {
+            $error = guest_auth_translate('password_reset_invalid');
+        } else {
+            $result = guest_auth_verify_email_action_otp(
+                $pdo,
+                (int)$user['id'],
+                'password_reset',
+                trim(guest_auth_post_string('code'))
+            );
+            if ($result === 'verified') {
+                $_SESSION['profile_password_change_verified_until'] = time() + 600;
+                $profilePasswordOtpPending = false;
+                $profilePasswordVerified = true;
+                $success = guest_auth_translate('password_change_otp_verified');
+            } else {
+                $error = guest_auth_translate('password_reset_invalid');
             }
         }
     } elseif ($action === 'resend_profile_password_change_otp') {
@@ -191,7 +217,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 try {
                     guest_auth_send_email_otp($pdo, (string)$user['email'], $code);
-                    $success = guest_auth_translate('password_reset_notice');
+                    $success = guest_auth_translate('password_change_otp_sent');
                 } catch (RuntimeException $exception) {
                     $pdo->prepare(
                         'UPDATE guest_email_action_otps SET code_hash=NULL, expires_at=NULL
@@ -205,28 +231,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($action === 'complete_profile_password_change') {
         $newPassword = guest_auth_post_string('new_password');
         $passwordConfirmation = guest_auth_post_string('password_confirmation');
-        if (!$profilePasswordOtpPending) {
+        if (!$profilePasswordVerified) {
             $error = guest_auth_translate('password_reset_invalid');
         } elseif (guest_auth_text_length($newPassword) < 8 || strlen($newPassword) > 72) {
             $error = guest_auth_translate('error_password');
         } elseif (!hash_equals($newPassword, $passwordConfirmation)) {
             $error = guest_auth_translate('error_password_confirm');
         } else {
-            $result = guest_auth_complete_password_reset(
-                $pdo,
-                (int)$user['id'],
-                trim(guest_auth_post_string('code')),
-                $newPassword
-            );
-            if ($result === 'verified') {
+            if (!guest_auth_update_password($pdo, (int)$user['id'], $newPassword)) {
+                $error = guest_auth_translate('password_reset_invalid');
+            } else {
                 unset(
                     $_SESSION['profile_password_change_guest_id'],
-                    $_SESSION['profile_password_change_requested']
+                    $_SESSION['profile_password_change_requested'],
+                    $_SESSION['profile_password_change_verified_until']
                 );
                 $profilePasswordOtpPending = false;
+                $profilePasswordVerified = false;
                 $success = guest_auth_translate('password_reset_success');
-            } else {
-                $error = guest_auth_translate('password_reset_invalid');
             }
         }
     } elseif ($action === 'update_profile') {
@@ -381,9 +403,14 @@ $emailOtpPending = is_array($_SESSION['pending_profile_values'] ?? null)
     && !(is_string($_SESSION['profile_email_change_authorized_email'] ?? null)
         && hash_equals((string)$_SESSION['profile_email_change_authorized_email'], $values['email'])
         && (int)($_SESSION['profile_email_change_authorized_until'] ?? 0) >= time());
-$profilePasswordOtpPending = (int)($_SESSION['profile_password_change_guest_id'] ?? 0) === (int)$user['id']
-    && ($_SESSION['profile_password_change_requested'] ?? false) === true;
-$profileEditOpen = $error !== '' || is_array($_SESSION['pending_profile_values'] ?? null) || $profilePasswordOtpPending;
+$profilePasswordChangeSessionGuestId = (int)($_SESSION['profile_password_change_guest_id'] ?? 0);
+$profilePasswordVerified = $profilePasswordChangeSessionGuestId === (int)$user['id']
+    && (int)($_SESSION['profile_password_change_verified_until'] ?? 0) >= time();
+$profilePasswordOtpPending = $profilePasswordChangeSessionGuestId === (int)$user['id']
+    && ($_SESSION['profile_password_change_requested'] ?? false) === true
+    && !$profilePasswordVerified;
+$profileEditOpen = $error !== '' || is_array($_SESSION['pending_profile_values'] ?? null)
+    || $profilePasswordOtpPending || $profilePasswordVerified;
 $profileEmailOtpWaitSeconds = $emailOtpPending
     ? guest_auth_email_action_otp_resend_wait($pdo, (int)$user['id'], 'profile_email_change')
     : 0;
@@ -539,26 +566,20 @@ include __DIR__ . '/includes/guest-page-header.php';
     <div class="guest-profile-form-actions">
       <button class="button" type="submit"><?=h(guest_auth_translate('save_profile'))?></button>
       <button class="guest-profile-edit-cancel" type="button" data-profile-edit-cancel><?=h(guest_auth_translate('cancel_edit'))?></button>
-      <?php if (!$profilePasswordOtpPending): ?>
+      <?php if (!$profilePasswordOtpPending && !$profilePasswordVerified): ?>
         <button class="guest-profile-change-password" type="button" data-profile-password-change-open><?=h(guest_auth_translate('change_password'))?></button>
       <?php endif; ?>
     </div>
   </form>
   <?php if ($profilePasswordOtpPending): ?>
-    <p class="guest-account-intro"><?=h(guest_auth_translate('password_change_otp_intro'))?></p>
+    <p class="guest-account-intro"><?=h(guest_auth_translate('password_change_otp_sent_to'))?> <?=h($user['email'])?></p>
     <form class="guest-account-form guest-profile-password-change-form" method="post" action="guest-profile.php<?=$guestProfileDrawer ? '?drawer=1' : ''?>#guest-profile">
       <input type="hidden" name="csrf" value="<?=h(csrf())?>">
-      <input type="hidden" name="action" value="complete_profile_password_change">
+      <input type="hidden" name="action" value="verify_profile_password_change_otp">
       <label for="guestProfilePasswordCode"><?=h(guest_auth_translate('password_reset_code'))?>
         <input id="guestProfilePasswordCode" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
       </label>
-      <label for="guestProfileNewPassword"><?=h(guest_auth_translate('password_rule'))?>
-        <input id="guestProfileNewPassword" type="password" name="new_password" minlength="8" maxlength="72" autocomplete="new-password" required>
-      </label>
-      <label for="guestProfilePasswordConfirmation"><?=h(guest_auth_translate('password_repeat'))?>
-        <input id="guestProfilePasswordConfirmation" type="password" name="password_confirmation" minlength="8" maxlength="72" autocomplete="new-password" required>
-      </label>
-      <button class="button" type="submit"><?=h(guest_auth_translate('password_reset_submit'))?></button>
+      <button class="button" type="submit"><?=h(guest_auth_translate('password_change_verify_otp'))?></button>
     </form>
     <form class="guest-account-form guest-email-otp-resend-form" method="post" action="guest-profile.php<?=$guestProfileDrawer ? '?drawer=1' : ''?>#guest-profile">
       <input type="hidden" name="csrf" value="<?=h(csrf())?>">
@@ -570,7 +591,20 @@ include __DIR__ . '/includes/guest-page-header.php';
         <?php if ($profilePasswordOtpWaitSeconds > 0): ?>disabled<?php endif; ?>
       ><?=h(guest_auth_translate('password_reset_resend'))?></button>
     </form>
+  <?php elseif ($profilePasswordVerified): ?>
+    <form class="guest-account-form guest-profile-password-change-form" method="post" action="guest-profile.php<?=$guestProfileDrawer ? '?drawer=1' : ''?>#guest-profile">
+      <input type="hidden" name="csrf" value="<?=h(csrf())?>">
+      <input type="hidden" name="action" value="complete_profile_password_change">
+      <label for="guestProfileNewPassword"><?=h(guest_auth_translate('password_rule'))?>
+        <input id="guestProfileNewPassword" type="password" name="new_password" minlength="8" maxlength="72" autocomplete="new-password" required>
+      </label>
+      <label for="guestProfilePasswordConfirmation"><?=h(guest_auth_translate('password_repeat'))?>
+        <input id="guestProfilePasswordConfirmation" type="password" name="password_confirmation" minlength="8" maxlength="72" autocomplete="new-password" required>
+      </label>
+      <button class="button" type="submit"><?=h(guest_auth_translate('password_reset_submit'))?></button>
+    </form>
   <?php endif; ?>
+  <?php if (!$profilePasswordOtpPending && !$profilePasswordVerified): ?>
   <dialog class="guest-password-confirm-dialog" id="guestPasswordChangeConfirmDialog" aria-labelledby="guestPasswordChangeConfirmTitle">
     <div class="guest-password-confirm-content">
       <h2 id="guestPasswordChangeConfirmTitle"><?=h(guest_auth_translate('change_password'))?></h2>
@@ -585,6 +619,7 @@ include __DIR__ . '/includes/guest-page-header.php';
       </form>
     </div>
   </dialog>
+  <?php endif; ?>
   <?php if ($emailOtpPending): ?>
     <p class="guest-account-intro"><?=h(guest_auth_translate('profile_email_otp_intro'))?></p>
     <form class="guest-account-form" method="post" action="guest-profile.php<?=$guestProfileDrawer ? '?drawer=1' : ''?>#guest-profile">

@@ -38,7 +38,8 @@ $pdo->exec(
         (1,'verified@example.com','2026-01-01 00:00:00','" . password_hash('oldpassword', PASSWORD_DEFAULT) . "'),
         (2,'unverified@example.com',NULL,'" . password_hash('oldpassword', PASSWORD_DEFAULT) . "'),
         (3,'attempts@example.com','2026-01-01 00:00:00','" . password_hash('oldpassword', PASSWORD_DEFAULT) . "'),
-        (4,'expired@example.com','2026-01-01 00:00:00','" . password_hash('oldpassword', PASSWORD_DEFAULT) . "')"
+        (4,'expired@example.com','2026-01-01 00:00:00','" . password_hash('oldpassword', PASSWORD_DEFAULT) . "'),
+        (5,'profile-password@example.com','2026-01-01 00:00:00','" . password_hash('oldpassword', PASSWORD_DEFAULT) . "')"
 );
 
 $code = guest_auth_create_email_action_otp($pdo, 1, 'password_reset');
@@ -92,6 +93,24 @@ guest_email_action_otp_assert(
 guest_email_action_otp_assert(
     guest_auth_complete_password_reset($pdo, 1, $code, 'anotherpassword') === 'expired',
     'A consumed action OTP should not be reusable.'
+);
+
+$profilePasswordCode = guest_auth_create_email_action_otp($pdo, 5, 'password_reset');
+guest_email_action_otp_assert(is_string($profilePasswordCode), 'A profile password-change OTP should be issued.');
+guest_email_action_otp_assert(
+    guest_auth_verify_email_action_otp($pdo, 5, 'password_reset', $profilePasswordCode) === 'verified',
+    'A profile password-change OTP should verify before showing new password fields.'
+);
+guest_email_action_otp_assert(
+    guest_auth_update_password($pdo, 5, 'profilepassword123'),
+    'A verified profile password change should save the new password.'
+);
+guest_email_action_otp_assert(
+    password_verify(
+        'profilepassword123',
+        (string)$pdo->query('SELECT password_hash FROM guest_accounts WHERE id=5')->fetchColumn()
+    ),
+    'A profile password change should store the new password hash after OTP verification.'
 );
 
 $attemptCode = guest_auth_create_email_action_otp($pdo, 3, 'password_reset');
