@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../includes/admin-permissions.php';
+require_once __DIR__ . '/../includes/admin-totp.php';
 maxone_admin_require_permission($pdo, 'admin.users.manage');
 
 $actorId = (int)$_SESSION['admin_id'];
