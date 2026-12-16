@@ -5,19 +5,44 @@ require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/includes/guest-auth.php';
 guest_auth_no_store();
 
+function guest_password_reset_is_missing_otp_table(PDOException $exception): bool
+{
+    return ($exception->errorInfo[0] ?? $exception->getCode()) === '42S02'
+        || (int)($exception->errorInfo[1] ?? 0) === 1146;
+}
+
 $currentUser = guest_auth_current_user($pdo);
 $signedIn = $currentUser !== null;
 $email = $signedIn ? (string)$currentUser['email'] : '';
-$error = '';
+$resetStorageAvailable = true;
+try {
+    $pdo->query('SELECT 1 FROM guest_email_action_otps LIMIT 0');
+} catch (PDOException $exception) {
+    if (!guest_password_reset_is_missing_otp_table($exception)) {
+        throw $exception;
+    }
+    error_log('Guest password reset OTP table is missing: ' . $exception->getMessage());
+    $resetStorageAvailable = false;
+}
+$error = $resetStorageAvailable ? '' : guest_auth_translate('password_reset_setup_required');
 $success = '';
-$otpRequested = ($_SESSION['password_reset_requested'] ?? false) === true;
+$otpRequested = $resetStorageAvailable && ($_SESSION['password_reset_requested'] ?? false) === true;
 $resendWaitSeconds = 0;
+if (!$resetStorageAvailable) {
+    unset(
+        $_SESSION['password_reset_guest_id'],
+        $_SESSION['password_reset_requested'],
+        $_SESSION['password_reset_last_request_at']
+    );
+}
 
-if ($signedIn) {
+if ($signedIn && $resetStorageAvailable) {
     $_SESSION['password_reset_guest_id'] = (int)$currentUser['id'];
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if (!$resetStorageAvailable) {
+    $otpRequested = false;
+} elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
     guest_auth_check_csrf();
     $action = guest_auth_post_string('action');
 
@@ -53,6 +78,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                          WHERE guest_account_id=? AND purpose=?'
                     )->execute([$guestId, 'password_reset']);
                     error_log('Guest password reset OTP delivery failed: ' . $exception->getMessage());
+                    $success = '';
+                    $error = guest_auth_translate('password_reset_send_failed');
                 }
             }
         }
@@ -79,6 +106,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                              WHERE guest_account_id=? AND purpose=?'
                         )->execute([(int)$guestId, 'password_reset']);
                         error_log('Guest password reset OTP resend failed: ' . $exception->getMessage());
+                        $success = '';
+                        $error = guest_auth_translate('password_reset_send_failed');
                     }
                 }
             }
@@ -139,6 +168,7 @@ include __DIR__ . '/includes/guest-page-header.php';
   <p class="guest-account-intro"><?=h(guest_auth_translate('password_reset_intro'))?></p>
   <?php if ($success !== ''): ?><p class="guest-account-message guest-account-success" role="status"><?=h($success)?></p><?php endif; ?>
   <?php if ($error !== ''): ?><p class="guest-account-message" role="alert"><?=h($error)?></p><?php endif; ?>
+  <?php if ($resetStorageAvailable): ?>
   <?php if (!$otpRequested): ?>
     <form class="guest-account-form" method="post" action="guest-password-reset.php">
       <input type="hidden" name="csrf" value="<?=h(csrf())?>">
@@ -179,6 +209,7 @@ include __DIR__ . '/includes/guest-page-header.php';
         <?php if ($resendWaitSeconds > 0): ?>disabled<?php endif; ?>
       ><?=h(guest_auth_translate('password_reset_resend'))?></button>
     </form>
+  <?php endif; ?>
   <?php endif; ?>
   <p class="guest-account-links"><a href="<?=$signedIn ? 'guest-profile.php' : 'guest-login.php'?>"><?=h($signedIn ? guest_auth_translate('profile_heading') : guest_auth_translate('login_link'))?></a></p>
 </section>
