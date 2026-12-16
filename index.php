@@ -803,7 +803,7 @@ $titleSuffix=['id'=>'Reservasi Resmi','en'=>'Official Booking','zh'=>'官方预�
  </div>
 </section>
 
-<section class="about-section nearby-section" id="about">
+<section class="about-section nearby-section" id="nearby">
   <div class="wrap about-grid">
     <div class="about-copy">
       <span class="eyebrow" data-i18n="nearby_eyebrow">LOKASI DI SEKITAR HOTEL</span>
@@ -914,6 +914,29 @@ $titleSuffix=['id'=>'Reservasi Resmi','en'=>'Official Booking','zh'=>'官方预�
    </article>
   <?php endforeach;?>
  </div>
+</section>
+
+<section class="about-section hotel-about-section" id="about">
+  <div class="wrap about-grid hotel-about-grid">
+    <div class="about-image">
+      <img src="<?=e($galleryGroupCovers['room'])?>" alt="<?=e($hotel['name'])?>" loading="lazy" decoding="async">
+      <div class="image-caption glass-card">
+        <b data-i18n="about_hotel_caption_title">MAXONE EXPERIENCE</b>
+        <span data-i18n="about_hotel_caption_text">Kenyamanan sederhana, layanan penuh perhatian.</span>
+      </div>
+    </div>
+    <div class="about-copy">
+      <span class="eyebrow" data-i18n="about_hotel_eyebrow">TENTANG HOTEL</span>
+      <h2><span data-i18n="about_hotel_title_one">Lebih dari</span> <em data-i18n="about_hotel_title_two">sekadar tempat menginap.</em></h2>
+      <p data-i18n="about_hotel_description">MAXONE Hotel Dharmahusada hadir untuk memberikan pengalaman menginap yang nyaman, praktis, dan berkesan. Baik untuk perjalanan bisnis maupun liburan, tim kami siap menyambut setiap momen Anda.</p>
+      <div class="about-points">
+        <div><b>01</b><span data-i18n="about_hotel_point_one">Keramahan yang hangat</span></div>
+        <div><b>02</b><span data-i18n="about_hotel_point_two">Akomodasi yang nyaman</span></div>
+        <div><b>03</b><span data-i18n="about_hotel_point_three">Akses kota yang mudah</span></div>
+      </div>
+      <a class="text-link light-link about-hotel-contact" href="#contact"><span data-i18n="about_hotel_contact">Hubungi kami</span><span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
 </section>
 
 <section class="review-section" id="reviews"><div class="wrap review-grid"><div><span class="eyebrow" data-i18n="reviews_eyebrow">ULASAN TAMU</span><h2><span data-i18n="reviews_title_one">Baca ulasan</span><span data-i18n="reviews_title_two"> dari</span><em data-i18n="reviews_title_three"> tamu di Google Maps.</em></h2><p data-i18n="reviews_description">Lihat ulasan tamu MAXONE Hotel Dharmahusada di Google Maps.</p><a class="button" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=<?=urlencode($hotel['maps_query'])?>"><span data-i18n="reviews_button">Baca Ulasan Google</span><span>↗</span></a></div><div class="review-glass glass-card"><div class="google-g">G</div><div class="rating">★★★★★</div><h3 data-i18n="reviews_card_title">Ulasan tamu</h3><p data-i18n="reviews_card_text">Masukan dari tamu membantu kami meningkatkan layanan hotel.</p><a href="https://www.google.com/maps/search/?api=1&query=<?=urlencode($hotel['maps_query'])?>" target="_blank" rel="noopener" class="glass-link"><span data-i18n="reviews_map_link">Lihat di Google Maps</span><b>↗</b></a></div></div></section>
