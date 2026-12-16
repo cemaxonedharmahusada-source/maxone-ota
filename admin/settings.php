@@ -485,7 +485,7 @@ include __DIR__ . '/layout-header.php';
               <div class="form-group admin-form-wide">
                 <label for="bannerImageFile">Media banner utama</label>
                 <input type="file" id="bannerImageFile" name="banner_file" class="form-control-file" accept="image/jpeg,image/png,image/webp,video/mp4,.mp4">
-                <small class="form-text text-muted">JPG, PNG, atau WEBP maksimal 5 MB; video MP4 maksimal 30 MB. Gambar dapat di-crop rasio 16:9.</small>
+                <small class="form-text text-muted">JPG, PNG, atau WEBP maksimal 5 MB; video MP4 maksimal 30 MB. Crop gambar menggunakan rasio 16:7; unggah ulang banner lama untuk menerapkan rasio baru.</small>
                 <div class="admin-image-crop-stage admin-image-crop-stage--banner mt-2" id="bannerCropStage" hidden>
                   <img id="bannerCropPreview" class="banner-crop-preview" alt="Pratinjau crop banner" style="display:none">
                   <video id="bannerVideoPreview" class="banner-crop-preview" controls muted playsinline preload="metadata" style="display:none"></video>
@@ -901,7 +901,7 @@ bannerInput.addEventListener('change', () => {
       bannerCropStatus.textContent = 'Cropper tidak dapat dimuat. Gambar asli tetap dapat diunggah.';
       return;
     }
-    bannerCropper = new Cropper(bannerPreview, { viewMode: 1, autoCropArea: 0.9, aspectRatio: 16 / 9 });
+    bannerCropper = new Cropper(bannerPreview, { viewMode: 1, autoCropArea: 0.9, aspectRatio: 16 / 7 });
   };
 });
 bannerCropBtn.addEventListener('click', () => {

@@ -92,7 +92,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand-blue);box-shado
 .service-art svg{display:block;width:68px;height:68px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:900px){.service-art svg{width:58px;height:58px}}
 @media(max-width:650px){.service-art svg{width:48px;height:48px}}
-.hero{height:auto;min-height:0;aspect-ratio:16/9}
+.hero{height:auto;min-height:0;aspect-ratio:16/7}
 .booking-section{padding-top:36px}
 .booking-intro{margin-bottom:16px}
 .section{padding-top:92px;padding-bottom:88px}
@@ -113,6 +113,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand-blue);box-shado
 .map-frame{height:300px}
 @media(max-width:900px){
   .review-section h2,.map-copy h2{white-space:normal}
+}
+@media(min-width:651px) and (max-width:850px){
+  .hero-content.wrap{padding-top:110px}
+  .hero .hero-title-image{width:min(220px,70vw,100%)}
+  .hero-title-elegant{font-size:clamp(42px,6vw,52px)}
 }
 @media(max-width:650px){
   .hero{height:auto;min-height:700px;aspect-ratio:auto}
