@@ -92,7 +92,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand-blue);box-shado
 .service-art svg{display:block;width:68px;height:68px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:900px){.service-art svg{width:58px;height:58px}}
 @media(max-width:650px){.service-art svg{width:48px;height:48px}}
-.hero{min-height:660px}
+.hero{height:auto;min-height:0;aspect-ratio:16/9}
 .booking-section{padding-top:36px}
 .booking-intro{margin-bottom:16px}
 .section{padding-top:92px;padding-bottom:88px}
@@ -115,7 +115,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand-blue);box-shado
   .review-section h2,.map-copy h2{white-space:normal}
 }
 @media(max-width:650px){
-  .hero{min-height:700px}
+  .hero{height:auto;min-height:700px;aspect-ratio:auto}
   .booking-section{padding-top:30px}
   .booking-intro{margin-bottom:14px}
   .section{padding-top:62px;padding-bottom:62px}
