@@ -66,8 +66,7 @@
 .guest-profile-avatar-input small{color:var(--muted);font-size:10px;font-weight:400}
 .guest-account-form .guest-profile-avatar-remove{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:10px;font-weight:600}
 .guest-profile-avatar-remove input[type=checkbox]{width:auto;margin:0;padding:0}
-.guest-profile-password-fields{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.guest-profile-password-fields>p{grid-column:1/-1;margin:0;color:var(--muted);font-size:11px;line-height:1.5}
+.guest-profile-password-fields{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .guest-avatar-crop-dialog{width:min(560px,calc(100vw - 28px));max-height:90vh;padding:0;border:1px solid rgba(var(--brand-blue-rgb),.2);border-radius:18px;background:var(--paper);color:var(--ink);box-shadow:0 24px 80px rgba(0,0,0,.4)}
 .guest-avatar-crop-dialog::backdrop{background:rgba(0,0,0,.68);backdrop-filter:blur(4px)}
 .guest-avatar-crop-box{display:grid;gap:16px;padding:20px}

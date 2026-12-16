@@ -86,6 +86,19 @@ $values = [
     'phone_local' => $phoneParts['local_number'],
     'address' => (string) ($user['address'] ?? ''),
 ];
+$pendingProfileValues = $_SESSION['pending_profile_values'] ?? null;
+if (is_array($pendingProfileValues)) {
+    foreach (array_keys($values) as $field) {
+        if (is_string($pendingProfileValues[$field] ?? null)) {
+            $values[$field] = $pendingProfileValues[$field];
+        }
+    }
+}
+$emailChangeAuthorized = is_string($_SESSION['profile_email_change_authorized_email'] ?? null)
+    && hash_equals((string)$_SESSION['profile_email_change_authorized_email'], $values['email'])
+    && (int)($_SESSION['profile_email_change_authorized_until'] ?? 0) >= time();
+$emailOtpPending = is_array($_SESSION['pending_profile_values'] ?? null) && !$emailChangeAuthorized;
+$profileEditOpen = $error !== '' || is_array($_SESSION['pending_profile_values'] ?? null);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     guest_auth_check_csrf();
@@ -101,38 +114,63 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } catch (RoomPromoUnavailableException $e) {
             $error = $e->getMessage();
         }
+    } elseif ($action === 'verify_profile_email_change_otp') {
+        if (!$emailOtpPending) {
+            $error = guest_auth_translate('profile_email_otp_expired');
+        } else {
+            $result = guest_auth_verify_email_action_otp(
+                $pdo,
+                (int)$user['id'],
+                'profile_email_change',
+                trim(guest_auth_post_string('code'))
+            );
+            if ($result === 'verified') {
+                $_SESSION['profile_email_change_authorized_email'] = $values['email'];
+                $_SESSION['profile_email_change_authorized_until'] = time() + 600;
+                $emailChangeAuthorized = true;
+                $emailOtpPending = false;
+                $success = guest_auth_translate('profile_email_otp_verified');
+            } else {
+                $error = guest_auth_translate([
+                    'invalid' => 'profile_email_otp_invalid',
+                    'expired' => 'profile_email_otp_expired',
+                    'attempt_limit' => 'profile_email_otp_attempt_limit',
+                ][$result] ?? 'profile_email_otp_expired');
+            }
+        }
+    } elseif ($action === 'resend_profile_email_change_otp') {
+        if (!$emailOtpPending) {
+            $error = guest_auth_translate('profile_email_otp_expired');
+        } else {
+            $code = guest_auth_create_email_action_otp($pdo, (int)$user['id'], 'profile_email_change');
+            if ($code === null) {
+                $error = guest_auth_translate('verification_resend_limited');
+            } else {
+                try {
+                    guest_auth_send_email_otp($pdo, (string)$user['email'], $code);
+                    $success = guest_auth_translate('profile_email_otp_sent');
+                } catch (RuntimeException $exception) {
+                    $pdo->prepare(
+                        'UPDATE guest_email_action_otps SET code_hash=NULL, expires_at=NULL
+                         WHERE guest_account_id=? AND purpose=?'
+                    )->execute([(int)$user['id'], 'profile_email_change']);
+                    error_log('Guest profile email-change OTP resend failed: ' . $exception->getMessage());
+                    $error = guest_auth_translate('profile_email_otp_send_failed');
+                }
+            }
+        }
     } elseif ($action === 'update_profile') {
         foreach (array_keys($values) as $field) {
             $values[$field] = trim(guest_auth_post_string($field));
         }
         $values['email'] = strtolower($values['email']);
         $phone = guest_auth_compose_phone($values['phone_country_code'], $values['phone_local']);
-        $currentPassword = guest_auth_post_string('current_password');
-        $newPassword = guest_auth_post_string('new_password');
-        $passwordConfirmation = guest_auth_post_string('password_confirmation');
-        $credentialsChanged = $values['email'] !== (string)$user['email'] || $newPassword !== '';
+        $emailChanged = $values['email'] !== (string)$user['email'];
         $error = $phone === null
             ? guest_auth_translate('error_phone')
             : (guest_auth_validate_profile($values['full_name'], $phone, $values['address']) ?? '');
         if ($error === '' && (filter_var($values['email'], FILTER_VALIDATE_EMAIL) === false || strlen($values['email']) > 254)) {
             $error = guest_auth_translate('error_email');
-        }
-        if ($error === '' && $newPassword !== '' && (guest_auth_text_length($newPassword) < 8 || strlen($newPassword) > 72)) {
-            $error = guest_auth_translate('error_password');
-        }
-        if ($error === '' && !hash_equals($newPassword, $passwordConfirmation)) {
-            $error = guest_auth_translate('error_password_confirm');
-        }
-        if ($error === '' && $credentialsChanged && $currentPassword === '') {
-            $error = guest_auth_translate('error_current_password_required');
-        }
-        if ($error === '' && $credentialsChanged) {
-            $passwordQuery = $pdo->prepare('SELECT password_hash FROM guest_accounts WHERE id = ? LIMIT 1');
-            $passwordQuery->execute([(int)$user['id']]);
-            $passwordHash = $passwordQuery->fetchColumn();
-            if (!is_string($passwordHash) || !password_verify($currentPassword, $passwordHash)) {
-                $error = guest_auth_translate('error_current_password');
-            }
         }
         if ($error === '' && $values['email'] !== (string)$user['email']) {
             $emailQuery = $pdo->prepare('SELECT id FROM guest_accounts WHERE email = ? AND id <> ? LIMIT 1');
@@ -141,7 +179,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = guest_auth_translate('error_email_duplicate');
             }
         }
-        if ($error === '') {
+        $emailChangeAuthorized = $emailChanged
+            && is_string($_SESSION['profile_email_change_authorized_email'] ?? null)
+            && hash_equals((string)$_SESSION['profile_email_change_authorized_email'], $values['email'])
+            && (int)($_SESSION['profile_email_change_authorized_until'] ?? 0) >= time();
+        if ($error === '' && $emailChanged && !$emailChangeAuthorized) {
+            $_SESSION['pending_profile_values'] = $values;
+            $code = guest_auth_create_email_action_otp($pdo, (int)$user['id'], 'profile_email_change');
+            if ($code === null) {
+                $error = guest_auth_translate('verification_resend_limited');
+            } else {
+                try {
+                    guest_auth_send_email_otp($pdo, (string)$user['email'], $code);
+                    $success = guest_auth_translate('profile_email_otp_sent');
+                } catch (RuntimeException $exception) {
+                    $pdo->prepare(
+                        'UPDATE guest_email_action_otps SET code_hash=NULL, expires_at=NULL
+                         WHERE guest_account_id=? AND purpose=?'
+                    )->execute([(int)$user['id'], 'profile_email_change']);
+                    error_log('Guest profile email-change OTP delivery failed: ' . $exception->getMessage());
+                    $error = guest_auth_translate('profile_email_otp_send_failed');
+                }
+            }
+            $emailOtpPending = true;
+        }
+        if ($error === '' && (!$emailChanged || $emailChangeAuthorized)) {
             $currentAvatarPath = guest_auth_avatar_src($user['avatar_path'] ?? null);
             $uploadedAvatarPath = null;
             try {
@@ -167,17 +229,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $values['address'] !== '' ? $values['address'] : null,
                     $avatarPath,
                 ];
-                $emailChanged = $values['email'] !== (string)$user['email'];
                 if ($emailChanged) {
                     $updateSql .= ', email_verified_at = NULL, email_verification_token_hash = NULL,
                         email_verification_expires_at = NULL, email_verification_sent_at = NULL,
                         email_verification_code_hash = NULL, email_verification_code_expires_at = NULL,
                         email_verification_attempts = 0, email_verification_code_sent_at = NULL,
                         email_verification_send_count = 0, email_verification_send_window_started_at = NULL';
-                }
-                if ($newPassword !== '') {
-                    $updateSql .= ', password_hash = ?';
-                    $updateParameters[] = password_hash($newPassword, PASSWORD_DEFAULT);
                 }
                 $phoneChanged = $phone !== (string)$user['phone'];
                 if ($phoneChanged) {
@@ -201,6 +258,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             if ($error === '') {
+                unset(
+                    $_SESSION['pending_profile_values'],
+                    $_SESSION['profile_email_change_authorized_email'],
+                    $_SESSION['profile_email_change_authorized_until']
+                );
                 $user['full_name'] = $values['full_name'];
                 $user['email'] = $values['email'];
                 $user['phone'] = $phone;
@@ -244,6 +306,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit('Permintaan tidak valid.');
     }
 }
+
+$emailOtpPending = is_array($_SESSION['pending_profile_values'] ?? null)
+    && !(is_string($_SESSION['profile_email_change_authorized_email'] ?? null)
+        && hash_equals((string)$_SESSION['profile_email_change_authorized_email'], $values['email'])
+        && (int)($_SESSION['profile_email_change_authorized_until'] ?? 0) >= time());
+$profileEditOpen = $error !== '' || is_array($_SESSION['pending_profile_values'] ?? null);
+$profileEmailOtpWaitSeconds = $emailOtpPending
+    ? guest_auth_email_action_otp_resend_wait($pdo, (int)$user['id'], 'profile_email_change')
+    : 0;
 
 $today = (new DateTimeImmutable('today', new DateTimeZone('Asia/Jakarta')))->format('Y-m-d');
 $guestIsNew = maxone_room_booking_guest_is_new($pdo, (int)$user['id']);
@@ -313,6 +384,7 @@ $guestProfileDrawer = isset($_GET['drawer']) && $_GET['drawer'] === '1';
 $guestNavigationTarget = $guestProfileDrawer ? ' target="_top"' : '';
 $guestProfilePage = true;
 $guestUseAvatarCropper = true;
+$guestUseEmailOtpResend = $emailOtpPending;
 $guestPageTitle = guest_auth_translate('title_profile');
 $guestBodyClass = ($guestProfileDrawer ? 'guest-profile-drawer-page ' : '') . 'guest-profile-page';
 include __DIR__ . '/includes/guest-page-header.php';
@@ -333,7 +405,7 @@ include __DIR__ . '/includes/guest-page-header.php';
   <?php if ($error !== ''): ?><p class="guest-account-message" role="alert"><?=h($error)?></p><?php endif; ?>
   <?php if ($success !== ''): ?><p class="guest-account-message guest-account-success" role="status"><?=h($success)?></p><?php endif; ?>
   <div id="guest-profile" class="guest-profile-panel" role="tabpanel" aria-labelledby="guest-profile-tab" tabindex="0">
-    <section class="guest-profile-summary" id="guestProfileSummary"<?=$error !== '' ? ' hidden' : ''?>>
+    <section class="guest-profile-summary" id="guestProfileSummary"<?=$profileEditOpen ? ' hidden' : ''?>>
       <div class="guest-profile-summary-avatar">
         <?php if (($summaryAvatarSrc = guest_auth_avatar_src($user['avatar_path'] ?? null)) !== null): ?>
           <img src="<?=h($summaryAvatarSrc)?>" alt="">
@@ -350,7 +422,7 @@ include __DIR__ . '/includes/guest-page-header.php';
       </div>
       <button class="button guest-profile-edit-button" type="button" data-profile-edit-open><?=h(guest_auth_translate('edit_profile'))?></button>
     </section>
-  <form id="guestProfileEditForm" class="guest-account-form guest-profile-form" method="post" enctype="multipart/form-data" action="guest-profile.php<?=$guestProfileDrawer ? '?drawer=1' : ''?>#guest-profile" data-avatar-size-error="<?=h(guest_auth_translate('avatar_size_error'))?>" data-avatar-invalid-error="<?=h(guest_auth_translate('avatar_invalid_error'))?>" data-avatar-crop-error="<?=h(guest_auth_translate('avatar_crop_required'))?>" data-crop-library-error="<?=h(guest_auth_translate('avatar_crop_library_error'))?>" data-avatar-ready-message="<?=h(guest_auth_translate('avatar_crop_ready'))?>"<?=$error === '' ? ' hidden' : ''?>>
+  <form id="guestProfileEditForm" class="guest-account-form guest-profile-form" method="post" enctype="multipart/form-data" action="guest-profile.php<?=$guestProfileDrawer ? '?drawer=1' : ''?>#guest-profile" data-avatar-size-error="<?=h(guest_auth_translate('avatar_size_error'))?>" data-avatar-invalid-error="<?=h(guest_auth_translate('avatar_invalid_error'))?>" data-avatar-crop-error="<?=h(guest_auth_translate('avatar_crop_required'))?>" data-crop-library-error="<?=h(guest_auth_translate('avatar_crop_library_error'))?>" data-avatar-ready-message="<?=h(guest_auth_translate('avatar_crop_ready'))?>"<?=$profileEditOpen ? '' : ' hidden'?>>
     <input type="hidden" name="csrf" value="<?=h(csrf())?>">
     <input type="hidden" name="action" value="update_profile">
     <input id="guestAvatarCropped" type="hidden" name="avatar_cropped" value="0">
@@ -390,34 +462,34 @@ include __DIR__ . '/includes/guest-page-header.php';
       <textarea id="guestAddress" name="address" maxlength="255" autocomplete="street-address"><?=h($values['address'])?></textarea>
     </label>
     <div class="guest-profile-password-fields">
-      <p><?=h(guest_auth_translate('password_change_help'))?></p>
-      <div class="guest-password-field">
-        <label for="guestCurrentPassword"><?=h(guest_auth_translate('current_password'))?></label>
-        <span class="guest-password-control">
-          <input id="guestCurrentPassword" type="password" name="current_password" maxlength="72" autocomplete="current-password">
-          <button class="guest-password-toggle" type="button" data-password-toggle aria-controls="guestCurrentPassword" aria-pressed="false" data-show-label="<?=h(guest_auth_translate('show_password'))?>" data-hide-label="<?=h(guest_auth_translate('hide_password'))?>" aria-label="<?=h(guest_auth_translate('show_password'))?>"><?=h(guest_auth_translate('show_password'))?></button>
-        </span>
-      </div>
-      <div class="guest-password-field">
-        <label for="guestNewPassword"><?=h(guest_auth_translate('password_rule'))?></label>
-        <span class="guest-password-control">
-          <input id="guestNewPassword" type="password" name="new_password" minlength="8" maxlength="72" autocomplete="new-password">
-          <button class="guest-password-toggle" type="button" data-password-toggle aria-controls="guestNewPassword" aria-pressed="false" data-show-label="<?=h(guest_auth_translate('show_password'))?>" data-hide-label="<?=h(guest_auth_translate('hide_password'))?>" aria-label="<?=h(guest_auth_translate('show_password'))?>"><?=h(guest_auth_translate('show_password'))?></button>
-        </span>
-      </div>
-      <div class="guest-password-field">
-        <label for="guestPasswordConfirmation"><?=h(guest_auth_translate('password_repeat'))?></label>
-        <span class="guest-password-control">
-          <input id="guestPasswordConfirmation" type="password" name="password_confirmation" minlength="8" maxlength="72" autocomplete="new-password">
-          <button class="guest-password-toggle" type="button" data-password-toggle aria-controls="guestPasswordConfirmation" aria-pressed="false" data-show-label="<?=h(guest_auth_translate('show_password'))?>" data-hide-label="<?=h(guest_auth_translate('hide_password'))?>" aria-label="<?=h(guest_auth_translate('show_password'))?>"><?=h(guest_auth_translate('show_password'))?></button>
-        </span>
-      </div>
+      <a class="button" href="guest-password-reset.php"<?=$guestNavigationTarget?>><?=h(guest_auth_translate('change_password'))?></a>
     </div>
     <div class="guest-profile-form-actions">
       <button class="button" type="submit"><?=h(guest_auth_translate('save_profile'))?></button>
       <button class="guest-profile-edit-cancel" type="button" data-profile-edit-cancel><?=h(guest_auth_translate('cancel_edit'))?></button>
     </div>
   </form>
+  <?php if ($emailOtpPending): ?>
+    <p class="guest-account-intro"><?=h(guest_auth_translate('profile_email_otp_intro'))?></p>
+    <form class="guest-account-form" method="post" action="guest-profile.php<?=$guestProfileDrawer ? '?drawer=1' : ''?>#guest-profile">
+      <input type="hidden" name="csrf" value="<?=h(csrf())?>">
+      <input type="hidden" name="action" value="verify_profile_email_change_otp">
+      <label for="guestProfileEmailCode"><?=h(guest_auth_translate('verification_code'))?>
+        <input id="guestProfileEmailCode" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+      </label>
+      <button class="button" type="submit"><?=h(guest_auth_translate('verification_confirm'))?></button>
+    </form>
+    <form class="guest-account-form guest-email-otp-resend-form" method="post" action="guest-profile.php<?=$guestProfileDrawer ? '?drawer=1' : ''?>#guest-profile">
+      <input type="hidden" name="csrf" value="<?=h(csrf())?>">
+      <input type="hidden" name="action" value="resend_profile_email_change_otp">
+      <button class="button guest-email-otp-resend-button" type="submit" data-email-otp-resend
+        data-wait-seconds="<?=(int)$profileEmailOtpWaitSeconds?>"
+        data-wait-template="<?=h(guest_auth_translate('verification_resend_wait'))?>"
+        data-resend-label="<?=h(guest_auth_translate('profile_email_otp_resend'))?>"
+        <?php if ($profileEmailOtpWaitSeconds > 0): ?>disabled<?php endif; ?>
+      ><?=h(guest_auth_translate('profile_email_otp_resend'))?></button>
+    </form>
+  <?php endif; ?>
   <dialog class="guest-avatar-crop-dialog" id="guestAvatarCropDialog" aria-labelledby="guestAvatarCropTitle">
     <div class="guest-avatar-crop-box">
       <h2 id="guestAvatarCropTitle"><?=h(guest_auth_translate('crop_profile_photo'))?></h2>

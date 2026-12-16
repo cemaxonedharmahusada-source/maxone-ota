@@ -75,6 +75,7 @@ include __DIR__ . '/includes/guest-page-header.php';
     </div>
     <button class="button" type="submit"><?=h(guest_auth_translate('login_submit'))?></button>
   </form>
+  <p class="guest-account-links"><a href="guest-password-reset.php"><?=h(guest_auth_translate('forgot_password'))?></a></p>
   <p class="guest-account-links"><?=h(guest_auth_translate('register_question'))?> <a href="guest-register.php"><?=h(guest_auth_translate('register_link'))?></a></p>
 </section>
 <?php include __DIR__ . '/includes/guest-page-footer.php'; ?>

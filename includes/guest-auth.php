@@ -11,6 +11,7 @@ function guest_auth_translate(string $key): string
 {
     static $messages = [
         'title_login' => ['Masuk', 'Sign in', '登录'],
+        'title_password_reset' => ['Atur ulang kata sandi', 'Reset password', '重置密码'],
         'title_register' => ['Daftar', 'Create account', '注册'],
         'title_profile' => ['Profil tamu', 'Guest profile', '宾客资料'],
         'title_phone_verification' => ['Verifikasi akun', 'Account verification', '账户验证'],
@@ -23,6 +24,25 @@ function guest_auth_translate(string $key): string
         'show_password' => ['Tampilkan', 'Show', '显示'],
         'hide_password' => ['Sembunyikan', 'Hide', '隐藏'],
         'login_submit' => ['Masuk ke akun', 'Sign in', '登录账户'],
+        'forgot_password' => ['Lupa kata sandi?', 'Forgot password?', '忘记密码？'],
+        'password_reset_heading' => ['Atur ulang kata sandi', 'Reset your password', '重置密码'],
+        'password_reset_intro' => ['Masukkan email akun Anda. Jika akun cocok, kami akan mengirim OTP 6 digit yang berlaku selama 3 menit.', 'Enter your account email. If an account matches, we will send a 6-digit OTP valid for 3 minutes.', '请输入账户邮箱。如账户匹配，我们将发送有效期为 3 分钟的 6 位验证码。'],
+        'password_reset_request' => ['Kirim OTP', 'Send OTP', '发送验证码'],
+        'password_reset_notice' => ['Jika email cocok dengan akun terverifikasi, OTP akan dikirim bila tidak sedang cooldown. Periksa kotak masuk atau folder spam, lalu coba lagi setelah hitung mundur selesai.', 'If the email matches a verified account, an OTP will be sent when it is not in cooldown. Check your inbox or spam folder, then try again after the countdown.', '如果邮箱对应已验证账户且不在冷却期内，我们会发送验证码。请检查收件箱或垃圾邮件文件夹，并在倒计时结束后重试。'],
+        'password_reset_code' => ['Kode OTP 6 digit', '6-digit OTP', '6 位验证码'],
+        'password_reset_submit' => ['Simpan kata sandi baru', 'Save new password', '保存新密码'],
+        'password_reset_success' => ['Kata sandi berhasil diubah. Silakan masuk dengan kata sandi baru.', 'Your password has been changed. Sign in with your new password.', '密码已更改，请使用新密码登录。'],
+        'password_reset_invalid' => ['Kode OTP tidak cocok, kedaluwarsa, atau batas percobaan tercapai. Minta OTP baru bila perlu.', 'The OTP is incorrect, expired, or has reached its attempt limit. Request a new OTP if needed.', '验证码不正确、已过期或已达到尝试上限。如有需要，请重新申请验证码。'],
+        'password_reset_resend' => ['Kirim ulang OTP', 'Resend OTP', '重新发送验证码'],
+        'change_password' => ['Ubah kata sandi', 'Change password', '更改密码'],
+        'profile_email_otp_intro' => ['Untuk mengubah email, masukkan kode OTP yang dikirim ke email lama Anda. Kode berlaku selama 3 menit.', 'To change your email, enter the OTP sent to your old email address. It expires in 3 minutes.', '如需更改邮箱，请输入发送到旧邮箱的验证码，有效期为 3 分钟。'],
+        'profile_email_otp_sent' => ['OTP untuk perubahan email dikirim ke email lama Anda.', 'An email-change OTP was sent to your old email address.', '更改邮箱的验证码已发送到您的旧邮箱。'],
+        'profile_email_otp_verified' => ['OTP terverifikasi. Simpan profil untuk melanjutkan perubahan email.', 'OTP verified. Save your profile to continue changing your email.', '验证码已通过。请保存资料以继续更改邮箱。'],
+        'profile_email_otp_invalid' => ['Kode OTP tidak cocok. Periksa kembali dan coba lagi.', 'The OTP is incorrect. Check it and try again.', '验证码不正确，请检查后重试。'],
+        'profile_email_otp_expired' => ['Kode OTP kedaluwarsa atau belum diminta. Kirim kode baru untuk melanjutkan.', 'The OTP expired or has not been requested. Send a new code to continue.', '验证码已过期或尚未申请，请重新发送。'],
+        'profile_email_otp_attempt_limit' => ['Batas percobaan tercapai. Kirim kode baru untuk mencoba kembali.', 'The attempt limit was reached. Send a new code to try again.', '尝试次数已达上限，请重新发送验证码后再试。'],
+        'profile_email_otp_send_failed' => ['OTP belum dapat dikirim ke email lama. Periksa konfigurasi email atau coba lagi nanti.', 'The OTP could not be sent to your old email address. Check the email configuration or try again later.', '无法向旧邮箱发送验证码，请检查邮件配置或稍后重试。'],
+        'profile_email_otp_resend' => ['Kirim ulang OTP perubahan email', 'Resend email-change OTP', '重新发送更改邮箱验证码'],
         'register_question' => ['Belum punya akun?', 'New to MAXONE?', '还没有账户？'],
         'register_link' => ['Daftar di sini', 'Create an account', '创建账户'],
         'register_heading' => ['Buat akun', 'Create an account', '创建账户'],
@@ -90,9 +110,6 @@ function guest_auth_translate(string $key): string
         'crop_profile_photo' => ['Atur potongan foto profil', 'Crop profile photo', '裁剪头像'],
         'crop_cancel' => ['Batal', 'Cancel', '取消'],
         'crop_apply' => ['Gunakan foto', 'Use photo', '使用照片'],
-        'current_password' => ['Kata sandi saat ini', 'Current password', '当前密码'],
-        'new_password' => ['Kata sandi baru', 'New password', '新密码'],
-        'password_change_help' => ['Isi kata sandi saat ini untuk mengubah email atau kata sandi.', 'Enter your current password to change your email or password.', '更改电子邮箱或密码时，请输入当前密码。'],
         'booking_tab' => ['Booking', 'Booking', '预订'],
         'vouchers_tab' => ['Voucher Saya', 'My Voucher', '我的优惠券'],
         'room_payment_resume_kicker' => ['PEMBAYARAN BELUM SELESAI', 'PAYMENT NOT COMPLETED', '付款尚未完成'],
@@ -140,8 +157,6 @@ function guest_auth_translate(string $key): string
         'error_email' => ['Masukkan alamat email yang valid.', 'Enter a valid email address.', '请输入有效的电子邮箱地址。'],
         'error_email_duplicate' => ['Email tersebut sudah digunakan akun lain.', 'That email is already used by another account.', '该电子邮箱已被其他账户使用。'],
         'error_registration_email_duplicate' => ['Email tersebut sudah terdaftar, silakan login.', 'This email is already registered. Please sign in.', '该电子邮箱已注册，请登录。'],
-        'error_current_password_required' => ['Masukkan kata sandi saat ini untuk mengubah email atau kata sandi.', 'Enter your current password to change your email or password.', '更改电子邮箱或密码时，请输入当前密码。'],
-        'error_current_password' => ['Kata sandi saat ini tidak cocok.', 'The current password is incorrect.', '当前密码不正确。'],
         'error_password' => ['Kata sandi harus terdiri dari 8 sampai 72 karakter.', 'Password must be 8 to 72 characters long.', '密码长度必须为 8 至 72 个字符。'],
         'error_password_confirm' => ['Konfirmasi kata sandi tidak sama.', 'The passwords do not match.', '两次输入的密码不一致。'],
         'error_register_duplicate' => ['Pendaftaran tidak berhasil. Coba masuk atau gunakan email lain.', 'Registration failed. Try signing in or use another email.', '注册失败，请尝试登录或使用其他邮箱。'],
@@ -534,6 +549,230 @@ function guest_auth_email_otp_resend_wait(PDO $pdo, int $guestId): int
     return max(0, $waitSeconds);
 }
 
+function guest_auth_email_action_purpose(string $purpose): string
+{
+    if (!in_array($purpose, ['password_reset', 'profile_email_change'], true)) {
+        throw new InvalidArgumentException('Email OTP purpose is not supported.');
+    }
+    return $purpose;
+}
+
+function guest_auth_create_email_action_otp(PDO $pdo, int $guestId, string $purpose): ?string
+{
+    $purpose = guest_auth_email_action_purpose($purpose);
+    $accountQuery = $pdo->prepare(
+        'SELECT email_verified_at FROM guest_accounts WHERE id=? LIMIT 1'
+    );
+    $accountQuery->execute([$guestId]);
+    $verifiedAt = $accountQuery->fetchColumn();
+    if ($verifiedAt === false || $verifiedAt === null) {
+        return null;
+    }
+
+    $otpQuery = $pdo->prepare(
+        'SELECT sent_at, send_count, send_window_started_at
+         FROM guest_email_action_otps WHERE guest_account_id=? AND purpose=? LIMIT 1'
+    );
+    $otpQuery->execute([$guestId, $purpose]);
+    $otp = $otpQuery->fetch(PDO::FETCH_ASSOC);
+    $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+    $cutoff = $now->modify('-180 seconds');
+    $windowStart = is_array($otp) ? ($otp['send_window_started_at'] ?? null) : null;
+    $sendCount = is_array($otp) ? (int)$otp['send_count'] : 0;
+    if (is_string($windowStart) && $windowStart !== '') {
+        $windowDate = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $windowStart, new DateTimeZone('UTC'));
+        if ($windowDate === false) {
+            throw new RuntimeException('Waktu batas pengiriman OTP tersimpan tidak valid.');
+        }
+        if ($windowDate > $now->modify('-24 hours') && $sendCount >= 5) {
+            return null;
+        }
+    }
+
+    if (is_array($otp) && is_string($otp['sent_at'] ?? null) && $otp['sent_at'] !== '') {
+        $lastSent = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $otp['sent_at'], new DateTimeZone('UTC'));
+        if ($lastSent === false) {
+            throw new RuntimeException('Waktu pengiriman OTP tersimpan tidak valid.');
+        }
+        if ($lastSent > $cutoff) {
+            return null;
+        }
+    }
+
+    $code = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+    $codeHash = password_hash($code, PASSWORD_DEFAULT);
+    $nowValue = $now->format('Y-m-d H:i:s');
+    if (is_array($otp)) {
+        $updateQuery = $pdo->prepare(
+            'UPDATE guest_email_action_otps
+             SET code_hash=?, expires_at=?, sent_at=?, attempts=0,
+                 send_count=CASE WHEN send_window_started_at IS NULL OR send_window_started_at<=? THEN 1 ELSE send_count+1 END,
+                 send_window_started_at=CASE WHEN send_window_started_at IS NULL OR send_window_started_at<=? THEN ? ELSE send_window_started_at END
+             WHERE guest_account_id=? AND purpose=?
+               AND (send_window_started_at IS NULL OR send_window_started_at<=? OR send_count<5)
+               AND (sent_at IS NULL OR sent_at<=?)'
+        );
+        $updateQuery->execute([
+            $codeHash,
+            $now->modify('+3 minutes')->format('Y-m-d H:i:s'),
+            $nowValue,
+            $now->modify('-24 hours')->format('Y-m-d H:i:s'),
+            $now->modify('-24 hours')->format('Y-m-d H:i:s'),
+            $nowValue,
+            $guestId,
+            $purpose,
+            $now->modify('-24 hours')->format('Y-m-d H:i:s'),
+            $cutoff->format('Y-m-d H:i:s'),
+        ]);
+        return $updateQuery->rowCount() === 1 ? $code : null;
+    }
+
+    $insertQuery = $pdo->prepare(
+        'INSERT INTO guest_email_action_otps
+            (guest_account_id, purpose, code_hash, expires_at, sent_at, attempts, send_count, send_window_started_at)
+         VALUES (?, ?, ?, ?, ?, 0, 1, ?)'
+    );
+    try {
+        $insertQuery->execute([
+            $guestId,
+            $purpose,
+            $codeHash,
+            $now->modify('+3 minutes')->format('Y-m-d H:i:s'),
+            $nowValue,
+            $nowValue,
+        ]);
+    } catch (PDOException $exception) {
+        if (($exception->errorInfo[0] ?? '') === '23000') {
+            return null;
+        }
+        throw $exception;
+    }
+    return $code;
+}
+
+function guest_auth_email_action_otp_resend_wait(PDO $pdo, int $guestId, string $purpose): int
+{
+    $purpose = guest_auth_email_action_purpose($purpose);
+    $statement = $pdo->prepare(
+        'SELECT sent_at, send_count, send_window_started_at
+         FROM guest_email_action_otps WHERE guest_account_id=? AND purpose=? LIMIT 1'
+    );
+    $statement->execute([$guestId, $purpose]);
+    $otp = $statement->fetch(PDO::FETCH_ASSOC);
+    if (!is_array($otp)) {
+        return 0;
+    }
+
+    $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+    $waitSeconds = 0;
+    if (is_string($otp['sent_at'] ?? null) && $otp['sent_at'] !== '') {
+        $lastSent = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $otp['sent_at'], new DateTimeZone('UTC'));
+        if ($lastSent === false) {
+            throw new RuntimeException('Waktu pengiriman OTP tersimpan tidak valid.');
+        }
+        $waitSeconds = max($waitSeconds, 180 - ($now->getTimestamp() - $lastSent->getTimestamp()));
+    }
+    if ((int)$otp['send_count'] >= 5
+        && is_string($otp['send_window_started_at'] ?? null)
+        && $otp['send_window_started_at'] !== '') {
+        $windowStart = DateTimeImmutable::createFromFormat(
+            '!Y-m-d H:i:s',
+            $otp['send_window_started_at'],
+            new DateTimeZone('UTC')
+        );
+        if ($windowStart === false) {
+            throw new RuntimeException('Waktu batas pengiriman OTP tersimpan tidak valid.');
+        }
+        $waitSeconds = max($waitSeconds, 86400 - ($now->getTimestamp() - $windowStart->getTimestamp()));
+    }
+    return max(0, $waitSeconds);
+}
+
+function guest_auth_verify_email_action_otp(PDO $pdo, int $guestId, string $purpose, string $code): string
+{
+    $purpose = guest_auth_email_action_purpose($purpose);
+    if (preg_match('/^[0-9]{6}$/D', $code) !== 1) {
+        return 'invalid';
+    }
+    $query = $pdo->prepare(
+        'SELECT code_hash, expires_at, sent_at, attempts
+         FROM guest_email_action_otps WHERE guest_account_id=? AND purpose=? LIMIT 1'
+    );
+    $query->execute([$guestId, $purpose]);
+    $otp = $query->fetch(PDO::FETCH_ASSOC);
+    if (!is_array($otp)
+        || !is_string($otp['code_hash'] ?? null)
+        || !is_string($otp['expires_at'] ?? null)
+        || !is_string($otp['sent_at'] ?? null)) {
+        return 'expired';
+    }
+
+    $sentAt = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $otp['sent_at'], new DateTimeZone('UTC'));
+    if ($sentAt === false) {
+        throw new RuntimeException('Waktu pengiriman OTP tersimpan tidak valid.');
+    }
+    $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
+    if (min($otp['expires_at'], $sentAt->modify('+3 minutes')->format('Y-m-d H:i:s')) <= $now) {
+        $pdo->prepare(
+            'UPDATE guest_email_action_otps SET code_hash=NULL, expires_at=NULL, attempts=0
+             WHERE guest_account_id=? AND purpose=? AND code_hash=?'
+        )->execute([$guestId, $purpose, $otp['code_hash']]);
+        return 'expired';
+    }
+    if ((int)$otp['attempts'] >= 5) {
+        return 'attempt_limit';
+    }
+    if (!password_verify($code, $otp['code_hash'])) {
+        $attemptQuery = $pdo->prepare(
+            'UPDATE guest_email_action_otps
+             SET attempts=attempts+1,
+                 code_hash=CASE WHEN attempts+1>=5 THEN NULL ELSE code_hash END,
+                 expires_at=CASE WHEN attempts+1>=5 THEN NULL ELSE expires_at END
+             WHERE guest_account_id=? AND purpose=? AND code_hash=? AND attempts<5 AND expires_at>?'
+        );
+        $attemptQuery->execute([$guestId, $purpose, $otp['code_hash'], $now]);
+        return $attemptQuery->rowCount() === 1 && (int)$otp['attempts'] + 1 >= 5
+            ? 'attempt_limit'
+            : 'invalid';
+    }
+
+    $consumeQuery = $pdo->prepare(
+        'UPDATE guest_email_action_otps SET code_hash=NULL, expires_at=NULL, attempts=0
+         WHERE guest_account_id=? AND purpose=? AND code_hash=? AND attempts<5 AND expires_at>?'
+    );
+    $consumeQuery->execute([$guestId, $purpose, $otp['code_hash'], $now]);
+    return $consumeQuery->rowCount() === 1 ? 'verified' : 'expired';
+}
+
+function guest_auth_complete_password_reset(PDO $pdo, int $guestId, string $code, string $newPassword): string
+{
+    if (guest_auth_text_length($newPassword) < 8 || strlen($newPassword) > 72) {
+        return 'invalid_password';
+    }
+
+    $pdo->beginTransaction();
+    try {
+        $result = guest_auth_verify_email_action_otp($pdo, $guestId, 'password_reset', $code);
+        if ($result === 'verified') {
+            $updateQuery = $pdo->prepare(
+                'UPDATE guest_accounts SET password_hash=?
+                 WHERE id=? AND email_verified_at IS NOT NULL'
+            );
+            $updateQuery->execute([password_hash($newPassword, PASSWORD_DEFAULT), $guestId]);
+            if ($updateQuery->rowCount() !== 1) {
+                $result = 'expired';
+            }
+        }
+        $pdo->commit();
+        return $result;
+    } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $exception;
+    }
+}
+
 function guest_auth_verify_email_otp(PDO $pdo, string $email, string $code): string
 {
     $email = strtolower(trim($email));
@@ -626,10 +865,10 @@ function guest_auth_email_otp_content(string $code): array
     $messages = [
         'id' => [
             'subject' => 'Kode OTP akun MAXONE',
-            'preheader' => 'Kode verifikasi email akun MAXONE Anda.',
-            'eyebrow' => 'VERIFIKASI AKUN',
-            'title' => 'Verifikasi email Anda',
-            'intro' => 'Gunakan kode berikut untuk melanjutkan verifikasi email akun MAXONE Anda.',
+            'preheader' => 'Kode sekali pakai untuk akun MAXONE Anda.',
+            'eyebrow' => 'KEAMANAN AKUN',
+            'title' => 'Kode OTP akun Anda',
+            'intro' => 'Gunakan kode berikut untuk melanjutkan proses akun MAXONE Anda.',
             'code_label' => 'KODE OTP',
             'expiry' => 'Kode ini berlaku selama 3 menit sejak dikirim.',
             'security' => 'Demi keamanan, jangan bagikan kode ini kepada siapa pun.',
@@ -637,11 +876,11 @@ function guest_auth_email_otp_content(string $code): array
             'footer' => 'Email otomatis dari MAXONE Hotel Dharmahusada. Mohon jangan membalas email ini.',
         ],
         'en' => [
-            'subject' => 'Your MAXONE account verification code',
-            'preheader' => 'Your MAXONE account email verification code.',
-            'eyebrow' => 'ACCOUNT VERIFICATION',
-            'title' => 'Verify your email',
-            'intro' => 'Use the following code to continue verifying your MAXONE account email.',
+            'subject' => 'Your MAXONE account one-time code',
+            'preheader' => 'Your MAXONE account one-time code.',
+            'eyebrow' => 'ACCOUNT SECURITY',
+            'title' => 'Your account OTP',
+            'intro' => 'Use the following code to continue your MAXONE account request.',
             'code_label' => 'ONE-TIME CODE',
             'expiry' => 'This code is valid for 3 minutes after it is sent.',
             'security' => 'For your security, do not share this code with anyone.',
@@ -650,10 +889,10 @@ function guest_auth_email_otp_content(string $code): array
         ],
         'zh' => [
             'subject' => 'MAXONE 账户验证码',
-            'preheader' => '您的 MAXONE 账户邮箱验证码。',
-            'eyebrow' => '账户验证',
-            'title' => '验证您的邮箱',
-            'intro' => '请使用以下验证码继续验证您的 MAXONE 账户邮箱。',
+            'preheader' => '您的 MAXONE 账户一次性验证码。',
+            'eyebrow' => '账户安全',
+            'title' => '您的账户验证码',
+            'intro' => '请使用以下验证码继续处理您的 MAXONE 账户请求。',
             'code_label' => '一次性验证码',
             'expiry' => '验证码自发送起 3 分钟内有效。',
             'security' => '为了您的账户安全，请勿与任何人分享此验证码。',

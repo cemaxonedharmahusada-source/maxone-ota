@@ -1,0 +1,120 @@
+<?php
+declare(strict_types=1);
+
+require_once dirname(__DIR__) . '/includes/guest-auth.php';
+
+function guest_email_action_otp_assert(bool $condition, string $message): void
+{
+    if (!$condition) {
+        throw new RuntimeException($message);
+    }
+}
+
+$pdo = new PDO('sqlite::memory:');
+$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$pdo->exec(
+    'CREATE TABLE guest_accounts (
+        id INTEGER PRIMARY KEY,
+        email TEXT NOT NULL,
+        email_verified_at TEXT NULL,
+        password_hash TEXT NOT NULL
+    )'
+);
+$pdo->exec(
+    'CREATE TABLE guest_email_action_otps (
+        guest_account_id INTEGER NOT NULL,
+        purpose TEXT NOT NULL,
+        code_hash TEXT NULL,
+        expires_at TEXT NULL,
+        sent_at TEXT NULL,
+        attempts INTEGER NOT NULL DEFAULT 0,
+        send_count INTEGER NOT NULL DEFAULT 0,
+        send_window_started_at TEXT NULL,
+        PRIMARY KEY (guest_account_id, purpose)
+    )'
+);
+$pdo->exec(
+    "INSERT INTO guest_accounts (id,email,email_verified_at,password_hash) VALUES
+        (1,'verified@example.com','2026-01-01 00:00:00','" . password_hash('oldpassword', PASSWORD_DEFAULT) . "'),
+        (2,'unverified@example.com',NULL,'" . password_hash('oldpassword', PASSWORD_DEFAULT) . "'),
+        (3,'attempts@example.com','2026-01-01 00:00:00','" . password_hash('oldpassword', PASSWORD_DEFAULT) . "'),
+        (4,'expired@example.com','2026-01-01 00:00:00','" . password_hash('oldpassword', PASSWORD_DEFAULT) . "')"
+);
+
+$code = guest_auth_create_email_action_otp($pdo, 1, 'password_reset');
+guest_email_action_otp_assert(
+    is_string($code) && preg_match('/^[0-9]{6}$/D', $code) === 1,
+    'A password reset should issue a six-digit OTP for verified accounts.'
+);
+$storedHash = $pdo->query(
+    "SELECT code_hash FROM guest_email_action_otps WHERE guest_account_id=1 AND purpose='password_reset'"
+)->fetchColumn();
+guest_email_action_otp_assert(
+    is_string($storedHash) && password_verify($code, $storedHash),
+    'The action OTP must be stored as a password hash.'
+);
+$waitSeconds = guest_auth_email_action_otp_resend_wait($pdo, 1, 'password_reset');
+guest_email_action_otp_assert($waitSeconds > 0 && $waitSeconds <= 180, 'Action OTP resend must have a three-minute cooldown.');
+guest_email_action_otp_assert(
+    guest_auth_create_email_action_otp($pdo, 1, 'password_reset') === null,
+    'An action OTP must not be reissued during its cooldown.'
+);
+guest_email_action_otp_assert(
+    guest_auth_create_email_action_otp($pdo, 2, 'password_reset') === null,
+    'An action OTP must not be issued to an unverified account.'
+);
+
+$oldPasswordHash = $pdo->query('SELECT password_hash FROM guest_accounts WHERE id=1')->fetchColumn();
+guest_email_action_otp_assert(
+    guest_auth_complete_password_reset($pdo, 1, $code, 'short') === 'invalid_password',
+    'A password reset must reject a password shorter than eight characters.'
+);
+guest_email_action_otp_assert(
+    $pdo->query('SELECT password_hash FROM guest_accounts WHERE id=1')->fetchColumn() === $oldPasswordHash,
+    'A rejected password must not change the stored password.'
+);
+$wrongCode = $code === '999999' ? '000000' : '999999';
+guest_email_action_otp_assert(
+    guest_auth_complete_password_reset($pdo, 1, $wrongCode, 'newpassword123') === 'invalid',
+    'An incorrect action OTP should be rejected.'
+);
+guest_email_action_otp_assert(
+    guest_auth_complete_password_reset($pdo, 1, $code, 'newpassword123') === 'verified',
+    'A correct, unexpired action OTP should update the account password.'
+);
+guest_email_action_otp_assert(
+    password_verify(
+        'newpassword123',
+        (string)$pdo->query('SELECT password_hash FROM guest_accounts WHERE id=1')->fetchColumn()
+    ),
+    'A successful reset must save the new password hash.'
+);
+guest_email_action_otp_assert(
+    guest_auth_complete_password_reset($pdo, 1, $code, 'anotherpassword') === 'expired',
+    'A consumed action OTP should not be reusable.'
+);
+
+$attemptCode = guest_auth_create_email_action_otp($pdo, 3, 'password_reset');
+guest_email_action_otp_assert(is_string($attemptCode), 'A test OTP should be issued for attempt limiting.');
+$wrongAttemptCode = $attemptCode === '999999' ? '000000' : '999999';
+for ($attempt = 0; $attempt < 5; $attempt++) {
+    guest_auth_verify_email_action_otp($pdo, 3, 'password_reset', $wrongAttemptCode);
+}
+guest_email_action_otp_assert(
+    guest_auth_verify_email_action_otp($pdo, 3, 'password_reset', $attemptCode) === 'expired',
+    'An OTP must be invalidated after five unsuccessful attempts.'
+);
+
+$expiredCode = guest_auth_create_email_action_otp($pdo, 4, 'profile_email_change');
+guest_email_action_otp_assert(is_string($expiredCode), 'A profile email-change OTP should be issued.');
+$sentAt = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('-181 seconds')->format('Y-m-d H:i:s');
+$expiry = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('+3 minutes')->format('Y-m-d H:i:s');
+$pdo->prepare(
+    "UPDATE guest_email_action_otps SET sent_at=?, expires_at=? WHERE guest_account_id=4 AND purpose='profile_email_change'"
+)->execute([$sentAt, $expiry]);
+guest_email_action_otp_assert(
+    guest_auth_verify_email_action_otp($pdo, 4, 'profile_email_change', $expiredCode) === 'expired',
+    'An OTP should never remain valid beyond three minutes from send time.'
+);
+
+echo "Guest email action OTP tests passed.\n";
