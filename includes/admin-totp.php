@@ -129,6 +129,21 @@ function maxone_admin_totp_decrypt(string $encrypted): string
     return $secret;
 }
 
+function maxone_admin_totp_reset(PDO $pdo, int $adminId): void
+{
+    if ($adminId < 1) {
+        throw new InvalidArgumentException('ID admin untuk reset TOTP tidak valid.');
+    }
+
+    $reset = $pdo->prepare(
+        'UPDATE admins
+         SET totp_secret_encrypted=NULL, totp_enabled_at=NULL,
+             totp_failed_attempts=0, totp_locked_until=NULL
+         WHERE id=?'
+    );
+    $reset->execute([$adminId]);
+}
+
 function maxone_admin_totp_provisioning_uri(string $username, string $secret): string
 {
     $issuer = 'MAXONE';

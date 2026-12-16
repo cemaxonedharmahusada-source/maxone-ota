@@ -69,7 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $messageClass = 'danger';
             }
         }
-    } elseif (in_array($action, ['update', 'toggle_active', 'set_role'], true)) {
+    } elseif (in_array($action, ['update', 'toggle_active', 'set_role', 'reset_totp'], true)) {
         $targetId = filter_var($_POST['admin_id'] ?? null, FILTER_VALIDATE_INT);
         $targetId = $targetId !== false && $targetId !== null && $targetId > 0 ? (int)$targetId : 0;
         $targetQuery = $pdo->prepare('SELECT id, username, is_active, is_superadmin FROM admins WHERE id=? LIMIT 1');
@@ -85,6 +85,54 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif ((int)$target['is_superadmin'] === 1 && !maxone_admin_is_superadmin($pdo, $actorId)) {
             $message = 'Hanya superadmin yang dapat mengelola akun superadmin.';
             $messageClass = 'danger';
+        } elseif ($action === 'reset_totp') {
+            if (!$actorIsSuperadmin) {
+                $message = 'Hanya superadmin yang dapat mereset Google Authenticator admin lain.';
+                $messageClass = 'danger';
+            } else {
+                try {
+                    $pdo->beginTransaction();
+                    $lockAdmins = $pdo->prepare(
+                        'SELECT id, username, is_active, is_superadmin
+                         FROM admins WHERE id IN (?, ?) ORDER BY id FOR UPDATE'
+                    );
+                    $lockAdmins->execute([$actorId, $targetId]);
+                    $lockedAdmins = [];
+                    foreach ($lockAdmins->fetchAll() as $lockedAdmin) {
+                        $lockedAdmins[(int)$lockedAdmin['id']] = $lockedAdmin;
+                    }
+                    $lockedActor = $lockedAdmins[$actorId] ?? null;
+                    $lockedTarget = $lockedAdmins[$targetId] ?? null;
+                    if (!$lockedActor || (int)$lockedActor['is_active'] !== 1
+                        || (int)$lockedActor['is_superadmin'] !== 1) {
+                        $pdo->rollBack();
+                        $message = 'Akun pengelola tidak lagi memiliki hak superadmin.';
+                        $messageClass = 'danger';
+                    } elseif (!$lockedTarget || $targetId === $actorId) {
+                        $pdo->rollBack();
+                        $message = 'Akun admin tujuan tidak valid.';
+                        $messageClass = 'danger';
+                    } else {
+                        maxone_admin_totp_reset($pdo, $targetId);
+                        $pdo->commit();
+                        error_log(
+                            'Admin TOTP reset performed by admin ' . $actorId
+                            . ' for admin ' . $targetId . '.'
+                        );
+                        $redirectWithMessage(
+                            'Google Authenticator akun ' . $lockedTarget['username']
+                            . ' berhasil direset. Admin tersebut harus menautkan ulang authenticator saat login berikutnya.'
+                        );
+                    }
+                } catch (PDOException $e) {
+                    if ($pdo->inTransaction()) {
+                        $pdo->rollBack();
+                    }
+                    error_log('Admin TOTP reset failed: ' . $e->getMessage());
+                    $message = 'Google Authenticator tidak dapat direset. Periksa status database.';
+                    $messageClass = 'danger';
+                }
+            }
         } elseif ($action === 'update') {
             $username = is_string($_POST['username'] ?? null) ? trim($_POST['username']) : '';
             $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
@@ -229,7 +277,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $admins = $pdo->query(
-    'SELECT id, username, is_active, is_superadmin, created_at FROM admins ORDER BY id ASC'
+    'SELECT id, username, is_active, is_superadmin, created_at,
+            CASE WHEN totp_secret_encrypted IS NOT NULL OR totp_enabled_at IS NOT NULL
+                 THEN 1 ELSE 0 END AS totp_configured
+     FROM admins ORDER BY id ASC'
 )->fetchAll();
 
 $adminPageTitle = 'User Administration';
@@ -240,7 +291,7 @@ include __DIR__ . '/layout-header.php';
     <div>
       <span class="admin-kicker">PENGELOLAAN AKUN</span>
       <h1>User Administration</h1>
-      <p>Buat akun, perbarui kredensial, dan aktifkan atau nonaktifkan akses admin.</p>
+      <p>Buat akun, perbarui kredensial, dan kelola akses admin. Superadmin juga dapat mereset Google Authenticator akun lain.</p>
     </div>
   </div>
   <?php if ($message !== ''): ?>
@@ -274,7 +325,7 @@ include __DIR__ . '/layout-header.php';
     <div class="card-header"><h2 class="card-title">Daftar akun admin</h2></div>
     <div class="table-responsive">
       <table class="table admin-table">
-        <thead><tr><th>Akun</th><th>Peran</th><th>Status</th><th>Dibuat</th><th>Aksi</th></tr></thead>
+        <thead><tr><th>Akun</th><th>Peran</th><th>Status</th><th>Google Authenticator</th><th>Dibuat</th><th>Aksi</th></tr></thead>
         <tbody>
           <?php foreach ($admins as $admin): ?>
             <?php
@@ -321,6 +372,7 @@ include __DIR__ . '/layout-header.php';
                 <?php endif; ?>
               </td>
               <td><span class="badge badge-<?=((int)$admin['is_active'] === 1 ? 'success' : 'secondary')?>"><?=((int)$admin['is_active'] === 1 ? 'Aktif' : 'Nonaktif')?></span></td>
+              <td><?=((int)$admin['totp_configured'] === 1 ? 'Aktif' : 'Belum ditautkan')?></td>
               <td><?=h($admin['created_at'])?></td>
               <td>
                 <?php if ($canManageTarget): ?>
@@ -332,6 +384,14 @@ include __DIR__ . '/layout-header.php';
                       <?=((int)$admin['is_active'] === 1 ? 'Nonaktifkan' : 'Aktifkan')?>
                     </button>
                   </form>
+                  <?php if ($actorIsSuperadmin && (int)$admin['totp_configured'] === 1): ?>
+                    <form method="post" class="mt-1" onsubmit="return confirm('Reset Google Authenticator admin ini? Admin harus menautkan ulang saat login berikutnya.')">
+                      <input type="hidden" name="csrf" value="<?=h(csrf())?>">
+                      <input type="hidden" name="action" value="reset_totp">
+                      <input type="hidden" name="admin_id" value="<?=$targetId?>">
+                      <button class="btn btn-sm btn-outline-warning" type="submit">Reset TOTP</button>
+                    </form>
+                  <?php endif; ?>
                 <?php elseif ($isSelf): ?>
                   <span class="text-muted">Kelola profil melalui Akun Admin</span>
                 <?php else: ?>
