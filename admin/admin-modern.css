@@ -2492,3 +2492,139 @@ video.banner-current-preview {
     scrollbar-width: thin;
   }
 }
+
+.admin-menu-pricing {
+  min-width: 0;
+  margin: 0;
+  padding: 1.15rem;
+  border: 1px solid #e1e8ed;
+  border-radius: 0.9rem;
+  background: #f8fafb;
+}
+
+.admin-menu-pricing legend {
+  float: none;
+  width: auto;
+  margin: 0;
+  padding: 0 0.45rem;
+  color: #233447;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.admin-menu-pricing-help,
+.admin-menu-pricing-note {
+  display: block;
+  color: #657587;
+  font-size: 0.83rem;
+}
+
+.admin-menu-pricing-help {
+  margin: 0 0 0.9rem;
+}
+
+.admin-menu-pricing-note {
+  margin-top: 0.7rem;
+}
+
+.admin-menu-price-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.admin-menu-price-card {
+  min-width: 0;
+  padding: 0.9rem;
+  border: 1px solid #dfe7ed;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.admin-menu-price-card[hidden],
+.admin-menu-price-add[hidden] {
+  display: none !important;
+}
+
+.admin-menu-price-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.7rem;
+  color: #233447;
+  font-weight: 700;
+}
+
+.admin-menu-price-card-heading small {
+  color: #718095;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.admin-menu-price-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 0.65rem;
+}
+
+.admin-menu-price-fields > div {
+  min-width: 0;
+}
+
+.admin-menu-pricing .admin-menu-price-fields label {
+  display: block;
+  width: auto;
+  margin: 0 0 0.35rem;
+  color: #44566a;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.admin-menu-price-remove,
+.admin-menu-price-add {
+  border: 0;
+  border-radius: 0.55rem;
+  font: inherit;
+}
+
+.admin-menu-price-remove {
+  display: inline-grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  color: #a63a3a;
+  background: #fff1f1;
+  cursor: pointer;
+}
+
+.admin-menu-price-add {
+  margin-top: 0.75rem;
+  padding: 0.58rem 0.8rem;
+  color: #165c71;
+  background: #e7f4f6;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-menu-price-add:hover,
+.admin-menu-price-remove:hover {
+  filter: brightness(0.97);
+}
+
+@media (max-width: 767.98px) {
+  .admin-menu-price-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 420px) {
+  .admin-menu-pricing {
+    padding: 0.8rem;
+  }
+
+  .admin-menu-price-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

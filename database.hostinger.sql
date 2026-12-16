@@ -177,7 +177,7 @@ CREATE TABLE promo_banners (
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_promo_banners_active_order (is_active, sort_order, id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-CREATE TABLE restaurant_menu_items(id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, category ENUM('food','beverage') NOT NULL DEFAULT 'food', name VARCHAR(150) NOT NULL, description VARCHAR(500), image VARCHAR(255), price INT UNSIGNED NOT NULL, is_available TINYINT(1) NOT NULL DEFAULT 1, is_special TINYINT(1) NOT NULL DEFAULT 0, sort_order INT NOT NULL DEFAULT 0, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, INDEX idx_restaurant_menu_category_available(category,is_available,sort_order), INDEX idx_restaurant_menu_special_available(is_available,is_special,sort_order,id));
+CREATE TABLE restaurant_menu_items(id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, category ENUM('food','beverage') NOT NULL DEFAULT 'food', name VARCHAR(150) NOT NULL, description VARCHAR(500), image VARCHAR(255), price INT UNSIGNED NOT NULL, price_label VARCHAR(50) NOT NULL DEFAULT 'Reguler', price_2_label VARCHAR(50) NULL, price_2 INT UNSIGNED NULL, is_available TINYINT(1) NOT NULL DEFAULT 1, is_special TINYINT(1) NOT NULL DEFAULT 0, sort_order INT NOT NULL DEFAULT 0, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, INDEX idx_restaurant_menu_category_available(category,is_available,sort_order), INDEX idx_restaurant_menu_special_available(is_available,is_special,sort_order,id));
 CREATE TABLE promo_codes (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   code VARCHAR(32) NOT NULL,

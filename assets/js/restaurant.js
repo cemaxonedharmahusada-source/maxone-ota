@@ -93,12 +93,18 @@ const clearCheckoutIdempotencyKey=()=>{
 };
 
 const collectItems=()=>{
-  const items={};
+  const items=[];
   quantityInputs.forEach(input=>{
     const quantity=Number.parseInt(input.value,10);
-    if(Number.isInteger(quantity)&&quantity>0)items[input.dataset.foodItemId]=Math.min(quantity,99);
+    if(Number.isInteger(quantity)&&quantity>0){
+      items.push({
+        id:Number(input.dataset.foodItemId),
+        variant:input.dataset.foodItemVariant||'primary',
+        quantity:Math.min(quantity,99)
+      });
+    }
   });
-  return items;
+  return items.sort((left,right)=>left.id-right.id||left.variant.localeCompare(right.variant));
 };
 const cartSignature=()=>JSON.stringify(collectItems());
 const currentSubtotal=()=>quantityInputs.reduce((sum,input)=>{
@@ -119,17 +125,19 @@ const renderOrderSummary=()=>{
   const list=document.createElement('ul');
   entries.forEach(input=>{
     const quantity=Math.min(99,Number.parseInt(input.value,10)||0);
+    const itemNameWithVariant=`${input.dataset.foodItemName} (${input.dataset.foodItemPriceLabel})`;
     const row=document.createElement('li');
     const itemName=document.createElement('div');
     itemName.className='restaurant-order-item-name';
     const itemLabel=document.createElement('span');
-    itemLabel.textContent=`${input.dataset.foodItemName} × ${quantity}`;
+    itemLabel.textContent=`${itemNameWithVariant} × ${quantity}`;
     const removeButton=document.createElement('button');
     removeButton.type='button';
     removeButton.className='restaurant-order-item-remove';
     removeButton.dataset.removeFoodItem=input.dataset.foodItemId;
-    removeButton.setAttribute('aria-label',`Hapus ${input.dataset.foodItemName} dari keranjang`);
-    removeButton.title=`Hapus ${input.dataset.foodItemName} dari keranjang`;
+    removeButton.dataset.removeFoodVariant=input.dataset.foodItemVariant||'primary';
+    removeButton.setAttribute('aria-label',`Hapus ${itemNameWithVariant} dari keranjang`);
+    removeButton.title=`Hapus ${itemNameWithVariant} dari keranjang`;
     const removeIcon=document.createElementNS('http://www.w3.org/2000/svg','svg');
     removeIcon.setAttribute('viewBox','0 0 24 24');
     removeIcon.setAttribute('aria-hidden','true');
@@ -168,7 +176,7 @@ const updateOrderTotals=()=>{
   orderDiscount.textContent=discount>0?`−${formatRupiah(discount)}`:'';
   orderOriginalTotal.textContent=discount>0?formatRupiah(subtotal):'';
   orderTotal.textContent=formatRupiah(subtotal-discount);
-  const itemCount=Object.values(collectItems()).reduce((sum,quantity)=>sum+quantity,0);
+  const itemCount=collectItems().reduce((sum,item)=>sum+item.quantity,0);
   if(headerCartCount)headerCartCount.textContent=String(itemCount);
   if(cartBarCount)cartBarCount.textContent=`${itemCount} item dipilih`;
   if(cartBarTotal)cartBarTotal.textContent=formatRupiah(subtotal-discount);
@@ -219,7 +227,11 @@ menuSearch?.addEventListener('input',filterMenu);
 menuSearchSubmit?.addEventListener('click',filterMenu);
 document.querySelectorAll('[data-special-add]').forEach(button=>{
   button.addEventListener('click',()=>{
-    const input=quantityInputs.find(item=>item.dataset.foodItemId===button.dataset.specialAdd);
+    const selectedVariant=button.closest('.restaurant-feature-details')?.querySelector('[data-special-variant]')?.value||'primary';
+    const input=quantityInputs.find(item=>
+      item.dataset.foodItemId===button.dataset.specialAdd
+      &&(item.dataset.foodItemVariant||'primary')===selectedVariant
+    );
     if(!input)return;
     const quantity=Math.min(99,Math.max(0,Number.parseInt(input.value,10)||0)+1);
     input.value=String(quantity);
@@ -269,7 +281,10 @@ orderSummary.addEventListener('click',event=>{
     ?event.target.closest('button[data-remove-food-item]')
     :null;
   if(!removeButton)return;
-  const input=quantityInputs.find(item=>item.dataset.foodItemId===removeButton.dataset.removeFoodItem);
+  const input=quantityInputs.find(item=>
+    item.dataset.foodItemId===removeButton.dataset.removeFoodItem
+    &&(item.dataset.foodItemVariant||'primary')===removeButton.dataset.removeFoodVariant
+  );
   if(!input)return;
   input.value='0';
   input.dispatchEvent(new Event('input',{bubbles:true}));
@@ -300,7 +315,7 @@ const applyPromo=async code=>{
     return;
   }
   const items=collectItems();
-  if(Object.keys(items).length===0){
+  if(items.length===0){
     promoStatus.textContent='Pilih menu sebelum menerapkan voucher.';
     return;
   }
@@ -459,7 +474,7 @@ foodForm?.addEventListener('submit',async event=>{
     return;
   }
   const items=collectItems();
-  if(Object.keys(items).length===0){
+  if(items.length===0){
     setCheckoutStatus('Pilih minimal satu menu untuk dipesan.','error');
     return;
   }

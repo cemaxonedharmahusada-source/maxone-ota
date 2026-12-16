@@ -17,12 +17,12 @@ $roomAmenityOptions=[
   'separate_ac'=>'AC terpisah',
   'flat_screen_tv'=>'TV layar datar',
 ];
-$baseFields=['promos'=>['tag','title','description','image','price_per_night','breakfast_rate','breakfast_guests','max_adults','inventory_count','is_available','dedge_room_code','dedge_rate_plan_code','sort_order'],'gallery'=>['category','title','image','sort_order'],'restaurant_menu_items'=>['category','name','description','image','price','is_available','is_special','sort_order'],'promo_codes'=>['code','promo_type','audience','applies_to','discount_type','discount_value','valid_from','valid_until','minimum_transaction_amount','total_quota','per_account_limit','is_active'],'promo_banners'=>['image','is_active','sort_order']];
+$baseFields=['promos'=>['tag','title','description','image','price_per_night','breakfast_rate','breakfast_guests','max_adults','inventory_count','is_available','dedge_room_code','dedge_rate_plan_code','sort_order'],'gallery'=>['category','title','image','sort_order'],'restaurant_menu_items'=>['category','name','description','image','price_label','price','price_2_label','price_2','is_available','is_special','sort_order'],'promo_codes'=>['code','promo_type','audience','applies_to','discount_type','discount_value','valid_from','valid_until','minimum_transaction_amount','total_quota','per_account_limit','is_active'],'promo_banners'=>['image','is_active','sort_order']];
 $translationFields=['promos'=>['tag_en','tag_zh','title_en','title_zh','description_en','description_zh'],'gallery'=>['title_en','title_zh'],'restaurant_menu_items'=>[],'promo_codes'=>[],'promo_banners'=>[]];
 $type=$_GET['type']??'promos';if(!is_string($type)||!isset($baseFields[$type]))$type='promos';
 $typePermissionCodes=['promos'=>'room_types.manage','gallery'=>'gallery.manage','restaurant_menu_items'=>'restaurant_menu.manage','promo_codes'=>'promo_codes.manage','promo_banners'=>'promo_banners.manage'];
 maxone_admin_require_permission($pdo,$typePermissionCodes[$type]);
-$fields=array_merge($baseFields[$type],$translationFields[$type]);if($type==='promos')$fields[]='amenities_json';$listFields=$baseFields[$type];$msg='';
+$fields=array_merge($baseFields[$type],$translationFields[$type]);if($type==='promos')$fields[]='amenities_json';$listFields=$type==='restaurant_menu_items'?['category','name','description','image','price_label','price','price_2_label','price_2','is_available','is_special','sort_order']:$baseFields[$type];$msg='';
 $typeLabels=['promos'=>'Tipe Kamar','gallery'=>'Galeri','restaurant_menu_items'=>'Menu Restoran','promo_codes'=>'Voucher & Kode Promo','promo_banners'=>'Banner Promo'];
 $galleryCategories=['room'=>'Kamar','restaurant'=>'Restoran','event'=>'Event','guest_service'=>'Layanan Tamu'];
 $restaurantCategories=['food'=>'Makanan','beverage'=>'Minuman'];
@@ -35,7 +35,7 @@ if($type==='promos'){
   if($roomBreakfastDefault!==false)$roomTypeFormDefaults['breakfast_rate']=(int)$roomBreakfastDefault;
 }
 if($type==='gallery')$fieldLabels=['category'=>'Kategori foto','title'=>'Judul','image'=>'Foto','sort_order'=>'Urutan tampil'];
-if($type==='restaurant_menu_items')$fieldLabels=['category'=>'Kategori menu','name'=>'Nama menu','description'=>'Deskripsi menu','image'=>'Foto menu','price'=>'Harga (Rupiah)','is_available'=>'Tersedia untuk dipesan','is_special'=>'Tampilkan sebagai menu spesial (upsell)','sort_order'=>'Urutan tampil'];
+if($type==='restaurant_menu_items')$fieldLabels=['category'=>'Kategori menu','name'=>'Nama menu','description'=>'Deskripsi menu','image'=>'Foto menu','price_label'=>'Nama harga utama','price'=>'Harga utama (Rupiah)','price_2_label'=>'Nama varian kedua','price_2'=>'Harga varian kedua (Rupiah)','is_available'=>'Tersedia untuk dipesan','is_special'=>'Tampilkan sebagai menu spesial (upsell)','sort_order'=>'Urutan tampil'];
 if($type==='promo_codes')$fieldLabels=['code'=>'Kode voucher','promo_type'=>'Jenis voucher','audience'=>'Target pengguna','applies_to'=>'Berlaku untuk','discount_type'=>'Jenis diskon','discount_value'=>'Nilai diskon','valid_from'=>'Mulai berlaku','valid_until'=>'Berlaku sampai (inklusif)','minimum_transaction_amount'=>'Minimum total sebelum diskon (Rp)','total_quota'=>'Kuota klaim / penggunaan','per_account_limit'=>'Batas per akun','is_active'=>'Status voucher'];
 if($type==='promo_banners')$fieldLabels=['image'=>'Media banner','is_active'=>'Status banner','sort_order'=>'Urutan tampil'];
 $formValues=[];
@@ -171,12 +171,29 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
       }
       if($type==='restaurant_menu_items'){
         $price=filter_var($_POST['price']??null,FILTER_VALIDATE_INT);
+        $priceLabel=trim((string)($_POST['price_label']??''));
+        $price2Label=trim((string)($_POST['price_2_label']??''));
+        $price2Input=trim((string)($_POST['price_2']??''));
+        $price2=null;
         $available=filter_var($_POST['is_available']??null,FILTER_VALIDATE_INT);
         $special=filter_var($_POST['is_special']??null,FILTER_VALIDATE_INT);
-        if($price===false||$price<1||$price>2147483647||!in_array($available,[0,1],true)||!in_array($special,[0,1],true)){
-          throw new RuntimeException('Harga, ketersediaan, atau status menu spesial tidak valid.');
+        if($price===false||$price<1||$price>2147483647
+          ||$priceLabel===''||mb_strlen($priceLabel)>50||preg_match('/[\x00-\x1F\x7F]/',$priceLabel)
+          ||!in_array($available,[0,1],true)||!in_array($special,[0,1],true)){
+          throw new RuntimeException('Nama dan harga utama, ketersediaan, atau status menu spesial tidak valid.');
+        }
+        if($price2Input!==''||$price2Label!==''){
+          $validatedPrice2=filter_var($price2Input,FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>2147483647]]);
+          if($price2Label===''||mb_strlen($price2Label)>50||preg_match('/[\x00-\x1F\x7F]/',$price2Label)
+            ||$validatedPrice2===false||mb_strtolower($priceLabel)===mb_strtolower($price2Label)){
+            throw new RuntimeException('Varian kedua harus memiliki nama dan harga valid yang berbeda dari harga utama.');
+          }
+          $price2=$validatedPrice2;
         }
         $vals['price']=$price;
+        $vals['price_label']=$priceLabel;
+        $vals['price_2_label']=$price2===null?null:$price2Label;
+        $vals['price_2']=$price2;
         $vals['is_available']=$available;
         $vals['is_special']=$special;
       }
@@ -390,6 +407,12 @@ if($type==='promos'&&$_SERVER['REQUEST_METHOD']==='POST'&&array_key_exists('room
   }
 }
 $rows=$pdo->query("SELECT * FROM `$type` ORDER BY ".($type==='promo_codes'?'id DESC':'sort_order,id'))->fetchAll();
+if($type==='restaurant_menu_items'){
+  foreach($rows as &$row){
+    $row['price_2']=$row['price_2']===null?'-':'Rp '.number_format((int)$row['price_2'],0,',','.');
+  }
+  unset($row);
+}
 $promoSummary=['enabled'=>0,'claim'=>0,'redeem'=>0];
 $roomSummary=['types'=>count($rows),'available'=>0,'units'=>0];
 if($type==='promos'){
@@ -494,6 +517,52 @@ $selectedPromoType=$formValues['promo_type']??$edit['promo_type']??'promo_code';
   $promoScopeField=$type==='promo_codes'&&$baseField==='applies_to';
   $defaultValue=$type==='promos'?($roomTypeFormDefaults[$f]??''):($type==='promo_codes'&&$baseField==='minimum_transaction_amount'?'0':'');
 ?>
+<?php if($type==='restaurant_menu_items'&&$baseField==='price_label'):
+  $menuPrimaryLabel=$formValues['price_label']??$edit['price_label']??'Reguler';
+  $menuPrimaryPrice=$formValues['price']??$edit['price']??'';
+  $menuSecondaryLabel=$formValues['price_2_label']??$edit['price_2_label']??'';
+  $menuSecondaryPrice=$formValues['price_2']??$edit['price_2']??'';
+  $menuHasSecondaryPrice=$menuSecondaryLabel!==''||$menuSecondaryPrice!=='';
+?>
+<fieldset class="admin-form-wide admin-menu-pricing">
+  <legend><i class="fas fa-tags" aria-hidden="true"></i> Harga &amp; varian</legend>
+  <p class="admin-menu-pricing-help">Atur nama dan harga menu utama. Tambahkan satu varian opsional, misalnya Reguler dan Jumbo.</p>
+  <div class="admin-menu-price-options">
+    <div class="admin-menu-price-card">
+      <div class="admin-menu-price-card-heading"><span>Harga utama</span><small>Wajib</small></div>
+      <div class="admin-menu-price-fields">
+        <div>
+          <label for="price_label">Nama harga</label>
+          <input class="form-control" id="price_label" name="price_label" type="text" maxlength="50" value="<?=h($menuPrimaryLabel)?>" placeholder="Reguler" required>
+        </div>
+        <div>
+          <label for="price">Harga (Rupiah)</label>
+          <input class="form-control" id="price" name="price" type="number" min="1" max="2147483647" step="1" value="<?=h($menuPrimaryPrice)?>" placeholder="25000" required>
+        </div>
+      </div>
+    </div>
+    <div class="admin-menu-price-card admin-menu-price-card-secondary" id="menuSecondPriceFields" <?=$menuHasSecondaryPrice?'':'hidden'?>>
+      <div class="admin-menu-price-card-heading">
+        <span>Varian tambahan</span>
+        <button class="admin-menu-price-remove" type="button" id="removeMenuVariant" aria-label="Hapus varian tambahan" title="Hapus varian tambahan"><i class="fas fa-times" aria-hidden="true"></i></button>
+      </div>
+      <div class="admin-menu-price-fields">
+        <div>
+          <label for="price_2_label">Nama varian</label>
+          <input class="form-control" id="price_2_label" name="price_2_label" type="text" maxlength="50" value="<?=h($menuSecondaryLabel)?>" placeholder="Jumbo" <?=$menuHasSecondaryPrice?'required':''?>>
+        </div>
+        <div>
+          <label for="price_2">Harga (Rupiah)</label>
+          <input class="form-control" id="price_2" name="price_2" type="number" min="1" max="2147483647" step="1" value="<?=h($menuSecondaryPrice)?>" placeholder="35000" <?=$menuHasSecondaryPrice?'required':''?>>
+        </div>
+      </div>
+    </div>
+  </div>
+  <button class="admin-menu-price-add" type="button" id="addMenuVariant" <?=$menuHasSecondaryPrice?'hidden':''?>><i class="fas fa-plus" aria-hidden="true"></i> Tambah varian harga</button>
+  <small class="admin-menu-pricing-note">Nama harga dan nominal varian tambahan harus diisi bersama. Tamu dapat memilih jumlah untuk tiap varian.</small>
+</fieldset>
+<?php continue; endif;?>
+<?php if($type==='restaurant_menu_items'&&in_array($baseField,['price','price_2_label','price_2'],true))continue;?>
 <?php if($type==='promo_codes'&&$baseField==='discount_value')continue;?>
 <?php if($type==='promo_codes'&&$baseField==='valid_from'):?>
 <fieldset class="promo-validity-group">
@@ -754,6 +823,26 @@ let cropper,previewUrl;
 const inp=document.getElementById('imageFile'),img=document.getElementById('cropPreview'),cropStage=document.getElementById('cropStage'),btn=document.getElementById('cropBtn'),status=document.getElementById('cropStatus');
 const keepPromoBannerImage=<?=$type==='promo_banners'?'true':'false'?>;
 const squareMenuPhoto=<?=$type==='restaurant_menu_items'?'true':'false'?>;
+const menuSecondPriceFields=document.getElementById('menuSecondPriceFields');
+const addMenuVariant=document.getElementById('addMenuVariant');
+const removeMenuVariant=document.getElementById('removeMenuVariant');
+const secondPriceLabel=document.getElementById('price_2_label');
+const secondPriceInput=document.getElementById('price_2');
+addMenuVariant?.addEventListener('click',()=>{
+  menuSecondPriceFields.hidden=false;
+  addMenuVariant.hidden=true;
+  secondPriceLabel.required=true;
+  secondPriceInput.required=true;
+  secondPriceLabel.focus();
+});
+removeMenuVariant?.addEventListener('click',()=>{
+  secondPriceLabel.value='';
+  secondPriceInput.value='';
+  secondPriceLabel.required=false;
+  secondPriceInput.required=false;
+  menuSecondPriceFields.hidden=true;
+  addMenuVariant.hidden=false;
+});
 const imageCropped=document.getElementById('imageCropped');
 const videoPreview=document.getElementById('videoPreview');
 inp?.addEventListener('change',()=>{

@@ -1128,3 +1128,112 @@ body.restaurant-page{
   .restaurant-page .restaurant-quantity-control button{flex:0 0 40px;width:40px;height:40px}
   .restaurant-page .restaurant-quantity-control input{flex:0 0 36px;width:36px;height:40px}
 }
+
+.restaurant-page .restaurant-menu-prices {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  margin-top: 3px;
+}
+
+.restaurant-page .restaurant-menu-price-option {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 5px;
+  border: 1px solid rgba(41,120,255,.12);
+  border-radius: 10px;
+  background: rgba(255,255,255,.48);
+}
+
+.restaurant-page .restaurant-menu-price-copy {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.restaurant-page .restaurant-menu-price-copy span {
+  overflow: hidden;
+  color: #58739a;
+  font-size: 9px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.restaurant-page .restaurant-menu-price-copy strong {
+  color: #18355e;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.restaurant-page .restaurant-menu-price-option .restaurant-quantity-control {
+  align-self: center;
+  justify-self: auto;
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.restaurant-page .restaurant-feature-variant {
+  min-width: 0;
+}
+
+.restaurant-page .restaurant-feature-variant select {
+  max-width: 100%;
+  min-height: 34px;
+  padding: 6px 9px;
+  border: 1px solid rgba(255,255,255,.45);
+  border-radius: 9px;
+  background: rgba(16,54,112,.58);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.restaurant-page[data-theme=dark] .restaurant-menu-price-option {
+  border-color: rgba(156,192,255,.14);
+  background: rgba(41,120,255,.08);
+}
+
+.restaurant-page[data-theme=dark] .restaurant-menu-price-copy span {
+  color: #a9bfdf;
+}
+
+.restaurant-page[data-theme=dark] .restaurant-menu-price-copy strong {
+  color: #e9f1ff;
+}
+
+.restaurant-page[data-theme=dark] .restaurant-feature-variant select {
+  border-color: rgba(255,255,255,.18);
+  background: rgba(13,28,50,.78);
+  color: #eef4ff;
+}
+
+@media(max-width:620px) {
+  .restaurant-page .restaurant-menu-price-option {
+    gap: 3px;
+    padding: 4px;
+  }
+
+  .restaurant-page .restaurant-menu-price-copy span {
+    font-size: 8px;
+  }
+
+  .restaurant-page .restaurant-menu-price-copy strong {
+    font-size: 9px;
+  }
+
+  .restaurant-page .restaurant-menu-price-option .restaurant-quantity-control button {
+    flex-basis: 27px;
+    width: 27px;
+    height: 27px;
+  }
+
+  .restaurant-page .restaurant-menu-price-option .restaurant-quantity-control input {
+    flex-basis: 22px;
+    width: 22px;
+    height: 27px;
+  }
+}

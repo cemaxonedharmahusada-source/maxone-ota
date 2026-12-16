@@ -136,7 +136,26 @@ function maxone_restaurant_checkout_payload_hash(
     array $items,
     string $promoCode
 ): string {
-    usort($items, static fn(array $left, array $right): int => (int)$left['id'] <=> (int)$right['id']);
+    $hasSecondaryVariant = false;
+    foreach ($items as $item) {
+        if (($item['variant'] ?? 'primary') === 'secondary') {
+            $hasSecondaryVariant = true;
+            break;
+        }
+    }
+    usort($items, static function (array $left, array $right): int {
+        $idOrder = (int)$left['id'] <=> (int)$right['id'];
+        if ($idOrder !== 0) {
+            return $idOrder;
+        }
+        return strcmp((string)($left['variant'] ?? 'primary'), (string)($right['variant'] ?? 'primary'));
+    });
+    if (!$hasSecondaryVariant) {
+        $items = array_map(static fn(array $item): array => [
+            'id' => (int)$item['id'],
+            'quantity' => (int)$item['quantity'],
+        ], $items);
+    }
     return hash('sha256', json_encode([
         'guest' => $guest,
         'delivery' => $delivery,

@@ -14,41 +14,101 @@ class RestaurantPromoUnavailableException extends RuntimeException
     }
 }
 
-function maxone_restaurant_order_quote(PDO $pdo, array $requestedItems): array
+function maxone_restaurant_normalize_requested_items(array $requestedItems): array
 {
     if (count($requestedItems) < 1 || count($requestedItems) > 30) {
         throw new InvalidArgumentException('Pilih antara 1 dan 30 menu.');
     }
 
-    $quantities = [];
-    foreach ($requestedItems as $itemId => $quantity) {
-        if (!ctype_digit((string)$itemId) || (int)$itemId < 1
-            || filter_var($quantity, FILTER_VALIDATE_INT) === false
-            || (int)$quantity < 1 || (int)$quantity > 99) {
-            throw new InvalidArgumentException('Pilihan menu tidak valid.');
+    $isList = array_keys($requestedItems) === range(0, count($requestedItems) - 1);
+    $normalizedItems = [];
+    $seen = [];
+    if ($isList) {
+        foreach ($requestedItems as $item) {
+            if (!is_array($item) || count($item) !== 3
+                || !array_key_exists('id', $item)
+                || !array_key_exists('variant', $item)
+                || !array_key_exists('quantity', $item)) {
+                throw new InvalidArgumentException('Pilihan menu tidak valid.');
+            }
+            $itemId = $item['id'];
+            $variant = $item['variant'];
+            $quantity = $item['quantity'];
+            if ((!is_int($itemId) && (!is_string($itemId) || !ctype_digit($itemId)))
+                || (int)$itemId < 1
+                || !is_string($variant)
+                || !in_array($variant, ['primary', 'secondary'], true)
+                || filter_var($quantity, FILTER_VALIDATE_INT) === false
+                || (int)$quantity < 1 || (int)$quantity > 99) {
+                throw new InvalidArgumentException('Pilihan menu tidak valid.');
+            }
+            $normalized = [
+                'id' => (int)$itemId,
+                'variant' => $variant,
+                'quantity' => (int)$quantity,
+            ];
+            $key = $normalized['id'] . ':' . $variant;
+            if (isset($seen[$key])) {
+                throw new InvalidArgumentException('Pilihan menu duplikat.');
+            }
+            $seen[$key] = true;
+            $normalizedItems[] = $normalized;
         }
-        $quantities[(int)$itemId] = (int)$quantity;
-    }
-    if (count($quantities) !== count($requestedItems)) {
-        throw new InvalidArgumentException('Pilihan menu duplikat.');
+    } else {
+        foreach ($requestedItems as $itemId => $quantity) {
+            if (!ctype_digit((string)$itemId) || (int)$itemId < 1
+                || filter_var($quantity, FILTER_VALIDATE_INT) === false
+                || (int)$quantity < 1 || (int)$quantity > 99) {
+                throw new InvalidArgumentException('Pilihan menu tidak valid.');
+            }
+            $normalizedItems[] = [
+                'id' => (int)$itemId,
+                'variant' => 'primary',
+                'quantity' => (int)$quantity,
+            ];
+        }
     }
 
-    $placeholders = implode(',', array_fill(0, count($quantities), '?'));
+    usort($normalizedItems, static function (array $left, array $right): int {
+        $idOrder = $left['id'] <=> $right['id'];
+        return $idOrder !== 0 ? $idOrder : strcmp($left['variant'], $right['variant']);
+    });
+    return $normalizedItems;
+}
+
+function maxone_restaurant_order_quote(PDO $pdo, array $requestedItems): array
+{
+    $normalizedItems = maxone_restaurant_normalize_requested_items($requestedItems);
+    $menuIds = array_values(array_unique(array_column($normalizedItems, 'id')));
+    $placeholders = implode(',', array_fill(0, count($menuIds), '?'));
     $menuQuery = $pdo->prepare(
-        "SELECT id, name, price FROM restaurant_menu_items
+        "SELECT id, name, price, price_label, price_2, price_2_label
+         FROM restaurant_menu_items
          WHERE is_available=1 AND id IN ($placeholders)"
     );
-    $menuQuery->execute(array_keys($quantities));
+    $menuQuery->execute($menuIds);
     $menuRows = $menuQuery->fetchAll(PDO::FETCH_ASSOC);
-    if (count($menuRows) !== count($quantities)) {
+    if (count($menuRows) !== count($menuIds)) {
         throw new InvalidArgumentException('Salah satu menu sudah tidak tersedia.');
     }
 
-    $lineItems = [];
+    $menusById = [];
+    foreach ($menuRows as $menuRow) {
+        $menusById[(int)$menuRow['id']] = $menuRow;
+    }
     $subtotal = 0;
-    foreach ($menuRows as $item) {
-        $quantity = $quantities[(int)$item['id']];
-        $unitPrice = (int)$item['price'];
+    $lineItems = [];
+    foreach ($normalizedItems as $requestedItem) {
+        $item = $menusById[$requestedItem['id']];
+        $isSecondary = $requestedItem['variant'] === 'secondary';
+        $priceLabel = $isSecondary ? $item['price_2_label'] : $item['price_label'];
+        $rawPrice = $isSecondary ? $item['price_2'] : $item['price'];
+        if (!is_string($priceLabel) || trim($priceLabel) === ''
+            || $rawPrice === null || filter_var($rawPrice, FILTER_VALIDATE_INT) === false) {
+            throw new InvalidArgumentException('Varian harga yang dipilih sudah tidak tersedia.');
+        }
+        $quantity = $requestedItem['quantity'];
+        $unitPrice = (int)$rawPrice;
         if ($unitPrice < 1 || $unitPrice > 999999999999 || $quantity > intdiv(PHP_INT_MAX, $unitPrice)) {
             throw new InvalidArgumentException('Harga menu tidak valid.');
         }
@@ -57,9 +117,11 @@ function maxone_restaurant_order_quote(PDO $pdo, array $requestedItems): array
             throw new InvalidArgumentException('Total pesanan melebihi batas pembayaran.');
         }
         $subtotal += $lineTotal;
+        $suffix = ' (' . $priceLabel . ')';
+        $displayName = mb_substr((string)$item['name'], 0, max(0, 150 - mb_strlen($suffix))) . $suffix;
         $lineItems[] = [
-            'id' => (string)$item['id'],
-            'name' => (string)$item['name'],
+            'id' => (string)$item['id'] . ($isSecondary ? '-2' : '-1'),
+            'name' => $displayName,
             'price' => $unitPrice,
             'quantity' => $quantity,
         ];

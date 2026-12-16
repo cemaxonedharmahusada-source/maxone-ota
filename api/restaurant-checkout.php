@@ -10,6 +10,7 @@ require_once __DIR__ . '/../includes/doku-checkout.php';
 require_once __DIR__ . '/../includes/guest-auth.php';
 require_once __DIR__ . '/../includes/room-booking-access.php';
 require_once __DIR__ . '/../includes/restaurant-payment-lifecycle.php';
+require_once __DIR__ . '/../includes/restaurant-promo.php';
 if (!defined('HB_APP')) {
     define('HB_APP', true);
 }
@@ -220,16 +221,7 @@ try {
         restaurant_checkout_response(400, ['ok' => false, 'code' => 'invalid_idempotency_key']);
     }
 
-    $normalizedItems = [];
-    foreach ($requestedItems as $itemId => $quantity) {
-        if (!ctype_digit((string)$itemId) || (int)$itemId < 1
-            || filter_var($quantity, FILTER_VALIDATE_INT) === false
-            || (int)$quantity < 1 || (int)$quantity > 99) {
-            throw new InvalidArgumentException('Invalid restaurant item selection.');
-        }
-        $normalizedItems[] = ['id' => (int)$itemId, 'quantity' => (int)$quantity];
-    }
-    usort($normalizedItems, static fn(array $left, array $right): int => $left['id'] <=> $right['id']);
+    $normalizedItems = maxone_restaurant_normalize_requested_items($requestedItems);
 
     $guestAccount = guest_auth_current_user($pdo);
     $guestAccountId = $guestAccount === null ? null : (int)$guestAccount['id'];
@@ -254,7 +246,6 @@ try {
     if ($existingOrder !== null) {
         restaurant_checkout_return_existing($existingOrder, $payloadHash);
     }
-    require_once __DIR__ . '/../includes/restaurant-promo.php';
     $menuQuote = maxone_restaurant_order_quote($pdo, $requestedItems);
     $lineItems = $menuQuote['line_items'];
     $baseUrl = restaurant_public_base_url($paymentConfig);
