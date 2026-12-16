@@ -924,8 +924,8 @@ $titleSuffix=['id'=>'Reservasi Resmi','en'=>'Official Booking','zh'=>'官方预�
       <?php endif; ?>
     </div>
     <div class="about-copy">
-      <h2><span data-i18n="about_hotel_title_one">MAXONEHOTELS.COM</span><br><em data-i18n="about_hotel_title_two">@DHARMAHUSADA</em></h2>
-      <p data-i18n="about_hotel_description">An upscale 3-star hotel with 100 rooms, MAXONE Hotel Dharmahusada offers a value-design experience with a welcoming feel. Strategically located on Jl. Dharmahusada, it is a popular choice among travelers in Surabaya. The rooms are categorized into three types: Happiness, Max Warmth, and Love.</p>
+      <h2 data-i18n="about_hotel_title">MAXONE HOTEL DHARMAHUSADA</h2>
+      <p data-i18n="about_hotel_description">Sebagai hotel bintang 3 dengan 102 kamar, MAXONE Hotel Dharmahusada menghadirkan desain bernilai dengan suasana yang hangat. Berlokasi strategis di Jl. Dharmahusada, hotel ini menjadi pilihan populer wisatawan di Surabaya. Tersedia tiga tipe kamar: Happiness, Max Warmth, dan Love.</p>
     </div>
   </div>
 </section>
