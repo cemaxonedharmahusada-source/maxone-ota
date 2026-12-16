@@ -164,9 +164,6 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         $category=trim((string)($_POST['category']??''));
         if(!array_key_exists($category,$restaurantCategories))throw new RuntimeException('Pilih kategori menu makanan atau minuman.');
         $vals['category']=$category;
-        if(!$id&&(!isset($_FILES['image_file'])||$_FILES['image_file']['error']===UPLOAD_ERR_NO_FILE)){
-          throw new RuntimeException('Foto menu wajib diunggah.');
-        }
         if(isset($_FILES['image_file'])&&$_FILES['image_file']['error']!==UPLOAD_ERR_NO_FILE
           &&($_POST['image_cropped']??'')!=='1'){
           throw new RuntimeException('Crop foto menu menjadi 1:1 sebelum menyimpan.');
@@ -536,12 +533,12 @@ $selectedPromoType=$formValues['promo_type']??$edit['promo_type']??'promo_code';
   <?php elseif($baseField==='image'):?>
     <input type="hidden" name="old_image" value="<?=h($edit[$f]??'')?>">
     <?php if($type==='restaurant_menu_items'):?><input type="hidden" name="image_cropped" value="0" id="imageCropped"><?php endif;?>
-    <input type="file" class="form-control-file" id="imageFile" name="image_file" accept="<?=$type==='promo_banners'?'image/jpeg,image/png,image/webp,video/mp4,.mp4':'image/jpeg,image/png,image/webp'?>" <?=in_array($type,['promo_banners','restaurant_menu_items'],true)&&!$edit?'required':''?>>
+    <input type="file" class="form-control-file" id="imageFile" name="image_file" accept="<?=$type==='promo_banners'?'image/jpeg,image/png,image/webp,video/mp4,.mp4':'image/jpeg,image/png,image/webp'?>" <?=$type==='promo_banners'&&!$edit?'required':''?>>
     <div class="admin-image-crop-stage mt-2" id="cropStage" hidden><img id="cropPreview" alt="Pratinjau gambar untuk crop" style="display:none"></div>
     <?php if($type==='promo_banners'):?><video id="videoPreview" class="current-image-preview" controls muted playsinline preload="metadata" style="display:none"></video><?php endif;?>
     <button type="button" class="btn btn-secondary btn-sm mt-2" id="cropBtn" style="display:none">Crop gambar</button>
     <small id="cropStatus" class="form-text text-muted"></small>
-    <?php if($type==='promo_banners'):?><small class="form-text text-muted">JPG/PNG/WEBP maksimal 5 MB atau MP4 maksimal 30 MB. Gambar diunggah utuh tanpa crop; transparansi PNG mengikuti tema terang/gelap.</small><?php elseif($type==='restaurant_menu_items'):?><small class="form-text text-muted">Foto makanan/minuman JPG, PNG, atau WEBP maksimal 5 MB; wajib dipotong persegi 1:1.</small><?php endif;?>
+    <?php if($type==='promo_banners'):?><small class="form-text text-muted">JPG/PNG/WEBP maksimal 5 MB atau MP4 maksimal 30 MB. Gambar diunggah utuh tanpa crop; transparansi PNG mengikuti tema terang/gelap.</small><?php elseif($type==='restaurant_menu_items'):?><small class="form-text text-muted">Foto menu opsional. Jika diunggah, gunakan JPG, PNG, atau WEBP maksimal 5 MB dan crop persegi 1:1.</small><?php endif;?>
     <?php if(!empty($edit[$f])):?>
       <p class="mt-2">Media saat ini: <?=h($edit[$f])?></p>
       <?php if($type==='promo_banners'&&admin_media_is_mp4($edit[$f])):?>
