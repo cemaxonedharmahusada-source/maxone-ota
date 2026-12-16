@@ -152,16 +152,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $previousCheckout
                     );
                     if ($emailResults['guest'] && $emailResults['hotel']) {
-                        $message = 'Jadwal reservasi berhasil diperbarui dan email notifikasi telah dikirim kepada tamu dan hotel.';
+                        $message = 'Jadwal reservasi berhasil diperbarui dan email notifikasi telah dikirim kepada tamu dan email reservasi hotel.';
                         $messageClass = 'success';
                     } elseif ($emailResults['guest']) {
-                        $message = 'Jadwal reservasi diperbarui dan email tamu terkirim, tetapi notifikasi hotel gagal dikirim.';
+                        $message = 'Jadwal reservasi diperbarui dan email tamu terkirim, tetapi email reservasi hotel gagal dikirim. Periksa alamat email notifikasi hotel dan log server.';
                         $messageClass = 'warning';
                     } elseif ($emailResults['hotel']) {
-                        $message = 'Jadwal reservasi diperbarui dan notifikasi hotel terkirim, tetapi email tamu gagal dikirim.';
+                        $message = 'Jadwal reservasi diperbarui dan email reservasi hotel terkirim, tetapi email tamu gagal dikirim.';
                         $messageClass = 'warning';
                     } else {
-                        $message = 'Jadwal reservasi diperbarui, tetapi email notifikasi tamu dan hotel gagal dikirim.';
+                        $message = 'Jadwal reservasi diperbarui, tetapi email notifikasi kepada tamu dan email reservasi hotel gagal dikirim.';
                         $messageClass = 'warning';
                     }
                 } catch (Throwable $e) {

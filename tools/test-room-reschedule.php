@@ -23,13 +23,13 @@ function room_reschedule_rejects_dates(string $checkin, string $checkout, DateTi
 
 $recipientGroups = maxone_room_booking_reschedule_email_recipient_groups(
     'guest@example.test',
-    'hotel@example.test'
+    'reservations@example.test'
 );
 room_reschedule_assert(
     count($recipientGroups) === 2
         && $recipientGroups[0] === ['email' => 'guest@example.test', 'roles' => ['guest']]
-        && $recipientGroups[1] === ['email' => 'hotel@example.test', 'roles' => ['hotel']],
-    'Reschedule notifications should be sent separately to the guest and hotel.'
+        && $recipientGroups[1] === ['email' => 'reservations@example.test', 'roles' => ['hotel']],
+    'Reschedule notifications should be sent to both the guest and hotel reservations.'
 );
 $duplicateRecipientGroups = maxone_room_booking_reschedule_email_recipient_groups(
     'guest@example.test',
