@@ -93,6 +93,26 @@ try {
         || maxone_payment_config_path($fixtureRoot) !== $localFixture) {
         throw new RuntimeException('The local payment config must take precedence when present.');
     }
+
+    $previousPdo = $GLOBALS['pdo'] ?? null;
+    $hadPdo = array_key_exists('pdo', $GLOBALS);
+    $GLOBALS['pdo'] = new stdClass();
+    try {
+        $pdoScopeFixture = '<?php return ["pdo_available" => isset($pdo) && $pdo === $GLOBALS["pdo"]];';
+        if (file_put_contents($localFixture, $pdoScopeFixture) === false) {
+            throw new RuntimeException('Unable to write the payment config scope fixture.');
+        }
+        $scopeConfig = maxone_load_payment_config($fixtureRoot);
+        if (($scopeConfig['pdo_available'] ?? false) !== true) {
+            throw new RuntimeException('The payment config must receive the global PDO connection.');
+        }
+    } finally {
+        if ($hadPdo) {
+            $GLOBALS['pdo'] = $previousPdo;
+        } else {
+            unset($GLOBALS['pdo']);
+        }
+    }
 } finally {
     foreach (glob($fixtureConfigDirectory . DIRECTORY_SEPARATOR . '*') ?: [] as $fixtureFile) {
         if (is_file($fixtureFile) && !unlink($fixtureFile)) {

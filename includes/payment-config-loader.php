@@ -17,6 +17,8 @@ function maxone_payment_config_path(string $projectRoot): string
 
 function maxone_load_payment_config(string $projectRoot): array
 {
+    global $pdo;
+
     $config = require maxone_payment_config_path($projectRoot);
     if (!is_array($config)) {
         throw new UnexpectedValueException('File konfigurasi pembayaran harus mengembalikan array.');
