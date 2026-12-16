@@ -3348,7 +3348,11 @@ guestAuthContent?.addEventListener('submit',event=>{
   const requestId=++guestAuthRequest;
   void (async()=>{
     try{
-      const response=await fetch(form.action,{method:'POST',body:new FormData(form),credentials:'same-origin',headers:{Accept:'text/html'}});
+      const actionAttribute=form.getAttribute('action');
+      if(!actionAttribute)throw new Error('Guest account form action is missing.');
+      const actionUrl=new URL(actionAttribute,window.location.href);
+      if(actionUrl.origin!==window.location.origin)throw new Error('Guest account form action must be same-origin.');
+      const response=await fetch(actionUrl.href,{method:'POST',body:new FormData(form),credentials:'same-origin',headers:{Accept:'text/html'}});
       const html=await response.text();
       if(requestId!==guestAuthRequest||!guestAuthModal?.classList.contains('open'))return;
       const responseUrl=new URL(response.url,window.location.href);
