@@ -7,6 +7,14 @@
   const cropImage = document.getElementById('guestAvatarCropImage');
   const cancelButton = document.getElementById('guestAvatarCropCancel');
   const applyButton = document.getElementById('guestAvatarCropApply');
+  const passwordConfirmDialog = document.getElementById('guestPasswordChangeConfirmDialog');
+  const openPasswordConfirmButton = document.querySelector('[data-profile-password-change-open]');
+  const cancelPasswordConfirmButton = document.querySelector('[data-profile-password-change-cancel]');
+  openPasswordConfirmButton?.addEventListener('click', () => passwordConfirmDialog?.showModal());
+  cancelPasswordConfirmButton?.addEventListener('click', () => passwordConfirmDialog?.close());
+  passwordConfirmDialog?.addEventListener('click', event => {
+    if (event.target === passwordConfirmDialog) passwordConfirmDialog.close();
+  });
   if (!form || !fileInput || !croppedInput || !preview || !dialog || !cropImage || !cancelButton || !applyButton) return;
 
   let cropper = null;
