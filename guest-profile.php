@@ -461,12 +461,10 @@ include __DIR__ . '/includes/guest-page-header.php';
     <label for="guestAddress"><?=h(guest_auth_translate('address'))?> <span>(<?=h(guest_auth_translate('optional'))?>)</span>
       <textarea id="guestAddress" name="address" maxlength="255" autocomplete="street-address"><?=h($values['address'])?></textarea>
     </label>
-    <div class="guest-profile-password-fields">
-      <a class="button" href="guest-password-reset.php"<?=$guestNavigationTarget?>><?=h(guest_auth_translate('change_password'))?></a>
-    </div>
     <div class="guest-profile-form-actions">
       <button class="button" type="submit"><?=h(guest_auth_translate('save_profile'))?></button>
       <button class="guest-profile-edit-cancel" type="button" data-profile-edit-cancel><?=h(guest_auth_translate('cancel_edit'))?></button>
+      <a class="guest-profile-change-password" href="guest-password-reset.php"<?=$guestNavigationTarget?>><span><?=h(guest_auth_translate('change_password'))?></span></a>
     </div>
   </form>
   <?php if ($emailOtpPending): ?>
