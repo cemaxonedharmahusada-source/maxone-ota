@@ -3201,7 +3201,11 @@ const showGuestAuth=async(view,trigger=null)=>{
   loading.textContent=t('guest_auth_loading');
   guestAuthContent.replaceChildren(loading);
   const requestId=++guestAuthRequest;
-  const formPage=view==='register'?'guest-register.php':'guest-login.php';
+  const formPage=view==='register'
+    ?'guest-register.php'
+    :view==='password-reset'
+      ?'guest-password-reset.php'
+      :'guest-login.php';
   try{
     const response=await fetch(formPage,{credentials:'same-origin',headers:{Accept:'text/html'}});
     const html=await response.text();
@@ -3340,7 +3344,12 @@ guestAuthContent?.addEventListener('click',event=>{
   const link=event.target.closest('.guest-account-links a');
   if(!link)return;
   event.preventDefault();
-  const view=link.getAttribute('href')?.endsWith('guest-register.php')?'register':'login';
+  const href=link.getAttribute('href')||'';
+  const view=href.endsWith('guest-register.php')
+    ?'register'
+    :href.endsWith('guest-password-reset.php')
+      ?'password-reset'
+      :'login';
   void showGuestAuth(view);
 });
 guestAuthContent?.addEventListener('submit',event=>{
