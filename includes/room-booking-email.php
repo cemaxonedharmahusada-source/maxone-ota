@@ -205,6 +205,28 @@ function maxone_room_booking_reschedule_email_html(
     );
 }
 
+function maxone_room_booking_reschedule_email_recipient_groups(
+    ?string $guestEmail,
+    ?string $hotelEmail
+): array {
+    $groups = [];
+    foreach (['guest' => $guestEmail, 'hotel' => $hotelEmail] as $role => $address) {
+        if (!is_string($address) || trim($address) === '') {
+            continue;
+        }
+        $normalizedAddress = strtolower(trim($address));
+        if (!isset($groups[$normalizedAddress])) {
+            $groups[$normalizedAddress] = [
+                'email' => trim($address),
+                'roles' => [],
+            ];
+        }
+        $groups[$normalizedAddress]['roles'][] = $role;
+    }
+
+    return array_values($groups);
+}
+
 function maxone_room_booking_hotel_email_html(array $booking, array $inlineImages): string
 {
     $contentIds = [];
@@ -525,7 +547,7 @@ function maxone_room_booking_send_reschedule_email(
     string $invoice,
     string $previousCheckin,
     string $previousCheckout
-): void {
+): array {
     if (preg_match('/^ROOM[0-9]{6}[0-9A-F]{12}$/D', $invoice) !== 1) {
         throw new InvalidArgumentException('Room booking invoice number is invalid.');
     }
@@ -539,6 +561,13 @@ function maxone_room_booking_send_reschedule_email(
     if (!is_string($booking['guest_email_snapshot'])
         || filter_var($booking['guest_email_snapshot'], FILTER_VALIDATE_EMAIL) === false) {
         throw new RuntimeException('Room booking email recipient is unavailable.');
+    }
+
+    $hotelEmail = null;
+    try {
+        $hotelEmail = maxone_room_booking_hotel_notification_email($pdo, $booking);
+    } catch (Throwable $e) {
+        error_log('Room booking reschedule hotel recipient is unavailable for ' . $invoice . ': ' . $e->getMessage());
     }
 
     $accessToken = $booking['guest_account_id'] === null
@@ -574,15 +603,35 @@ function maxone_room_booking_send_reschedule_email(
         $inlineImages
     );
 
-    maxone_smtp_send(
-        $pdo,
+    $sent = ['guest' => false, 'hotel' => false];
+    foreach (maxone_room_booking_reschedule_email_recipient_groups(
         (string)$booking['guest_email_snapshot'],
-        'MAXONE | Perubahan Jadwal Reservasi | ' . $invoice,
-        $body,
-        [],
-        $html,
-        $inlineImages
-    );
+        $hotelEmail
+    ) as $recipientGroup) {
+        try {
+            maxone_smtp_send(
+                $pdo,
+                $recipientGroup['email'],
+                'MAXONE | Perubahan Jadwal Reservasi | ' . $invoice,
+                $body,
+                [],
+                $html,
+                $inlineImages
+            );
+            foreach ($recipientGroup['roles'] as $role) {
+                $sent[$role] = true;
+            }
+        } catch (Throwable $e) {
+            foreach ($recipientGroup['roles'] as $role) {
+                error_log(
+                    'Room booking reschedule ' . $role . ' email failed for '
+                    . $invoice . ': ' . $e->getMessage()
+                );
+            }
+        }
+    }
+
+    return $sent;
 }
 
 function maxone_room_booking_hotel_notification_email(PDO $pdo, ?array $booking = null): string

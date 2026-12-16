@@ -21,6 +21,26 @@ function room_reschedule_rejects_dates(string $checkin, string $checkout, DateTi
     throw new RuntimeException('Invalid reschedule dates should be rejected.');
 }
 
+$recipientGroups = maxone_room_booking_reschedule_email_recipient_groups(
+    'guest@example.test',
+    'hotel@example.test'
+);
+room_reschedule_assert(
+    count($recipientGroups) === 2
+        && $recipientGroups[0] === ['email' => 'guest@example.test', 'roles' => ['guest']]
+        && $recipientGroups[1] === ['email' => 'hotel@example.test', 'roles' => ['hotel']],
+    'Reschedule notifications should be sent separately to the guest and hotel.'
+);
+$duplicateRecipientGroups = maxone_room_booking_reschedule_email_recipient_groups(
+    'guest@example.test',
+    'GUEST@example.test'
+);
+room_reschedule_assert(
+    count($duplicateRecipientGroups) === 1
+        && $duplicateRecipientGroups[0]['roles'] === ['guest', 'hotel'],
+    'A shared guest and hotel address should receive one reschedule email.'
+);
+
 $timezone = new DateTimeZone('Asia/Jakarta');
 $today = new DateTimeImmutable('2027-04-01', $timezone);
 $dates = maxone_room_booking_reschedule_dates('2027-04-10', '2027-04-12', $today);

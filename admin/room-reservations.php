@@ -145,17 +145,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $pdo->commit();
 
                 try {
-                    maxone_room_booking_send_reschedule_email(
+                    $emailResults = maxone_room_booking_send_reschedule_email(
                         $pdo,
                         $invoiceValue,
                         $previousCheckin,
                         $previousCheckout
                     );
-                    $message = 'Jadwal reservasi berhasil diperbarui dan email notifikasi telah dikirim kepada tamu.';
-                    $messageClass = 'success';
+                    if ($emailResults['guest'] && $emailResults['hotel']) {
+                        $message = 'Jadwal reservasi berhasil diperbarui dan email notifikasi telah dikirim kepada tamu dan hotel.';
+                        $messageClass = 'success';
+                    } elseif ($emailResults['guest']) {
+                        $message = 'Jadwal reservasi diperbarui dan email tamu terkirim, tetapi notifikasi hotel gagal dikirim.';
+                        $messageClass = 'warning';
+                    } elseif ($emailResults['hotel']) {
+                        $message = 'Jadwal reservasi diperbarui dan notifikasi hotel terkirim, tetapi email tamu gagal dikirim.';
+                        $messageClass = 'warning';
+                    } else {
+                        $message = 'Jadwal reservasi diperbarui, tetapi email notifikasi tamu dan hotel gagal dikirim.';
+                        $messageClass = 'warning';
+                    }
                 } catch (Throwable $e) {
                     error_log('Room booking reschedule email failed for ' . $invoiceValue . ': ' . $e->getMessage());
-                    $message = 'Jadwal reservasi sudah diperbarui, tetapi email notifikasi gagal dikirim. Periksa konfigurasi SMTP.';
+                    $message = 'Jadwal reservasi diperbarui, tetapi email notifikasi tidak dapat diproses. Periksa konfigurasi email dan log server.';
                     $messageClass = 'warning';
                 }
             } catch (InvalidArgumentException|DomainException $e) {
