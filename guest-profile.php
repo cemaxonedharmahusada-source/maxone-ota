@@ -75,8 +75,27 @@ function guest_profile_delete_avatar(?string $avatarPath): void
 
 guest_auth_no_store();
 $user = guest_auth_require_user($pdo);
-$error = '';
-$success = is_string($_SESSION['guest_success_notice'] ?? null) ? $_SESSION['guest_success_notice'] : '';
+$passwordChangeKeepOnGet = ($_SESSION['profile_password_change_keep_on_get'] ?? false) === true;
+if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+    unset($_SESSION['profile_password_change_keep_on_get']);
+    if (!$passwordChangeKeepOnGet) {
+        unset(
+            $_SESSION['profile_password_change_guest_id'],
+            $_SESSION['profile_password_change_requested'],
+            $_SESSION['profile_password_change_verified_until']
+        );
+    }
+}
+$error = is_string($_SESSION['profile_password_change_flash_error'] ?? null)
+    ? $_SESSION['profile_password_change_flash_error']
+    : '';
+$success = is_string($_SESSION['profile_password_change_flash_success'] ?? null)
+    ? $_SESSION['profile_password_change_flash_success']
+    : (is_string($_SESSION['guest_success_notice'] ?? null) ? $_SESSION['guest_success_notice'] : '');
+unset(
+    $_SESSION['profile_password_change_flash_error'],
+    $_SESSION['profile_password_change_flash_success']
+);
 unset($_SESSION['guest_success_notice']);
 $phoneParts = guest_auth_phone_parts((string) $user['phone']);
 $values = [
@@ -396,6 +415,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         http_response_code(400);
         exit('Permintaan tidak valid.');
+    }
+    if (in_array($action, [
+        'request_profile_password_change_otp',
+        'verify_profile_password_change_otp',
+        'resend_profile_password_change_otp',
+        'complete_profile_password_change',
+    ], true)) {
+        $_SESSION['profile_password_change_keep_on_get'] = true;
+        if ($error !== '') {
+            $_SESSION['profile_password_change_flash_error'] = $error;
+        }
+        if ($success !== '') {
+            $_SESSION['profile_password_change_flash_success'] = $success;
+        }
+        $redirectUrl = 'guest-profile.php'
+            . (isset($_GET['drawer']) && $_GET['drawer'] === '1' ? '?drawer=1' : '')
+            . '#guest-profile';
+        header('Location: ' . $redirectUrl);
+        exit;
     }
 }
 
