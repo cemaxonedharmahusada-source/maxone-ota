@@ -1137,11 +1137,10 @@ body.restaurant-page{
 }
 
 .restaurant-page .restaurant-menu-price-option {
-  display: flex;
+  display: grid;
   min-width: 0;
-  align-items: center;
-  justify-content: space-between;
-  gap: 5px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
   padding: 5px;
   border: 1px solid rgba(41,120,255,.12);
   border-radius: 10px;
@@ -1152,15 +1151,17 @@ body.restaurant-page{
   display: grid;
   min-width: 0;
   gap: 2px;
+  width: 100%;
 }
 
 .restaurant-page .restaurant-menu-price-copy span {
-  overflow: hidden;
+  overflow: visible;
   color: #58739a;
   font-size: 9px;
   font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
 }
 
 .restaurant-page .restaurant-menu-price-copy strong {
@@ -1171,7 +1172,7 @@ body.restaurant-page{
 
 .restaurant-page .restaurant-menu-price-option .restaurant-quantity-control {
   align-self: center;
-  justify-self: auto;
+  justify-self: end;
   flex: 0 0 auto;
   margin: 0;
 }
