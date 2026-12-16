@@ -166,6 +166,7 @@ $hotel = [
   'name' => 'MAXONE Hotel Dharmahusada',
   'logo' => '',
   'hero_image' => '',
+  'about_image' => '',
   'tagline_id' => 'Menginap Lebih. Merasakan Lebih.',
   'tagline_en' => 'Stay More. Feel More.',
   'tagline_zh' => '住得更多，感受更多。',
@@ -176,10 +177,11 @@ $hotel = [
   'maps_query' => 'MAXONE Hotel Dharmahusada, Jl. Dharmahusada No.189, Mojo, Gubeng, Surabaya, Jawa Timur 60285, Indonesia',
   'email' => 'reservation.maxonedharmahusada@gmail.com'
 ];
-if($settings){$hotel['name']=$settings['hotel_name'];$hotel['logo']=$settings['logo']??'';$hotel['hero_image']=$settings['hero_image']??'';$hotel['tagline_id']=$settings['tagline']?:$hotel['tagline_id'];$hotel['tagline_en']=($settings['tagline_en']??'')?:$hotel['tagline_id'];$hotel['tagline_zh']=($settings['tagline_zh']??'')?:$hotel['tagline_id'];$hotel['city']=$settings['city'];$hotel['phone']=$settings['phone'];$hotel['landline']=$settings['landline']??$hotel['landline'];$hotel['address']=$settings['address'];$hotel['maps_query']=$settings['maps_query'];$hotel['email']=$settings['email']?:$hotel['email'];}
+if($settings){$hotel['name']=$settings['hotel_name'];$hotel['logo']=$settings['logo']??'';$hotel['hero_image']=$settings['hero_image']??'';$hotel['about_image']=$settings['about_image']??'';$hotel['tagline_id']=$settings['tagline']?:$hotel['tagline_id'];$hotel['tagline_en']=($settings['tagline_en']??'')?:$hotel['tagline_id'];$hotel['tagline_zh']=($settings['tagline_zh']??'')?:$hotel['tagline_id'];$hotel['city']=$settings['city'];$hotel['phone']=$settings['phone'];$hotel['landline']=$settings['landline']??$hotel['landline'];$hotel['address']=$settings['address'];$hotel['maps_query']=$settings['maps_query'];$hotel['email']=$settings['email']?:$hotel['email'];}
 $directionsOrigin=trim((string)($hotel['maps_query']??''));
 if($directionsOrigin==='')$directionsOrigin=trim(($hotel['name']?:'MAXONE Hotel Dharmahusada').', '.($hotel['address']?:'Surabaya'));
 $heroMediaIsMp4=preg_match('~\.mp4(?:[?#].*)?$~i',(string)$hotel['hero_image'])===1;
+$hotel['about_image']=trim((string)$hotel['about_image'])?:$galleryGroupCovers['room'];
 $hotel['tagline']=$hotel['tagline_'.$lang]??$hotel['tagline']??'';
 $wa = preg_replace('/[^0-9]/', '', $hotel['phone']);
 $transportWhatsappTemplates=[
@@ -290,13 +292,6 @@ $titleSuffix=['id'=>'Reservasi Resmi','en'=>'Official Booking','zh'=>'官方预�
       <h1 class="hero-title-elegant" translate="no"><span data-i18n="hero_title_one">Close to</span><br><em data-i18n="hero_title_two">everything.</em></h1>
     <?php endif; ?>
   </div>
-  <?php if ($heroDesignerCreditEnabled): ?>
-    <aside class="hero-designer-credit glass-card" translate="no" aria-label="Hotel designed by Sonny Susanto">
-      <span class="hero-designer-credit-label">Hotel Designed by:</span>
-      <strong>SONNY SUSANTO</strong>
-      <span class="hero-designer-credit-masterpiece">— ARCHITECT’S MASTERPIECE</span>
-    </aside>
-  <?php endif; ?>
 </section>
 
 <section class="booking-section wrap" id="booking">
@@ -919,7 +914,14 @@ $titleSuffix=['id'=>'Reservasi Resmi','en'=>'Official Booking','zh'=>'官方预�
 <section class="about-section hotel-about-section" id="about">
   <div class="wrap about-grid hotel-about-grid">
     <div class="about-image">
-      <img src="<?=e($galleryGroupCovers['room'])?>" alt="<?=e($hotel['name'])?>" loading="lazy" decoding="async">
+      <img src="<?=e($hotel['about_image'])?>" alt="<?=e($hotel['name'])?>" loading="lazy" decoding="async">
+      <?php if ($heroDesignerCreditEnabled): ?>
+        <aside class="hero-designer-credit about-architect-credit glass-card" translate="no" aria-label="Hotel designed by Sonny Susanto">
+          <span class="hero-designer-credit-label">Hotel Designed by:</span>
+          <strong>SONNY SUSANTO</strong>
+          <span class="hero-designer-credit-masterpiece">— ARCHITECT’S MASTERPIECE</span>
+        </aside>
+      <?php endif; ?>
     </div>
     <div class="about-copy">
       <h2 data-i18n="about_hotel_title">MAXONE HOTEL DHARMAHUSADA</h2>

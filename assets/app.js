@@ -3776,7 +3776,6 @@ if(promoBannerCarousel&&!motionReduced){
     }
   }
 }
-const hero=document.querySelector('.hero');
 const heroBackground=document.querySelector('.hero-bg');
 const heroVideo=heroBackground?.querySelector('video');
 if(motionReduced&&heroVideo)heroVideo.pause();
@@ -3849,62 +3848,7 @@ if(bookingPanel&&bookingStickySpacer){
   window.addEventListener('load',refreshBookingPanelPosition,{once:true});
   syncBookingPanel();
 }
-if(!motionReduced&&hero&&heroBackground){
-  let parallaxFrame=0;
-  const heroImage=heroBackground.querySelector('img');
-  const updateHeroParallax=()=>{
-    parallaxFrame=0;
-    const scrollDistance=Math.max(0,Math.min(window.scrollY,hero.offsetHeight));
-    const scrollProgress=hero.offsetHeight?scrollDistance/hero.offsetHeight:0;
-    if(heroImage&&heroImage.naturalWidth&&heroImage.naturalHeight){
-      const containerWidth=heroBackground.clientWidth;
-      const containerHeight=heroBackground.clientHeight;
-      const imageScale=Math.max(containerWidth/heroImage.naturalWidth,containerHeight/heroImage.naturalHeight);
-      const overflowX=Math.max(0,heroImage.naturalWidth*imageScale-containerWidth);
-      const overflowY=Math.max(0,heroImage.naturalHeight*imageScale-containerHeight);
-      const useVerticalAxis=overflowY>=overflowX;
-      const availableOverflow=useVerticalAxis?overflowY:overflowX;
-      if(availableOverflow>1){
-        const shift=Math.min(36,availableOverflow/2)*scrollProgress;
-        const position=50-(shift/availableOverflow)*100;
-        heroImage.style.objectPosition=useVerticalAxis?`50% ${position}%`:`${position}% 50%`;
-      }else{
-        heroImage.style.objectPosition='50% 50%';
-      }
-    }else{
-      heroBackground.style.setProperty('--hero-parallax-y',`${scrollDistance*-.12}px`);
-    }
-    hero.style.setProperty('--hero-copy-parallax-y',`${scrollDistance*-.035}px`);
-    if(bookingPanel){
-      bookingPanel.style.setProperty('--booking-parallax-y',`${Math.max(-6,scrollDistance*-.02)}px`);
-    }
-  };
-  const scheduleHeroParallax=()=>{
-    if(parallaxFrame)return;
-    parallaxFrame=requestAnimationFrame(updateHeroParallax);
-  };
-  window.addEventListener('scroll',scheduleHeroParallax,{passive:true});
-  window.addEventListener('resize',scheduleHeroParallax);
-  heroImage?.addEventListener('load',scheduleHeroParallax,{once:true});
-  scheduleHeroParallax();
-}
-if(!motionReduced&&hero&&heroBackground&&window.matchMedia('(hover: hover) and (pointer: fine)').matches){
-  let pointerFrame=0;
-  hero.addEventListener('pointermove',event=>{
-    if(pointerFrame)return;
-    pointerFrame=requestAnimationFrame(()=>{
-      pointerFrame=0;
-      const bounds=hero.getBoundingClientRect();
-      const x=(event.clientX-bounds.left)/bounds.width-.5;
-      const y=(event.clientY-bounds.top)/bounds.height-.5;
-      heroBackground.style.setProperty('--hero-pointer-x',`${x*-10}px`);
-      heroBackground.style.setProperty('--hero-pointer-y',`${y*-6}px`);
-    });
-  });
-  hero.addEventListener('pointerleave',()=>{
-    heroBackground.style.setProperty('--hero-pointer-x','0px');
-    heroBackground.style.setProperty('--hero-pointer-y','0px');
-  });
+if(!motionReduced&&window.matchMedia('(hover: hover) and (pointer: fine)').matches){
   document.querySelectorAll('.promo-card,.service-card').forEach(card=>{
     card.addEventListener('pointermove',event=>{
       const bounds=card.getBoundingClientRect();

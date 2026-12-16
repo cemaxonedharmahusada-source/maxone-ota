@@ -112,6 +112,7 @@ function settings_image_label($column)
     'logo' => 'Logo hotel',
     'restaurant_logo' => 'Logo restoran',
     'hero_image' => 'Banner',
+    'about_image' => 'Foto About Hotel',
     'hero_title_image_id' => 'Judul utama Indonesia',
     'hero_title_image_en' => 'Judul utama Inggris',
     'hero_title_image_zh' => 'Judul utama Mandarin',
@@ -219,6 +220,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     'logo' => (string)($s['logo'] ?? ''),
     'restaurant_logo' => (string)($s['restaurant_logo'] ?? ''),
     'hero_image' => (string)($s['hero_image'] ?? ''),
+    'about_image' => (string)($s['about_image'] ?? ''),
     'hero_title_image_id' => (string)($s['hero_title_image_id'] ?? ''),
     'hero_title_image_en' => (string)($s['hero_title_image_en'] ?? ''),
     'hero_title_image_zh' => (string)($s['hero_title_image_zh'] ?? ''),
@@ -335,7 +337,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     );
     $heroDesignerCreditRaw = $_POST['hero_designer_credit_enabled'] ?? '0';
     if (!is_string($heroDesignerCreditRaw) || !in_array($heroDesignerCreditRaw, ['0', '1'], true)) {
-      throw new RuntimeException('Status kredit desain pada hero tidak valid.');
+      throw new RuntimeException('Status kredit arsitek About Hotel tidak valid.');
     }
     $heroDesignerCreditToSave = (int)$heroDesignerCreditRaw;
 
@@ -343,6 +345,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       'logo_file' => ['column' => 'logo', 'label' => 'logo', 'allow_video' => false],
       'restaurant_logo_file' => ['column' => 'restaurant_logo', 'label' => 'logo restoran', 'allow_video' => false],
       'banner_file' => ['column' => 'hero_image', 'label' => 'banner', 'allow_video' => true],
+      'about_image_file' => ['column' => 'about_image', 'label' => 'foto About Hotel', 'allow_video' => false],
       'hero_title_image_id_file' => ['column' => 'hero_title_image_id', 'label' => 'judul utama Indonesia', 'allow_video' => false],
       'hero_title_image_en_file' => ['column' => 'hero_title_image_en', 'label' => 'judul utama Inggris', 'allow_video' => false],
       'hero_title_image_zh_file' => ['column' => 'hero_title_image_zh', 'label' => 'judul utama Mandarin', 'allow_video' => false],
@@ -366,7 +369,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     $q = $pdo->prepare(
-      'UPDATE settings SET hotel_name=?, tagline=?, tagline_en=?, tagline_zh=?, city=?, phone=?, landline=?, email=?, address=?, maps_query=?, logo=?, restaurant_logo=?, hero_image=?, hero_designer_credit_enabled=?, hero_title_image_id=?, hero_title_image_en=?, hero_title_image_zh=?, menu_pdf=?, special_greetings_options_json=?, visitor_athlete=?, visitor_business=?, visitor_government=?, visitor_health=?, breakfast_rate=?, transport_rate=?, transport_hiace_rate=? WHERE id=?'
+      'UPDATE settings SET hotel_name=?, tagline=?, tagline_en=?, tagline_zh=?, city=?, phone=?, landline=?, email=?, address=?, maps_query=?, logo=?, restaurant_logo=?, hero_image=?, about_image=?, hero_designer_credit_enabled=?, hero_title_image_id=?, hero_title_image_en=?, hero_title_image_zh=?, menu_pdf=?, special_greetings_options_json=?, visitor_athlete=?, visitor_business=?, visitor_government=?, visitor_health=?, breakfast_rate=?, transport_rate=?, transport_hiace_rate=? WHERE id=?'
     );
     $q->execute([
       $settingValues['hotel_name'],
@@ -382,6 +385,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $newImages['logo'],
       $newImages['restaurant_logo'],
       $newImages['hero_image'],
+      $newImages['about_image'],
       $heroDesignerCreditToSave,
       $newImages['hero_title_image_id'],
       $newImages['hero_title_image_en'],
@@ -498,15 +502,24 @@ include __DIR__ . '/layout-header.php';
                 <?php endif; ?>
               </div>
               <div class="form-group admin-form-wide">
-                <label for="heroDesignerCreditEnabled">Kredit desain pada hero</label>
+                <label for="aboutHotelImage">Foto About Hotel</label>
+                <input type="file" id="aboutHotelImage" name="about_image_file" class="form-control-file" accept="image/jpeg,image/png,image/webp">
+                <small class="form-text text-muted">Foto ini diatur terpisah dari banner hero. Format JPG, PNG, atau WEBP, maksimal 5 MB.</small>
+                <div class="settings-logo-preview">
+                  <img id="aboutHotelImagePreview" src="<?=h(settings_image_src($s['about_image'] ?? ''))?>" data-original-src="<?=h(settings_image_src($s['about_image'] ?? ''))?>" alt="Pratinjau foto About Hotel" <?=empty($s['about_image']) ? 'hidden' : ''?>>
+                  <span id="aboutHotelImagePreviewEmpty" <?=empty($s['about_image']) ? '' : 'hidden'?>>Belum ada foto About Hotel yang diunggah.</span>
+                </div>
+              </div>
+              <div class="form-group admin-form-wide">
+                <label for="heroDesignerCreditEnabled">Kredit arsitek di About Hotel</label>
                 <div class="admin-checkbox-with-help">
                   <div class="form-check form-switch">
                     <input type="hidden" name="hero_designer_credit_enabled" value="0">
                     <input class="form-check-input" id="heroDesignerCreditEnabled" name="hero_designer_credit_enabled" type="checkbox" role="switch" value="1" <?=$heroDesignerCreditEnabled ? 'checked' : ''?>>
-                    <label class="form-check-label" for="heroDesignerCreditEnabled">Tampilkan Designed by pada banner utama</label>
+                    <label class="form-check-label" for="heroDesignerCreditEnabled">Tampilkan Designed by pada About Hotel</label>
                     <span class="badge <?=$heroDesignerCreditEnabled ? 'bg-success' : 'bg-secondary'?>"><?=$heroDesignerCreditEnabled ? 'Aktif' : 'Nonaktif'?></span>
                   </div>
-                  <small class="form-text text-muted">Aktifkan atau sembunyikan frame Designed by pada hero banner halaman utama.</small>
+                  <small class="form-text text-muted">Aktifkan atau sembunyikan kredit arsitek pada foto About Hotel.</small>
                 </div>
               </div>
               <div class="form-group admin-form-wide">
@@ -666,6 +679,10 @@ const restaurantLogoInput = document.getElementById('restaurantLogo');
 const restaurantLogoPreview = document.getElementById('restaurantLogoPreview');
 const restaurantLogoPreviewEmpty = document.getElementById('restaurantLogoPreviewEmpty');
 let restaurantLogoPreviewUrl = '';
+const aboutHotelImageInput = document.getElementById('aboutHotelImage');
+const aboutHotelImagePreview = document.getElementById('aboutHotelImagePreview');
+const aboutHotelImagePreviewEmpty = document.getElementById('aboutHotelImagePreviewEmpty');
+let aboutHotelImagePreviewUrl = '';
 const bindLogoPreview = (input, preview, empty, currentUrl) => {
   input.addEventListener('change', () => {
   if (currentUrl.value) URL.revokeObjectURL(currentUrl.value);
@@ -691,6 +708,7 @@ const bindLogoPreview = (input, preview, empty, currentUrl) => {
 };
 bindLogoPreview(logoInput, logoPreview, logoPreviewEmpty, {get value(){return logoPreviewUrl;},set value(value){logoPreviewUrl=value;}});
 bindLogoPreview(restaurantLogoInput, restaurantLogoPreview, restaurantLogoPreviewEmpty, {get value(){return restaurantLogoPreviewUrl;},set value(value){restaurantLogoPreviewUrl=value;}});
+bindLogoPreview(aboutHotelImageInput, aboutHotelImagePreview, aboutHotelImagePreviewEmpty, {get value(){return aboutHotelImagePreviewUrl;},set value(value){aboutHotelImagePreviewUrl=value;}});
 const heroTitleImageEditors=[];
 const heroTitleImageTypeByExtension={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp'};
 const heroTitleImageExtensionByType={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
@@ -912,6 +930,7 @@ bannerCropBtn.addEventListener('click', () => {
 window.addEventListener('beforeunload', () => {
   if (logoPreviewUrl) URL.revokeObjectURL(logoPreviewUrl);
   if (restaurantLogoPreviewUrl) URL.revokeObjectURL(restaurantLogoPreviewUrl);
+  if (aboutHotelImagePreviewUrl) URL.revokeObjectURL(aboutHotelImagePreviewUrl);
   heroTitleImageEditors.forEach(editor => {
     if(editor.cropper)editor.cropper.destroy();
     if(editor.previewUrl)URL.revokeObjectURL(editor.previewUrl);

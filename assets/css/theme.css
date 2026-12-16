@@ -79,16 +79,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand-blue);box-shado
 .room-modal-eyebrow{color:#262626}
 .room-modal-tag{color:#e5f1f3}
 .hero-bg-custom{background-image:none}
-.hero-bg{inset:-90px 0;transform:translate3d(var(--hero-pointer-x,0px),calc(var(--hero-parallax-y,0px) + var(--hero-pointer-y,0px)),0) scale(1.03);will-change:transform}
+.hero-bg{inset:0;transform:none;will-change:auto}
 .hero-bg img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center 48%}
 .hero-bg video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center}
 .hero-bg.hero-bg-custom{inset:0;transform:none;will-change:auto}
 .hero-bg.hero-bg-custom img{object-position:center;animation:none}
 .hero-bg.hero-bg-custom video{object-position:center}
-.hero-content{translate:0 var(--hero-copy-parallax-y,0px)}
 .hero-content.wrap{padding-top:155px}
 @media(max-width:650px){.hero-content.wrap{padding-top:125px}}
-.booking-panel.glass-light{translate:0 var(--booking-parallax-y,0px)}
 @media(max-width:650px){.hero-bg img,.hero-bg video{object-position:58% center}}
 .service-art{display:flex;align-items:center;justify-content:center;color:var(--brand-blue);font-size:0;filter:none}
 .service-art svg{display:block;width:68px;height:68px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -393,11 +391,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand-blue);box-shado
 .about-copy .eyebrow{justify-content:center}
 .about-copy h2{margin:8px 0 0;font-size:clamp(18px,2.8vw,32px);font-weight:600;line-height:1.15;letter-spacing:-.03em;white-space:nowrap}
 .nearby-section .about-copy>p{max-width:760px;margin:12px auto 0}
-.hotel-about-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(28px,6vw,80px)}
-.hotel-about-section .about-image{height:clamp(280px,36vw,430px)}
-.hotel-about-section .about-copy{max-width:620px;margin:0;text-align:left}
-.hotel-about-section .about-copy h2{margin:12px 0 18px;font-size:clamp(30px,3.8vw,44px);line-height:1.12;letter-spacing:-.035em;white-space:normal}
-.hotel-about-section .about-copy>p{max-width:560px;margin:0;color:rgba(255,255,255,.82);font-size:13px;line-height:1.85}
+.hotel-about-section{padding:86px 0}
+.hotel-about-grid{max-width:1080px;grid-template-columns:minmax(0,.98fr) minmax(0,1.02fr);gap:clamp(22px,3.5vw,46px)}
+.hotel-about-section .about-image{height:clamp(260px,32vw,380px)}
+.hotel-about-section .about-copy{max-width:560px;margin:0;text-align:left}
+.hotel-about-section .about-copy h2{margin:10px 0 14px;font-size:clamp(28px,3.3vw,40px);line-height:1.12;letter-spacing:-.035em;white-space:normal}
+.hotel-about-section .about-copy>p{max-width:520px;margin:0;color:rgba(255,255,255,.82);font-size:12px;line-height:1.8}
 .nearby-selector{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
 .nearby-category-button{display:flex;min-width:0;min-height:132px;flex-direction:column;align-items:center;justify-content:center;gap:11px;padding:15px 10px;border:1px solid rgba(255,255,255,.16);border-radius:18px;background:rgba(255,255,255,.06);color:#fff;text-align:center;cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .22s ease,border-color .22s ease,background .22s ease}
 .nearby-category-button:hover,.nearby-category-button:focus-visible,.nearby-category-button[aria-expanded="true"]{transform:translateY(-2px);border-color:rgba(213,227,38,.55);background:rgba(255,255,255,.11);outline:none}
@@ -581,7 +580,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand-blue);box-shado
 @media(max-width:650px){.nav-toggle{display:inline-flex}}
 /* Motion system */
 .hero-content{animation:heroReveal .85s cubic-bezier(.2,.75,.25,1) both}
-.hero-bg img{animation:heroScale 14s ease-out both}
 .booking-panel.glass-light{animation:bookingReveal .7s .25s cubic-bezier(.2,.75,.25,1) both}
 
 .motion-reveal{
@@ -603,6 +601,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand-blue);box-shado
 }
 .promo-card:active,.service-card:active,.facility-card:active{transform:scale(.985)}
 .promo-card{transition:transform .28s ease,box-shadow .28s ease}
+.hotel-about-section .about-architect-credit{top:auto;right:16px;bottom:16px;left:auto;width:min(230px,calc(100% - 32px));padding:14px;transform:none;border-radius:16px}
+@media(max-width:650px){.hotel-about-section .about-architect-credit{right:12px;bottom:12px;width:min(210px,calc(100% - 24px));padding:12px}}
 .promo-card:hover{transform:translateY(-7px)}
 .promo-card.is-tilting,.service-card.is-tilting{transform:perspective(900px) rotateX(var(--card-tilt-x,0deg)) rotateY(var(--card-tilt-y,0deg)) translateY(-4px);transition:transform .08s ease-out}
 .promo-card:hover .round-arrow{animation:arrowBounce .8s ease-in-out infinite alternate}
@@ -687,7 +687,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand-blue);box-shado
   from{opacity:0;transform:translateY(28px)}
   to{opacity:1;transform:translateY(0)}
 }
-@keyframes heroScale{from{transform:scale(1.04)}to{transform:scale(1.12)}}
 @keyframes languageMenuIn{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes bookingReveal{
   from{opacity:0;transform:translateY(18px)}
@@ -716,7 +715,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand-blue);box-shado
 }
 
 @media(max-width:650px){
-  .hero-bg img{animation-duration:12s}
   .motion-reveal{transform:translate3d(0,20px,0)}
   .motion-reveal.motion-from-left{transform:translate3d(-24px,0,0)}
   .motion-reveal.motion-from-right{transform:translate3d(24px,0,0)}
@@ -726,7 +724,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand-blue);box-shado
 
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .hero-bg{inset:0;transform:scale(1.02);will-change:auto}
+  .hero-bg{inset:0;transform:none;will-change:auto}
   *,*::before,*::after{
     animation-duration:.01ms !important;
     animation-iteration-count:1 !important;
