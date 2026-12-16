@@ -6,6 +6,11 @@ require_once dirname(__DIR__) . '/includes/admin-permissions.php';
 require_once dirname(__DIR__) . '/includes/room-booking.php';
 require_once dirname(__DIR__) . '/includes/room-booking-email.php';
 maxone_admin_require_permission($pdo, 'room_bookings.view');
+if (!defined('HB_APP')) {
+    define('HB_APP', true);
+}
+require_once dirname(__DIR__) . '/includes/payment-config-loader.php';
+$bookingPaymentConfig = maxone_load_payment_config(dirname(__DIR__));
 
 $bookingStatusLabels = [
     'pending' => 'Menunggu pembayaran',
