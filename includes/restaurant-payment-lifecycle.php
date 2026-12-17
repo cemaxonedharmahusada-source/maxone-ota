@@ -136,10 +136,10 @@ function maxone_restaurant_checkout_payload_hash(
     array $items,
     string $promoCode
 ): string {
-    $hasSecondaryVariant = false;
+    $hasExplicitVariant = false;
     foreach ($items as $item) {
-        if (($item['variant'] ?? 'primary') === 'secondary') {
-            $hasSecondaryVariant = true;
+        if (($item['variant'] ?? 'primary') !== 'primary') {
+            $hasExplicitVariant = true;
             break;
         }
     }
@@ -150,7 +150,7 @@ function maxone_restaurant_checkout_payload_hash(
         }
         return strcmp((string)($left['variant'] ?? 'primary'), (string)($right['variant'] ?? 'primary'));
     });
-    if (!$hasSecondaryVariant) {
+    if (!$hasExplicitVariant) {
         $items = array_map(static fn(array $item): array => [
             'id' => (int)$item['id'],
             'quantity' => (int)$item['quantity'],

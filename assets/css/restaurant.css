@@ -59,6 +59,9 @@ a{color:inherit;text-decoration:none}
 .restaurant-category-tabs button,.restaurant-view-switch button{min-height:33px;padding:7px 11px;border:0;border-radius:9px;background:transparent;color:#73837f;font-size:9px;font-weight:600;cursor:pointer}
 .restaurant-category-tabs button[aria-pressed=true],.restaurant-view-switch button[aria-pressed=true]{background:rgba(255,255,255,.9);box-shadow:0 3px 10px rgba(42,82,74,.08);color:var(--restaurant-teal)}
 .restaurant-view-switch button{min-width:33px;padding:6px;font-size:15px}
+.restaurant-menu-subgroups{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}
+.restaurant-menu-subgroups button{min-height:32px;padding:7px 12px;border:1px solid var(--restaurant-line);border-radius:999px;background:rgba(255,255,255,.72);color:var(--restaurant-muted);font-size:9px;font-weight:700;cursor:pointer}
+.restaurant-menu-subgroups button[aria-pressed=true]{border-color:var(--restaurant-teal);background:var(--restaurant-teal);color:#fff}
 .restaurant-menu-result-count{min-height:15px;margin:0 0 12px;color:var(--restaurant-muted);font-size:9px}
 .restaurant-menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .restaurant-menu-card{min-width:0;overflow:hidden;border:1px solid rgba(255,255,255,.84);border-radius:20px;background:rgba(255,255,255,.72);box-shadow:var(--restaurant-shadow);backdrop-filter:blur(16px);transition:transform .2s ease,box-shadow .2s ease}
@@ -1204,6 +1207,18 @@ body.restaurant-page{
 
 .restaurant-page[data-theme=dark] .restaurant-menu-price-copy strong {
   color: #e9f1ff;
+}
+
+.restaurant-page[data-theme=dark] .restaurant-menu-subgroups button {
+  border-color: rgba(156,192,255,.18);
+  background: rgba(255,255,255,.05);
+  color: #b7c8df;
+}
+
+.restaurant-page[data-theme=dark] .restaurant-menu-subgroups button[aria-pressed=true] {
+  border-color: #2978ff;
+  background: #2978ff;
+  color: #fff;
 }
 
 .restaurant-page[data-theme=dark] .restaurant-feature-variant select {

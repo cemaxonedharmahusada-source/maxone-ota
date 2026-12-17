@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/room-booking.php';
+require_once __DIR__ . '/restaurant-menu.php';
 
 class RestaurantPromoUnavailableException extends RuntimeException
 {
@@ -34,17 +35,22 @@ function maxone_restaurant_normalize_requested_items(array $requestedItems): arr
             $itemId = $item['id'];
             $variant = $item['variant'];
             $quantity = $item['quantity'];
+            $legacyVariant = is_string($variant) && in_array($variant, ['primary', 'secondary'], true);
+            $variantId = is_string($variant) || is_int($variant)
+                ? filter_var($variant, FILTER_VALIDATE_INT, [
+                    'options' => ['min_range' => 1, 'max_range' => 4294967295],
+                ])
+                : false;
             if ((!is_int($itemId) && (!is_string($itemId) || !ctype_digit($itemId)))
                 || (int)$itemId < 1
-                || !is_string($variant)
-                || !in_array($variant, ['primary', 'secondary'], true)
+                || (!$legacyVariant && $variantId === false)
                 || filter_var($quantity, FILTER_VALIDATE_INT) === false
                 || (int)$quantity < 1 || (int)$quantity > 99) {
                 throw new InvalidArgumentException('Pilihan menu tidak valid.');
             }
             $normalized = [
                 'id' => (int)$itemId,
-                'variant' => $variant,
+                'variant' => $legacyVariant ? $variant : (string)(int)$variantId,
                 'quantity' => (int)$quantity,
             ];
             $key = $normalized['id'] . ':' . $variant;
@@ -82,7 +88,7 @@ function maxone_restaurant_order_quote(PDO $pdo, array $requestedItems): array
     $menuIds = array_values(array_unique(array_column($normalizedItems, 'id')));
     $placeholders = implode(',', array_fill(0, count($menuIds), '?'));
     $menuQuery = $pdo->prepare(
-        "SELECT id, name, price, price_label, price_2, price_2_label
+        "SELECT id, name
          FROM restaurant_menu_items
          WHERE is_available=1 AND id IN ($placeholders)"
     );
@@ -96,19 +102,49 @@ function maxone_restaurant_order_quote(PDO $pdo, array $requestedItems): array
     foreach ($menuRows as $menuRow) {
         $menusById[(int)$menuRow['id']] = $menuRow;
     }
+    $variantQuery = $pdo->prepare(
+        "SELECT id, menu_item_id, label, price
+         FROM restaurant_menu_item_variants
+         WHERE menu_item_id IN ($placeholders)
+         ORDER BY menu_item_id, sort_order, id"
+    );
+    $variantQuery->execute($menuIds);
+    $variantsByMenuId = [];
+    foreach ($variantQuery->fetchAll(PDO::FETCH_ASSOC) as $variantRow) {
+        $variantsByMenuId[(int)$variantRow['menu_item_id']][] = $variantRow;
+    }
     $subtotal = 0;
     $lineItems = [];
+    $seenVariants = [];
     foreach ($normalizedItems as $requestedItem) {
         $item = $menusById[$requestedItem['id']];
-        $isSecondary = $requestedItem['variant'] === 'secondary';
-        $priceLabel = $isSecondary ? $item['price_2_label'] : $item['price_label'];
-        $rawPrice = $isSecondary ? $item['price_2'] : $item['price'];
-        if (!is_string($priceLabel) || trim($priceLabel) === ''
-            || $rawPrice === null || filter_var($rawPrice, FILTER_VALIDATE_INT) === false) {
+        $itemVariants = $variantsByMenuId[$requestedItem['id']] ?? [];
+        if ($requestedItem['variant'] === 'primary') {
+            $selectedVariant = $itemVariants[0] ?? null;
+        } elseif ($requestedItem['variant'] === 'secondary') {
+            $selectedVariant = $itemVariants[1] ?? null;
+        } else {
+            $selectedVariant = null;
+            foreach ($itemVariants as $itemVariant) {
+                if ((string)$itemVariant['id'] === $requestedItem['variant']) {
+                    $selectedVariant = $itemVariant;
+                    break;
+                }
+            }
+        }
+        if (!is_array($selectedVariant)
+            || !is_string($selectedVariant['label'])
+            || trim($selectedVariant['label']) === ''
+            || filter_var($selectedVariant['price'], FILTER_VALIDATE_INT) === false) {
             throw new InvalidArgumentException('Varian harga yang dipilih sudah tidak tersedia.');
         }
+        $variantKey = $requestedItem['id'] . ':' . $selectedVariant['id'];
+        if (isset($seenVariants[$variantKey])) {
+            throw new InvalidArgumentException('Pilihan menu duplikat.');
+        }
+        $seenVariants[$variantKey] = true;
         $quantity = $requestedItem['quantity'];
-        $unitPrice = (int)$rawPrice;
+        $unitPrice = (int)$selectedVariant['price'];
         if ($unitPrice < 1 || $unitPrice > 999999999999 || $quantity > intdiv(PHP_INT_MAX, $unitPrice)) {
             throw new InvalidArgumentException('Harga menu tidak valid.');
         }
@@ -117,10 +153,10 @@ function maxone_restaurant_order_quote(PDO $pdo, array $requestedItems): array
             throw new InvalidArgumentException('Total pesanan melebihi batas pembayaran.');
         }
         $subtotal += $lineTotal;
-        $suffix = ' (' . $priceLabel . ')';
+        $suffix = ' (' . $selectedVariant['label'] . ')';
         $displayName = mb_substr((string)$item['name'], 0, max(0, 150 - mb_strlen($suffix))) . $suffix;
         $lineItems[] = [
-            'id' => (string)$item['id'] . ($isSecondary ? '-2' : '-1'),
+            'id' => (string)$item['id'] . '-' . (string)$selectedVariant['id'],
             'name' => $displayName,
             'price' => $unitPrice,
             'quantity' => $quantity,

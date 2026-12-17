@@ -1,5 +1,6 @@
 const menuGrid=document.getElementById('restaurantMenuGrid');
 const menuCards=[...document.querySelectorAll('[data-menu-card]')];
+const menuSubgroupButtons=[...document.querySelectorAll('.restaurant-menu-subgroups [data-menu-subgroup]')];
 const menuSearch=document.getElementById('menuSearch');
 const menuSearchSubmit=document.getElementById('menuSearchSubmit');
 const menuResultCount=document.getElementById('menuResultCount');
@@ -55,6 +56,7 @@ themeToggle?.addEventListener('click',()=>{
 });
 let activePromo=null;
 let activeCategory='all';
+let activeSubgroup='all';
 let checkoutInProgress=false;
 let promoRequestInProgress=false;
 let checkoutPayloadSignature=null;
@@ -197,8 +199,9 @@ const filterMenu=()=>{
   let visible=0;
   menuCards.forEach(card=>{
     const categoryMatches=activeCategory==='all'||card.dataset.category===activeCategory;
+    const subgroupMatches=activeSubgroup==='all'||card.dataset.menuSubgroup===activeSubgroup;
     const searchMatches=query===''||(card.dataset.menuName||'').toLocaleLowerCase().includes(query);
-    card.hidden=!(categoryMatches&&searchMatches);
+    card.hidden=!(categoryMatches&&subgroupMatches&&searchMatches);
     if(!card.hidden)visible+=1;
   });
   if(menuResultCount)menuResultCount.textContent=`${visible} menu`;
@@ -208,7 +211,24 @@ const filterMenu=()=>{
 document.querySelectorAll('[data-menu-category]').forEach(button=>{
   button.addEventListener('click',()=>{
     activeCategory=button.dataset.menuCategory;
+    activeSubgroup='all';
     document.querySelectorAll('[data-menu-category]').forEach(option=>{
+      option.setAttribute('aria-pressed',String(option===button));
+    });
+    menuSubgroupButtons.forEach(option=>{
+      option.setAttribute('aria-pressed',String(option.dataset.menuSubgroup==='all'));
+    });
+    filterMenu();
+  });
+});
+menuSubgroupButtons.forEach(button=>{
+  button.addEventListener('click',()=>{
+    activeSubgroup=button.dataset.menuSubgroup||'all';
+    activeCategory=button.dataset.menuSubgroupCategory||'all';
+    document.querySelectorAll('[data-menu-category]').forEach(option=>{
+      option.setAttribute('aria-pressed',String(option.dataset.menuCategory===activeCategory));
+    });
+    menuSubgroupButtons.forEach(option=>{
       option.setAttribute('aria-pressed',String(option===button));
     });
     filterMenu();

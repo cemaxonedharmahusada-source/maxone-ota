@@ -15,11 +15,37 @@ if (!is_array($settings)) {
     throw new RuntimeException('Informasi restoran belum tersedia.');
 }
 $menuItems = $pdo->query(
-    'SELECT id, category, name, description, image, price, price_label, price_2_label, price_2, is_special
-     FROM restaurant_menu_items
-     WHERE is_available=1
-     ORDER BY category, sort_order, id'
+    'SELECT menu.id, menu.category, menu.subgroup_id, subgroup.name AS subgroup_name,
+            menu.name, menu.description, menu.image, menu.is_special
+     FROM restaurant_menu_items menu
+     JOIN restaurant_menu_subgroups subgroup ON subgroup.id=menu.subgroup_id
+     WHERE menu.is_available=1
+     ORDER BY menu.category, subgroup.sort_order, subgroup.id, menu.sort_order, menu.id'
 )->fetchAll(PDO::FETCH_ASSOC);
+$menuVariantsByItemId = [];
+$menuSubgroupsById = [];
+foreach ($menuItems as $menuItem) {
+    $menuSubgroupsById[(int)$menuItem['subgroup_id']] = [
+        'id' => (int)$menuItem['subgroup_id'],
+        'category' => (string)$menuItem['category'],
+        'name' => (string)$menuItem['subgroup_name'],
+    ];
+}
+$menuVariantQuery = $pdo->query(
+    'SELECT variant.id, variant.menu_item_id, variant.label, variant.price
+     FROM restaurant_menu_item_variants variant
+     JOIN restaurant_menu_items menu ON menu.id=variant.menu_item_id
+     WHERE menu.is_available=1
+     ORDER BY variant.menu_item_id, variant.sort_order, variant.id'
+);
+foreach ($menuVariantQuery->fetchAll(PDO::FETCH_ASSOC) as $menuVariant) {
+    $menuVariantsByItemId[(int)$menuVariant['menu_item_id']][] = $menuVariant;
+}
+foreach ($menuItems as &$menuItem) {
+    $menuItem['variants'] = $menuVariantsByItemId[(int)$menuItem['id']] ?? [];
+}
+unset($menuItem);
+$menuSubgroups = array_values($menuSubgroupsById);
 $specialMenuItems = array_values(array_filter(
     $menuItems,
     static fn(array $item): bool => (int)$item['is_special'] === 1
@@ -171,16 +197,18 @@ $csrfToken = csrf();
               <div class="restaurant-feature-details">
                 <span><?=$item['category'] === 'beverage' ? 'BEVERAGE' : 'FOOD'?></span>
                 <h3><?=h($item['name'])?></h3>
-                <?php if ($item['price_2'] !== null && $item['price_2_label'] !== null): ?>
+                <?php if (count($item['variants']) > 1): ?>
                   <label class="restaurant-feature-variant">
                     <span class="sr-only">Pilih varian <?=h($item['name'])?></span>
                     <select data-special-variant aria-label="Pilih varian <?=h($item['name'])?>">
-                      <option value="primary"><?=h($item['price_label'])?> · Rp <?=number_format((int)$item['price'],0,',','.')?></option>
-                      <option value="secondary"><?=h($item['price_2_label'])?> · Rp <?=number_format((int)$item['price_2'],0,',','.')?></option>
+                      <?php foreach($item['variants'] as $variant):?>
+                        <option value="<?=h($variant['id'])?>"><?=h($variant['label'])?> · Rp <?=number_format((int)$variant['price'],0,',','.')?></option>
+                      <?php endforeach;?>
                     </select>
                   </label>
                 <?php else: ?>
-                  <strong><?=h($item['price_label'])?> · Rp <?=number_format((int)$item['price'],0,',','.')?></strong>
+                  <?php $specialVariant=$item['variants'][0]??['label'=>'','price'=>0];?>
+                  <strong><?=h($specialVariant['label'])?> · Rp <?=number_format((int)$specialVariant['price'],0,',','.')?></strong>
                 <?php endif; ?>
                 <button type="button" data-special-add="<?=h($item['id'])?>" aria-label="Tambah <?=h($item['name'])?> ke keranjang">Tambah ke keranjang</button>
               </div>
@@ -218,9 +246,17 @@ $csrfToken = csrf();
         <a class="restaurant-menu-pdf-link" href="<?=h($menuPdfUrl)?>" target="_blank" rel="noopener">Lihat menu lengkap (PDF) ↗</a>
       <?php endif; ?>
       <p class="restaurant-menu-result-count" id="menuResultCount" aria-live="polite"></p>
+      <?php if($menuSubgroups!==[]):?>
+      <div class="restaurant-menu-subgroups" role="group" aria-label="Subgroup menu">
+        <button type="button" data-menu-subgroup="all" aria-pressed="true">SEMUA MENU</button>
+        <?php foreach($menuSubgroups as $subgroup):?>
+          <button type="button" data-menu-subgroup="<?=(int)$subgroup['id']?>" data-menu-subgroup-category="<?=h($subgroup['category'])?>" aria-pressed="false"><?=h($subgroup['name'])?></button>
+        <?php endforeach;?>
+      </div>
+      <?php endif;?>
       <div class="restaurant-menu-grid" id="restaurantMenuGrid">
         <?php foreach ($menuItems as $item): ?>
-          <article class="restaurant-menu-card" data-menu-card data-category="<?=h($item['category'])?>" data-menu-name="<?=h(mb_strtolower($item['name']))?>">
+          <article class="restaurant-menu-card" data-menu-card data-category="<?=h($item['category'])?>" data-menu-subgroup="<?=(int)$item['subgroup_id']?>" data-menu-name="<?=h(mb_strtolower($item['name']))?>">
             <div class="restaurant-menu-photo">
               <?php if (trim((string)$item['image']) !== ''): ?>
                 <?php $menuImage = preg_match('~^https?://~i', (string)$item['image']) ? $item['image'] : (string)$item['image']; ?>
@@ -240,42 +276,25 @@ $csrfToken = csrf();
               <h3><?=h($item['name'])?></h3>
               <p><?=h($item['description'] ?: 'Hidangan pilihan dari MAXONE Restaurant.')?></p>
               <div class="restaurant-menu-prices">
+                <?php foreach($item['variants'] as $variant):?>
                 <div class="restaurant-menu-price-option">
                   <div class="restaurant-menu-price-copy">
-                    <span><?=h($item['price_label'])?></span>
-                    <strong>Rp <?=number_format((int)$item['price'],0,',','.')?></strong>
+                    <span><?=h($variant['label'])?></span>
+                    <strong>Rp <?=number_format((int)$variant['price'],0,',','.')?></strong>
                   </div>
                   <label class="restaurant-quantity-control">
-                    <span class="sr-only">Jumlah <?=h($item['name'])?> (<?=h($item['price_label'])?>)</span>
-                    <button type="button" data-quantity-step="-1" aria-label="Kurangi <?=h($item['name'])?> (<?=h($item['price_label'])?>)">−</button>
+                    <span class="sr-only">Jumlah <?=h($item['name'])?> (<?=h($variant['label'])?>)</span>
+                    <button type="button" data-quantity-step="-1" aria-label="Kurangi <?=h($item['name'])?> (<?=h($variant['label'])?>)">−</button>
                     <input type="number" min="0" max="99" value="0" inputmode="numeric"
                       data-food-item-id="<?=h($item['id'])?>"
-                      data-food-item-variant="primary"
-                      data-food-item-price="<?=h($item['price'])?>"
-                      data-food-item-price-label="<?=h($item['price_label'])?>"
+                      data-food-item-variant="<?=h($variant['id'])?>"
+                      data-food-item-price="<?=h($variant['price'])?>"
+                      data-food-item-price-label="<?=h($variant['label'])?>"
                       data-food-item-name="<?=h($item['name'])?>">
-                    <button type="button" data-quantity-step="1" aria-label="Tambah <?=h($item['name'])?> (<?=h($item['price_label'])?>)">+</button>
+                    <button type="button" data-quantity-step="1" aria-label="Tambah <?=h($item['name'])?> (<?=h($variant['label'])?>)">+</button>
                   </label>
                 </div>
-                <?php if ($item['price_2'] !== null && $item['price_2_label'] !== null): ?>
-                  <div class="restaurant-menu-price-option">
-                    <div class="restaurant-menu-price-copy">
-                      <span><?=h($item['price_2_label'])?></span>
-                      <strong>Rp <?=number_format((int)$item['price_2'],0,',','.')?></strong>
-                    </div>
-                    <label class="restaurant-quantity-control">
-                      <span class="sr-only">Jumlah <?=h($item['name'])?> (<?=h($item['price_2_label'])?>)</span>
-                      <button type="button" data-quantity-step="-1" aria-label="Kurangi <?=h($item['name'])?> (<?=h($item['price_2_label'])?>)">−</button>
-                      <input type="number" min="0" max="99" value="0" inputmode="numeric"
-                        data-food-item-id="<?=h($item['id'])?>"
-                        data-food-item-variant="secondary"
-                        data-food-item-price="<?=h($item['price_2'])?>"
-                        data-food-item-price-label="<?=h($item['price_2_label'])?>"
-                        data-food-item-name="<?=h($item['name'])?>">
-                      <button type="button" data-quantity-step="1" aria-label="Tambah <?=h($item['name'])?> (<?=h($item['price_2_label'])?>)">+</button>
-                    </label>
-                  </div>
-                <?php endif; ?>
+                <?php endforeach;?>
               </div>
             </div>
           </article>

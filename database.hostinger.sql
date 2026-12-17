@@ -191,7 +191,55 @@ CREATE TABLE promo_banners (
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_promo_banners_active_order (is_active, sort_order, id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-CREATE TABLE restaurant_menu_items(id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, category ENUM('food','beverage') NOT NULL DEFAULT 'food', name VARCHAR(150) NOT NULL, description VARCHAR(500), image VARCHAR(255), price INT UNSIGNED NOT NULL, price_label VARCHAR(50) NOT NULL DEFAULT 'Reguler', price_2_label VARCHAR(50) NULL, price_2 INT UNSIGNED NULL, is_available TINYINT(1) NOT NULL DEFAULT 1, is_special TINYINT(1) NOT NULL DEFAULT 0, sort_order INT NOT NULL DEFAULT 0, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, INDEX idx_restaurant_menu_category_available(category,is_available,sort_order), INDEX idx_restaurant_menu_special_available(is_available,is_special,sort_order,id));
+CREATE TABLE restaurant_menu_subgroups (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  category ENUM('food','beverage') NOT NULL,
+  name VARCHAR(100) NOT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_restaurant_menu_subgroups_category_name(category,name),
+  INDEX idx_restaurant_menu_subgroups_category_order(category,sort_order,id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO restaurant_menu_subgroups(category,name,sort_order) VALUES
+  ('food','Seikatsu',0),
+  ('food','Middle East',10),
+  ('food','Makanan Lainnya',100),
+  ('beverage','Coffee',0),
+  ('beverage','Non Coffee',10),
+  ('beverage','Minuman Lainnya',100);
+CREATE TABLE restaurant_menu_items (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  category ENUM('food','beverage') NOT NULL DEFAULT 'food',
+  subgroup_id INT UNSIGNED NOT NULL,
+  name VARCHAR(150) NOT NULL,
+  description VARCHAR(500),
+  image VARCHAR(255),
+  price INT UNSIGNED NOT NULL,
+  price_label VARCHAR(50) NOT NULL DEFAULT 'Reguler',
+  price_2_label VARCHAR(50) NULL,
+  price_2 INT UNSIGNED NULL,
+  is_available TINYINT(1) NOT NULL DEFAULT 1,
+  is_special TINYINT(1) NOT NULL DEFAULT 0,
+  sort_order INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_restaurant_menu_category_available(category,is_available,sort_order),
+  INDEX idx_restaurant_menu_subgroup_available(subgroup_id,is_available,sort_order,id),
+  INDEX idx_restaurant_menu_special_available(is_available,is_special,sort_order,id),
+  CONSTRAINT fk_restaurant_menu_items_subgroup FOREIGN KEY(subgroup_id) REFERENCES restaurant_menu_subgroups(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE restaurant_menu_item_variants (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  menu_item_id INT UNSIGNED NOT NULL,
+  label VARCHAR(50) NOT NULL,
+  price INT UNSIGNED NOT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_restaurant_menu_item_variants_order(menu_item_id,sort_order,id),
+  CONSTRAINT fk_restaurant_menu_item_variants_menu FOREIGN KEY(menu_item_id) REFERENCES restaurant_menu_items(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE TABLE promo_codes (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   code VARCHAR(32) NOT NULL,

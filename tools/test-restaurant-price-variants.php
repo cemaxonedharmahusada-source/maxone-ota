@@ -43,6 +43,23 @@ try {
     $insert->execute([1, 'Nasi Goreng', 25000, 'Reguler', 35000, 'Jumbo']);
     $insert->execute([2, 'Es Teh', 12000, 'Gelas', null, null]);
     $insert->execute([3, str_repeat('N', 150), 20000, str_repeat('X', 50), null, null]);
+    $pdo->exec(
+        'CREATE TABLE restaurant_menu_item_variants (
+            id INTEGER PRIMARY KEY,
+            menu_item_id INTEGER NOT NULL,
+            label TEXT NOT NULL,
+            price INTEGER NOT NULL,
+            sort_order INTEGER NOT NULL
+        )'
+    );
+    $insertVariant = $pdo->prepare(
+        'INSERT INTO restaurant_menu_item_variants (id,menu_item_id,label,price,sort_order) VALUES (?,?,?,?,?)'
+    );
+    $insertVariant->execute([11, 1, 'Reguler', 25000, 0]);
+    $insertVariant->execute([12, 1, 'Jumbo', 35000, 1]);
+    $insertVariant->execute([13, 1, 'Porsi Besar', 45000, 2]);
+    $insertVariant->execute([21, 2, 'Gelas', 12000, 0]);
+    $insertVariant->execute([31, 3, str_repeat('X', 50), 20000, 0]);
 
     $quote = maxone_restaurant_order_quote($pdo, [
         ['id' => 1, 'variant' => 'primary', 'quantity' => 2],
@@ -51,12 +68,43 @@ try {
     restaurant_price_variant_assert($quote['subtotal'] === 85000, 'Primary and secondary menu prices must both contribute to subtotal.');
     restaurant_price_variant_assert(count($quote['line_items']) === 2, 'Each selected menu variant must create a separate order line.');
     restaurant_price_variant_assert(
-        $quote['line_items'][0]['name'] === 'Nasi Goreng (Reguler)'
+        $quote['line_items'][0]['id'] === '1-11'
+            && $quote['line_items'][0]['name'] === 'Nasi Goreng (Reguler)'
             && $quote['line_items'][0]['price'] === 25000
             && $quote['line_items'][0]['quantity'] === 2
+            && $quote['line_items'][1]['id'] === '1-12'
             && $quote['line_items'][1]['name'] === 'Nasi Goreng (Jumbo)'
             && $quote['line_items'][1]['price'] === 35000,
         'Order lines must include each selected variant label and its database price.'
+    );
+    $unlimitedVariantQuote = maxone_restaurant_order_quote($pdo, [
+        ['id' => 1, 'variant' => '11', 'quantity' => 1],
+        ['id' => 1, 'variant' => '12', 'quantity' => 1],
+        ['id' => 1, 'variant' => '13', 'quantity' => 1],
+    ]);
+    restaurant_price_variant_assert(
+        $unlimitedVariantQuote['subtotal'] === 105000
+            && count($unlimitedVariantQuote['line_items']) === 3
+            && $unlimitedVariantQuote['line_items'][2]['name'] === 'Nasi Goreng (Porsi Besar)',
+        'Three or more configured variants must all be selectable and priced from the database.'
+    );
+    $regularVariantHash = maxone_restaurant_checkout_payload_hash(
+        'guest',
+        'room',
+        '',
+        [['id' => 1, 'variant' => '11', 'quantity' => 1]],
+        ''
+    );
+    $largeVariantHash = maxone_restaurant_checkout_payload_hash(
+        'guest',
+        'room',
+        '',
+        [['id' => 1, 'variant' => '13', 'quantity' => 1]],
+        ''
+    );
+    restaurant_price_variant_assert(
+        $regularVariantHash !== $largeVariantHash,
+        'Checkout idempotency must distinguish different explicitly selected variants.'
     );
 
     $legacyQuote = maxone_restaurant_order_quote($pdo, [2 => 3]);
@@ -109,6 +157,36 @@ try {
             ['id' => 1, 'variant' => 'primary', 'quantity' => 1, 'price' => 1],
         ]),
         'Client-supplied prices must be rejected.'
+    );
+    restaurant_price_variant_assert_invalid(
+        static fn() => maxone_restaurant_order_quote($pdo, [
+            ['id' => 1, 'variant' => '999', 'quantity' => 1],
+        ]),
+        'A variant ID that does not belong to the menu must be rejected.'
+    );
+    restaurant_price_variant_assert_invalid(
+        static fn() => maxone_restaurant_normalize_menu_variants(['Reguler', 'reguler'], ['10000', '12000']),
+        'Duplicate variant labels must be rejected.'
+    );
+    $normalizedVariants = maxone_restaurant_normalize_menu_variants(
+        ['Reguler', 'Jumbo', 'Porsi Besar'],
+        ['25000', '35000', '45000']
+    );
+    restaurant_price_variant_assert(
+        count($normalizedVariants) === 3 && $normalizedVariants[2]['sort_order'] === 2,
+        'The admin variant validator must accept an arbitrary list of valid variants.'
+    );
+    $pdo->exec(
+        'CREATE TABLE restaurant_menu_subgroups (
+            id INTEGER PRIMARY KEY,
+            category TEXT NOT NULL
+        )'
+    );
+    $pdo->exec("INSERT INTO restaurant_menu_subgroups(id,category) VALUES (1,'food'),(2,'beverage')");
+    maxone_restaurant_validate_menu_subgroup($pdo, 1, 'food');
+    restaurant_price_variant_assert_invalid(
+        static fn() => maxone_restaurant_validate_menu_subgroup($pdo, 2, 'food'),
+        'Menu must not be assigned to a subgroup from the other top-level category.'
     );
 
     echo "Restaurant price variant checks passed.\n";

@@ -1,6 +1,7 @@
 <?php
 require '../config.php';
 require_once __DIR__ . '/../includes/admin-permissions.php';
+require_once __DIR__ . '/../includes/restaurant-menu.php';
 function admin_image_src($path){return preg_match('~^https?://~i',(string)$path)?$path:'../'.ltrim((string)$path,'/');}
 function admin_media_is_mp4($path){return preg_match('~\.mp4(?:[?#].*)?$~i',(string)$path)===1;}
 $roomAmenityOptions=[
@@ -17,25 +18,31 @@ $roomAmenityOptions=[
   'separate_ac'=>'AC terpisah',
   'flat_screen_tv'=>'TV layar datar',
 ];
-$baseFields=['promos'=>['tag','title','description','image','price_per_night','breakfast_rate','breakfast_guests','max_adults','inventory_count','is_available','dedge_room_code','dedge_rate_plan_code','sort_order'],'gallery'=>['category','title','image','sort_order'],'restaurant_menu_items'=>['category','name','description','image','price_label','price','price_2_label','price_2','is_available','is_special','sort_order'],'promo_codes'=>['code','promo_type','audience','applies_to','discount_type','discount_value','valid_from','valid_until','minimum_transaction_amount','total_quota','per_account_limit','is_active'],'promo_banners'=>['image','is_active','sort_order']];
+$baseFields=['promos'=>['tag','title','description','image','price_per_night','breakfast_rate','breakfast_guests','max_adults','inventory_count','is_available','dedge_room_code','dedge_rate_plan_code','sort_order'],'gallery'=>['category','title','image','sort_order'],'restaurant_menu_items'=>['category','subgroup_id','name','description','image','is_available','is_special','sort_order'],'promo_codes'=>['code','promo_type','audience','applies_to','discount_type','discount_value','valid_from','valid_until','minimum_transaction_amount','total_quota','per_account_limit','is_active'],'promo_banners'=>['image','is_active','sort_order']];
 $translationFields=['promos'=>['tag_en','tag_zh','title_en','title_zh','description_en','description_zh'],'gallery'=>['title_en','title_zh'],'restaurant_menu_items'=>[],'promo_codes'=>[],'promo_banners'=>[]];
 $type=$_GET['type']??'promos';if(!is_string($type)||!isset($baseFields[$type]))$type='promos';
 $typePermissionCodes=['promos'=>'room_types.manage','gallery'=>'gallery.manage','restaurant_menu_items'=>'restaurant_menu.manage','promo_codes'=>'promo_codes.manage','promo_banners'=>'promo_banners.manage'];
 maxone_admin_require_permission($pdo,$typePermissionCodes[$type]);
-$fields=array_merge($baseFields[$type],$translationFields[$type]);if($type==='promos')$fields[]='amenities_json';$listFields=$type==='restaurant_menu_items'?['category','name','description','image','price_label','price','price_2_label','price_2','is_available','is_special','sort_order']:$baseFields[$type];$msg='';
+$fields=array_merge($baseFields[$type],$translationFields[$type]);if($type==='promos')$fields[]='amenities_json';$listFields=$type==='restaurant_menu_items'?['category','subgroup_id','name','description','image','variants_summary','is_available','is_special','sort_order']:$baseFields[$type];$msg='';
 $typeLabels=['promos'=>'Tipe Kamar','gallery'=>'Galeri','restaurant_menu_items'=>'Menu Restoran','promo_codes'=>'Voucher & Kode Promo','promo_banners'=>'Banner Promo'];
 $galleryCategories=['room'=>'Kamar','restaurant'=>'Restoran','event'=>'Event','guest_service'=>'Layanan Tamu'];
 $restaurantCategories=['food'=>'Makanan','beverage'=>'Minuman'];
 $fieldLabels=$type==='promos'?['tag'=>'Kategori kamar','title'=>'Nama tipe kamar','description'=>'Deskripsi kamar','amenities_json'=>'Fasilitas kamar','image'=>'Foto kamar','price_per_night'=>'Harga Room Only per malam (Rupiah)','breakfast_rate'=>'Harga Breakfast per tamu per malam (Rupiah)','breakfast_guests'=>'Jumlah tamu Breakfast per kamar','max_adults'=>'Maksimal tamu dewasa per kamar','inventory_count'=>'Jumlah kamar (unit)','is_available'=>'Aktif untuk reservasi','dedge_room_code'=>'Kode kamar D-EDGE','dedge_rate_plan_code'=>'Kode rate plan D-EDGE','sort_order'=>'Urutan tampil']:[];
 $languageLabels=['en'=>'English','zh'=>'中文'];
 $roomTypeFormDefaults=['breakfast_rate'=>80000,'breakfast_guests'=>2,'max_adults'=>2];
+$restaurantSubgroups=[];
+$restaurantSubgroupsById=[];
+if($type==='restaurant_menu_items'){
+  $restaurantSubgroups=$pdo->query('SELECT id,category,name,sort_order FROM restaurant_menu_subgroups ORDER BY category,sort_order,name,id')->fetchAll(PDO::FETCH_ASSOC);
+  foreach($restaurantSubgroups as $subgroup)$restaurantSubgroupsById[(int)$subgroup['id']]=$subgroup;
+}
 if($type==='promos'){
   $roomBreakfastDefaultQuery=$pdo->query('SELECT breakfast_rate FROM settings WHERE id=1');
   $roomBreakfastDefault=$roomBreakfastDefaultQuery->fetchColumn();
   if($roomBreakfastDefault!==false)$roomTypeFormDefaults['breakfast_rate']=(int)$roomBreakfastDefault;
 }
 if($type==='gallery')$fieldLabels=['category'=>'Kategori foto','title'=>'Judul','image'=>'Foto','sort_order'=>'Urutan tampil'];
-if($type==='restaurant_menu_items')$fieldLabels=['category'=>'Kategori menu','name'=>'Nama menu','description'=>'Deskripsi menu','image'=>'Foto menu','price_label'=>'Nama harga utama','price'=>'Harga utama (Rupiah)','price_2_label'=>'Nama varian kedua','price_2'=>'Harga varian kedua (Rupiah)','is_available'=>'Tersedia untuk dipesan','is_special'=>'Tampilkan sebagai menu spesial (upsell)','sort_order'=>'Urutan tampil'];
+if($type==='restaurant_menu_items')$fieldLabels=['category'=>'Kategori menu','subgroup_id'=>'Subgroup menu','name'=>'Nama menu','description'=>'Deskripsi menu','image'=>'Foto menu','variants_summary'=>'Harga & varian','is_available'=>'Tersedia untuk dipesan','is_special'=>'Tampilkan sebagai menu spesial (upsell)','sort_order'=>'Urutan tampil'];
 if($type==='promo_codes')$fieldLabels=['code'=>'Kode voucher','promo_type'=>'Jenis voucher','audience'=>'Target pengguna','applies_to'=>'Berlaku untuk','discount_type'=>'Jenis diskon','discount_value'=>'Nilai diskon','valid_from'=>'Mulai berlaku','valid_until'=>'Berlaku sampai (inklusif)','minimum_transaction_amount'=>'Minimum total sebelum diskon (Rp)','total_quota'=>'Kuota klaim / penggunaan','per_account_limit'=>'Batas per akun','is_active'=>'Status voucher'];
 if($type==='promo_banners')$fieldLabels=['image'=>'Media banner','is_active'=>'Status banner','sort_order'=>'Urutan tampil'];
 $formValues=[];
@@ -119,7 +126,47 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   try{
     $pdo->beginTransaction();
     $action=$_POST['action']??'';
-    if($action==='delete'){
+    if($type==='restaurant_menu_items'&&$action==='save_subgroup'){
+      $subgroupId=filter_var($_POST['subgroup_id']??'0',FILTER_VALIDATE_INT,['options'=>['min_range'=>0,'max_range'=>4294967295]]);
+      $subgroupName=trim((string)($_POST['subgroup_name']??''));
+      $subgroupCategory=trim((string)($_POST['subgroup_category']??''));
+      $subgroupSortOrder=filter_var($_POST['subgroup_sort_order']??'0',FILTER_VALIDATE_INT,['options'=>['min_range'=>0,'max_range'=>1000000]]);
+      if($subgroupId===false||$subgroupName===''||mb_strlen($subgroupName)>100
+        ||preg_match('/[\x00-\x1F\x7F]/',$subgroupName)
+        ||!in_array($subgroupCategory,['food','beverage'],true)||$subgroupSortOrder===false){
+        throw new RuntimeException('Nama, kategori, atau urutan subgroup tidak valid.');
+      }
+      $duplicateSubgroup=$pdo->prepare('SELECT id FROM restaurant_menu_subgroups WHERE category=? AND name=? AND id<>? LIMIT 1');
+      $duplicateSubgroup->execute([$subgroupCategory,$subgroupName,$subgroupId]);
+      if($duplicateSubgroup->fetchColumn()!==false)throw new RuntimeException('Nama subgroup sudah digunakan pada kategori tersebut.');
+      if($subgroupId>0){
+        $existingSubgroup=$pdo->prepare('SELECT id,category FROM restaurant_menu_subgroups WHERE id=?');
+        $existingSubgroup->execute([$subgroupId]);
+        $existingSubgroupRow=$existingSubgroup->fetch(PDO::FETCH_ASSOC);
+        if(!is_array($existingSubgroupRow))throw new RuntimeException('Subgroup tidak ditemukan.');
+        if($existingSubgroupRow['category']!==$subgroupCategory){
+          $assignedMenuCount=$pdo->prepare('SELECT COUNT(*) FROM restaurant_menu_items WHERE subgroup_id=?');
+          $assignedMenuCount->execute([$subgroupId]);
+          if((int)$assignedMenuCount->fetchColumn()>0)throw new RuntimeException('Kategori subgroup tidak dapat diubah selama masih digunakan menu.');
+        }
+        $pdo->prepare('UPDATE restaurant_menu_subgroups SET category=?,name=?,sort_order=? WHERE id=?')
+          ->execute([$subgroupCategory,$subgroupName,$subgroupSortOrder,$subgroupId]);
+      }else{
+        $pdo->prepare('INSERT INTO restaurant_menu_subgroups(category,name,sort_order) VALUES (?,?,?)')
+          ->execute([$subgroupCategory,$subgroupName,$subgroupSortOrder]);
+      }
+      $msg='Subgroup menu berhasil disimpan.';
+    }elseif($type==='restaurant_menu_items'&&$action==='delete_subgroup'){
+      $subgroupId=filter_var($_POST['subgroup_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>4294967295]]);
+      if($subgroupId===false)throw new RuntimeException('Subgroup yang akan dihapus tidak valid.');
+      $assignedMenuCount=$pdo->prepare('SELECT COUNT(*) FROM restaurant_menu_items WHERE subgroup_id=?');
+      $assignedMenuCount->execute([$subgroupId]);
+      if((int)$assignedMenuCount->fetchColumn()>0)throw new RuntimeException('Subgroup masih digunakan menu. Pindahkan menu ke subgroup lain sebelum menghapusnya.');
+      $deleteSubgroup=$pdo->prepare('DELETE FROM restaurant_menu_subgroups WHERE id=?');
+      $deleteSubgroup->execute([$subgroupId]);
+      if($deleteSubgroup->rowCount()===0)throw new RuntimeException('Subgroup tidak ditemukan atau sudah dihapus.');
+      $msg='Subgroup menu berhasil dihapus.';
+    }elseif($action==='delete'){
       $id=(int)($_POST['id']??0);
       if($id<1)throw new RuntimeException('Data yang akan dihapus tidak valid.');
       $imagePath='';
@@ -164,36 +211,29 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         $category=trim((string)($_POST['category']??''));
         if(!array_key_exists($category,$restaurantCategories))throw new RuntimeException('Pilih kategori menu makanan atau minuman.');
         $vals['category']=$category;
+        $subgroupId=filter_var($_POST['subgroup_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>4294967295]]);
+        if($subgroupId===false)throw new RuntimeException('Pilih subgroup menu yang sudah dibuat.');
+        maxone_restaurant_validate_menu_subgroup($pdo,(int)$subgroupId,$category);
+        $vals['subgroup_id']=(int)$subgroupId;
         if(isset($_FILES['image_file'])&&$_FILES['image_file']['error']!==UPLOAD_ERR_NO_FILE
           &&($_POST['image_cropped']??'')!=='1'){
           throw new RuntimeException('Crop foto menu menjadi 1:1 sebelum menyimpan.');
         }
       }
       if($type==='restaurant_menu_items'){
-        $price=filter_var($_POST['price']??null,FILTER_VALIDATE_INT);
-        $priceLabel=trim((string)($_POST['price_label']??''));
-        $price2Label=trim((string)($_POST['price_2_label']??''));
-        $price2Input=trim((string)($_POST['price_2']??''));
-        $price2=null;
+        $variantLabels=$_POST['variant_labels']??null;
+        $variantPrices=$_POST['variant_prices']??null;
+        if(!is_array($variantLabels)||!is_array($variantPrices))throw new RuntimeException('Tambahkan minimal satu varian harga menu.');
+        $menuVariants=maxone_restaurant_normalize_menu_variants($variantLabels,$variantPrices);
         $available=filter_var($_POST['is_available']??null,FILTER_VALIDATE_INT);
         $special=filter_var($_POST['is_special']??null,FILTER_VALIDATE_INT);
-        if($price===false||$price<1||$price>2147483647
-          ||$priceLabel===''||mb_strlen($priceLabel)>50||preg_match('/[\x00-\x1F\x7F]/',$priceLabel)
-          ||!in_array($available,[0,1],true)||!in_array($special,[0,1],true)){
-          throw new RuntimeException('Nama dan harga utama, ketersediaan, atau status menu spesial tidak valid.');
+        if(!in_array($available,[0,1],true)||!in_array($special,[0,1],true)){
+          throw new RuntimeException('Ketersediaan atau status menu spesial tidak valid.');
         }
-        if($price2Input!==''||$price2Label!==''){
-          $validatedPrice2=filter_var($price2Input,FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>2147483647]]);
-          if($price2Label===''||mb_strlen($price2Label)>50||preg_match('/[\x00-\x1F\x7F]/',$price2Label)
-            ||$validatedPrice2===false||mb_strtolower($priceLabel)===mb_strtolower($price2Label)){
-            throw new RuntimeException('Varian kedua harus memiliki nama dan harga valid yang berbeda dari harga utama.');
-          }
-          $price2=$validatedPrice2;
-        }
-        $vals['price']=$price;
-        $vals['price_label']=$priceLabel;
-        $vals['price_2_label']=$price2===null?null:$price2Label;
-        $vals['price_2']=$price2;
+        $vals['price']=$menuVariants[0]['price'];
+        $vals['price_label']=$menuVariants[0]['label'];
+        $vals['price_2_label']=$menuVariants[1]['label']??null;
+        $vals['price_2']=$menuVariants[1]['price']??null;
         $vals['is_available']=$available;
         $vals['is_special']=$special;
       }
@@ -308,6 +348,13 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         $pdo->prepare("INSERT INTO `$type` ($cols) VALUES ($marks)")->execute(array_values($vals));
         $roomId=(int)$pdo->lastInsertId();
       }
+      if($type==='restaurant_menu_items'){
+        $pdo->prepare('DELETE FROM restaurant_menu_item_variants WHERE menu_item_id=?')->execute([$roomId]);
+        $insertMenuVariant=$pdo->prepare('INSERT INTO restaurant_menu_item_variants(menu_item_id,label,price,sort_order) VALUES (?,?,?,?)');
+        foreach($menuVariants as $menuVariant){
+          $insertMenuVariant->execute([$roomId,$menuVariant['label'],$menuVariant['price'],$menuVariant['sort_order']]);
+        }
+      }
       if($type==='promos'){
         if($id){
           $removeImageIds=$_POST['remove_room_image_ids']??[];
@@ -372,6 +419,41 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   }
 }
 $edit=null;if(isset($_GET['edit'])){$q=$pdo->prepare("SELECT * FROM `$type` WHERE id=?");$q->execute([(int)$_GET['edit']]);$edit=$q->fetch();}
+$editSubgroup=null;
+if($type==='restaurant_menu_items'&&isset($_GET['edit_subgroup'])){
+  $editSubgroupQuery=$pdo->prepare('SELECT id,category,name,sort_order FROM restaurant_menu_subgroups WHERE id=?');
+  $editSubgroupQuery->execute([(int)$_GET['edit_subgroup']]);
+  $editSubgroup=$editSubgroupQuery->fetch(PDO::FETCH_ASSOC)?:null;
+}
+$editMenuVariants=[];
+if($type==='restaurant_menu_items'&&is_array($edit)){
+  $editMenuVariantsQuery=$pdo->prepare('SELECT label,price FROM restaurant_menu_item_variants WHERE menu_item_id=? ORDER BY sort_order,id');
+  $editMenuVariantsQuery->execute([(int)$edit['id']]);
+  $editMenuVariants=$editMenuVariantsQuery->fetchAll(PDO::FETCH_ASSOC);
+  if($editMenuVariants===[]){
+    $editMenuVariants=[['label'=>(string)$edit['price_label'],'price'=>(string)$edit['price']]];
+    if($edit['price_2']!==null&&$edit['price_2_label']!==null){
+      $editMenuVariants[]=['label'=>(string)$edit['price_2_label'],'price'=>(string)$edit['price_2']];
+    }
+  }
+}
+$menuVariantRows=$editMenuVariants;
+if($type==='restaurant_menu_items'&&$_SERVER['REQUEST_METHOD']==='POST'){
+  $postedVariantLabels=$_POST['variant_labels']??null;
+  $postedVariantPrices=$_POST['variant_prices']??null;
+  if(is_array($postedVariantLabels)&&is_array($postedVariantPrices)){
+    $menuVariantRows=[];
+    foreach($postedVariantLabels as $variantIndex=>$variantLabel){
+      $menuVariantRows[]=[
+        'label'=>is_scalar($variantLabel)?(string)$variantLabel:'',
+        'price'=>is_scalar($postedVariantPrices[$variantIndex]??null)?(string)$postedVariantPrices[$variantIndex]:'',
+      ];
+    }
+  }
+}
+if($type==='restaurant_menu_items'&&$menuVariantRows===[]){
+  $menuVariantRows=[['label'=>'Reguler','price'=>'']];
+}
 $editRoomImages=[];
 if($type==='promos'&&is_array($edit)){
   $roomImagesQuery=$pdo->prepare('SELECT id,image,sort_order FROM room_images WHERE room_type_id=? ORDER BY sort_order,id');
@@ -406,10 +488,20 @@ if($type==='promos'&&$_SERVER['REQUEST_METHOD']==='POST'&&array_key_exists('room
     $msgClass='danger';
   }
 }
-$rows=$pdo->query("SELECT * FROM `$type` ORDER BY ".($type==='promo_codes'?'id DESC':'sort_order,id'))->fetchAll();
+$rows=$pdo->query("SELECT * FROM `$type` ORDER BY ".($type==='promo_codes'?'id DESC':'sort_order,id'))->fetchAll(PDO::FETCH_ASSOC);
 if($type==='restaurant_menu_items'){
+  $menuVariantsById=[];
+  $menuVariantListQuery=$pdo->query('SELECT menu_item_id,label,price FROM restaurant_menu_item_variants ORDER BY menu_item_id,sort_order,id');
+  foreach($menuVariantListQuery->fetchAll(PDO::FETCH_ASSOC) as $menuVariantRow){
+    $menuVariantsById[(int)$menuVariantRow['menu_item_id']][]=$menuVariantRow;
+  }
   foreach($rows as &$row){
-    $row['price_2']=$row['price_2']===null?'-':'Rp '.number_format((int)$row['price_2'],0,',','.');
+    $subgroup=$restaurantSubgroupsById[(int)$row['subgroup_id']]??null;
+    $row['subgroup_id']=is_array($subgroup)?$subgroup['name']:'Subgroup tidak ditemukan';
+    $row['variants_summary']=implode(' · ',array_map(
+      static fn(array $variant): string => $variant['label'].': Rp '.number_format((int)$variant['price'],0,',','.'),
+      $menuVariantsById[(int)$row['id']]??[]
+    ));
   }
   unset($row);
 }
@@ -491,6 +583,65 @@ include __DIR__ . '/layout-header.php';
 <section class="content-header"><div class="admin-page-heading"><div><span class="admin-kicker">KONTEN WEBSITE</span><h1>Kelola <?=h($typeLabels[$type])?></h1><p><?=count($rows)?> item tersimpan. Perubahan akan tampil pada website.</p></div><a class="btn btn-primary" href="#contentForm"><i class="fas fa-plus mr-2"></i><?=$edit?'Edit item':'Tambah item'?></a></div></section><section class="content">
 <?php endif;?>
 <?php if($msg):?><div class="alert alert-<?=h($msgClass)?>" role="<?=$msgClass==='danger'?'alert':'status'?>" aria-live="<?=$msgClass==='danger'?'assertive':'polite'?>"><?=h($msg)?></div><?php endif;?>
+<?php if($type==='restaurant_menu_items'):?>
+<section class="card admin-table-card admin-menu-subgroup-card" id="subgroupForm">
+  <div class="card-header">
+    <h3 class="card-title">Subgroup menu restoran</h3>
+    <span class="text-muted">Buat kelompok seperti Seikatsu, Coffee, Non Coffee, atau Middle East.</span>
+  </div>
+  <div class="card-body">
+    <form method="post" class="admin-menu-subgroup-form">
+      <input type="hidden" name="csrf" value="<?=h(csrf())?>">
+      <input type="hidden" name="action" value="save_subgroup">
+      <input type="hidden" name="subgroup_id" value="<?=h($editSubgroup['id']??'0')?>">
+      <div class="form-group">
+        <label for="subgroupCategory">Kategori</label>
+        <?php $selectedSubgroupCategory=$formValues['subgroup_category']??$editSubgroup['category']??'food';?>
+        <select class="form-control" id="subgroupCategory" name="subgroup_category" required>
+          <option value="food" <?=$selectedSubgroupCategory==='food'?'selected':''?>>Makanan</option>
+          <option value="beverage" <?=$selectedSubgroupCategory==='beverage'?'selected':''?>>Minuman</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="subgroupName">Nama subgroup</label>
+        <input class="form-control" id="subgroupName" name="subgroup_name" maxlength="100" value="<?=h($formValues['subgroup_name']??$editSubgroup['name']??'')?>" placeholder="Contoh: Seikatsu, Coffee, Non Coffee" required>
+      </div>
+      <div class="form-group">
+        <label for="subgroupSortOrder">Urutan tampil</label>
+        <input class="form-control" id="subgroupSortOrder" name="subgroup_sort_order" type="number" min="0" max="1000000" value="<?=h($formValues['subgroup_sort_order']??$editSubgroup['sort_order']??'0')?>">
+      </div>
+      <div class="admin-menu-subgroup-actions">
+        <button class="btn btn-primary" type="submit"><?=$editSubgroup?'Simpan perubahan':'Tambah subgroup'?></button>
+        <?php if($editSubgroup):?><a class="btn btn-light" href="manage.php?type=restaurant_menu_items#subgroupForm">Batal</a><?php endif;?>
+      </div>
+    </form>
+    <div class="table-responsive mt-3">
+      <table class="table table-hover admin-content-table">
+        <thead><tr><th>Nama subgroup</th><th>Kategori</th><th>Urutan</th><th>Aksi</th></tr></thead>
+        <tbody>
+          <?php foreach($restaurantSubgroups as $subgroup):?>
+          <tr>
+            <td><?=h($subgroup['name'])?></td>
+            <td><?=h($restaurantCategories[$subgroup['category']]??$subgroup['category'])?></td>
+            <td><?=(int)$subgroup['sort_order']?></td>
+            <td class="admin-row-actions">
+              <a class="btn btn-light btn-sm" href="manage.php?type=restaurant_menu_items&amp;edit_subgroup=<?=(int)$subgroup['id']?>#subgroupForm">Edit</a>
+              <form class="d-inline" method="post" onsubmit="return confirm('Hapus subgroup ini? Subgroup yang masih dipakai menu tidak dapat dihapus.')">
+                <input type="hidden" name="csrf" value="<?=h(csrf())?>">
+                <input type="hidden" name="action" value="delete_subgroup">
+                <input type="hidden" name="subgroup_id" value="<?=(int)$subgroup['id']?>">
+                <button class="btn btn-outline-danger btn-sm" type="submit">Hapus</button>
+              </form>
+            </td>
+          </tr>
+          <?php endforeach;?>
+          <?php if($restaurantSubgroups===[]):?><tr><td colspan="4" class="admin-empty-row">Belum ada subgroup. Buat subgroup sebelum menambahkan menu.</td></tr><?php endif;?>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<?php endif;?>
 <?php if($type==='promo_codes'):?>
 <details class="promo-form-disclosure" id="contentForm" <?=$promoFormOpen?'open':''?>>
   <summary class="promo-form-summary"><span class="promo-form-summary-icon"><i class="fas <?=$edit?'fa-pen':'fa-ticket-alt'?>" aria-hidden="true"></i></span><span class="promo-form-summary-copy"><strong><?=$edit?'Edit voucher':'Buat voucher baru'?></strong><small><?=$edit?'Perbarui detail dan ketentuan voucher ini.':'Isi detail promo. Voucher baru akan muncul pada daftar setelah disimpan.'?></small></span><span class="promo-form-summary-action" data-open-label="Tutup form" data-closed-label="Buka form"><?=$promoFormOpen?'Tutup form':'Buka form'?></span></summary>
@@ -512,57 +663,14 @@ $selectedPromoType=$formValues['promo_type']??$edit['promo_type']??'promo_code';
   $baseField=$f;
   if(preg_match('/_(en|zh)$/',$f,$match)){$locale=$match[1];$baseField=substr($f,0,-3);}
   $label=($locale?$languageLabels[$locale].' — ':'').($fieldLabels[$baseField]??ucwords(str_replace('_',' ',$baseField)));
-  $inputId=$baseField==='image'?'imageFile':$f;
-  $wideField=in_array($baseField,['description','amenities_json','image'],true);
+  $inputId=$baseField==='image'
+    ?'imageFile'
+    :($baseField==='subgroup_id'&&$type==='restaurant_menu_items'?'subgroupId':$f);
+  $wideField=in_array($baseField,['description','amenities_json','image'],true)
+    ||($type==='restaurant_menu_items'&&in_array($baseField,['name','subgroup_id'],true));
   $promoScopeField=$type==='promo_codes'&&$baseField==='applies_to';
   $defaultValue=$type==='promos'?($roomTypeFormDefaults[$f]??''):($type==='promo_codes'&&$baseField==='minimum_transaction_amount'?'0':'');
 ?>
-<?php if($type==='restaurant_menu_items'&&$baseField==='price_label'):
-  $menuPrimaryLabel=$formValues['price_label']??$edit['price_label']??'Reguler';
-  $menuPrimaryPrice=$formValues['price']??$edit['price']??'';
-  $menuSecondaryLabel=$formValues['price_2_label']??$edit['price_2_label']??'';
-  $menuSecondaryPrice=$formValues['price_2']??$edit['price_2']??'';
-  $menuHasSecondaryPrice=$menuSecondaryLabel!==''||$menuSecondaryPrice!=='';
-?>
-<fieldset class="admin-form-wide admin-menu-pricing">
-  <legend><i class="fas fa-tags" aria-hidden="true"></i> Harga &amp; varian</legend>
-  <p class="admin-menu-pricing-help">Atur nama dan harga menu utama. Tambahkan satu varian opsional, misalnya Reguler dan Jumbo.</p>
-  <div class="admin-menu-price-options">
-    <div class="admin-menu-price-card">
-      <div class="admin-menu-price-card-heading"><span>Harga utama</span><small>Wajib</small></div>
-      <div class="admin-menu-price-fields">
-        <div>
-          <label for="price_label">Nama harga</label>
-          <input class="form-control" id="price_label" name="price_label" type="text" maxlength="50" value="<?=h($menuPrimaryLabel)?>" placeholder="Reguler" required>
-        </div>
-        <div>
-          <label for="price">Harga (Rupiah)</label>
-          <input class="form-control" id="price" name="price" type="number" min="1" max="2147483647" step="1" value="<?=h($menuPrimaryPrice)?>" placeholder="25000" required>
-        </div>
-      </div>
-    </div>
-    <div class="admin-menu-price-card admin-menu-price-card-secondary" id="menuSecondPriceFields" <?=$menuHasSecondaryPrice?'':'hidden'?>>
-      <div class="admin-menu-price-card-heading">
-        <span>Varian tambahan</span>
-        <button class="admin-menu-price-remove" type="button" id="removeMenuVariant" aria-label="Hapus varian tambahan" title="Hapus varian tambahan"><i class="fas fa-times" aria-hidden="true"></i></button>
-      </div>
-      <div class="admin-menu-price-fields">
-        <div>
-          <label for="price_2_label">Nama varian</label>
-          <input class="form-control" id="price_2_label" name="price_2_label" type="text" maxlength="50" value="<?=h($menuSecondaryLabel)?>" placeholder="Jumbo" <?=$menuHasSecondaryPrice?'required':''?>>
-        </div>
-        <div>
-          <label for="price_2">Harga (Rupiah)</label>
-          <input class="form-control" id="price_2" name="price_2" type="number" min="1" max="2147483647" step="1" value="<?=h($menuSecondaryPrice)?>" placeholder="35000" <?=$menuHasSecondaryPrice?'required':''?>>
-        </div>
-      </div>
-    </div>
-  </div>
-  <button class="admin-menu-price-add" type="button" id="addMenuVariant" <?=$menuHasSecondaryPrice?'hidden':''?>><i class="fas fa-plus" aria-hidden="true"></i> Tambah varian harga</button>
-  <small class="admin-menu-pricing-note">Nama harga dan nominal varian tambahan harus diisi bersama. Tamu dapat memilih jumlah untuk tiap varian.</small>
-</fieldset>
-<?php continue; endif;?>
-<?php if($type==='restaurant_menu_items'&&in_array($baseField,['price','price_2_label','price_2'],true))continue;?>
 <?php if($type==='promo_codes'&&$baseField==='discount_value')continue;?>
 <?php if($type==='promo_codes'&&$baseField==='valid_from'):?>
 <fieldset class="promo-validity-group">
@@ -581,6 +689,66 @@ $selectedPromoType=$formValues['promo_type']??$edit['promo_type']??'promo_code';
         <option value="<?=h($categoryValue)?>" <?=$selectedCategory===$categoryValue?'selected':''?>><?=h($categoryLabel)?></option>
       <?php endforeach;?>
     </select>
+  <?php elseif($baseField==='subgroup_id'&&$type==='restaurant_menu_items'):
+    $selectedMenuSubgroup=$formValues[$f]??$edit[$f]??'';
+    $selectedMenuCategory=$formValues['category']??$edit['category']??'';
+  ?>
+    <select class="form-control" id="subgroupId" name="subgroup_id" required>
+      <option value="" disabled <?=$selectedMenuSubgroup===''?'selected':''?>>Pilih subgroup yang sudah dibuat</option>
+      <?php foreach($restaurantSubgroups as $subgroup):?>
+        <option value="<?=(int)$subgroup['id']?>" data-subgroup-category="<?=h($subgroup['category'])?>"
+          <?=$selectedMenuSubgroup===(string)$subgroup['id']||$selectedMenuSubgroup===(int)$subgroup['id']?'selected':''?>
+          <?=$selectedMenuCategory!==''&&$selectedMenuCategory!==$subgroup['category']?'disabled':''?>
+        ><?=h($subgroup['name'])?> · <?=h($restaurantCategories[$subgroup['category']]??$subgroup['category'])?></option>
+      <?php endforeach;?>
+    </select>
+    <?php if($restaurantSubgroups===[]):?><small class="form-text text-danger">Buat subgroup terlebih dahulu sebelum menambahkan menu.</small><?php endif;?>
+  <?php elseif($baseField==='name'&&$type==='restaurant_menu_items'):?>
+    <input class="form-control" id="name" name="name" type="text" maxlength="150" value="<?=h($formValues['name']??$edit['name']??'')?>" required>
+    <fieldset class="admin-form-wide admin-menu-pricing">
+      <legend><i class="fas fa-tags" aria-hidden="true"></i> Harga &amp; varian</legend>
+      <p class="admin-menu-pricing-help">Tambahkan satu atau lebih pilihan varian. Setiap varian wajib memiliki nama dan harga.</p>
+      <div class="admin-menu-price-options" id="restaurantMenuVariantList">
+        <?php foreach($menuVariantRows as $variantIndex=>$variant):?>
+        <div class="admin-menu-price-card" data-menu-variant-row>
+          <div class="admin-menu-price-card-heading">
+            <span>Varian <span data-variant-number><?=(int)$variantIndex+1?></span></span>
+            <button class="admin-menu-price-remove" type="button" data-remove-menu-variant aria-label="Hapus varian <?=(int)$variantIndex+1?>" title="Hapus varian"><i class="fas fa-times" aria-hidden="true"></i></button>
+          </div>
+          <div class="admin-menu-price-fields">
+            <div>
+              <label for="variantLabel<?=(int)$variantIndex?>">Nama varian</label>
+              <input class="form-control" id="variantLabel<?=(int)$variantIndex?>" name="variant_labels[]" type="text" maxlength="50" value="<?=h($variant['label'])?>" placeholder="Reguler" required>
+            </div>
+            <div>
+              <label for="variantPrice<?=(int)$variantIndex?>">Harga (Rupiah)</label>
+              <input class="form-control" id="variantPrice<?=(int)$variantIndex?>" name="variant_prices[]" type="number" min="1" max="2147483647" step="1" value="<?=h($variant['price'])?>" placeholder="25000" required>
+            </div>
+          </div>
+        </div>
+        <?php endforeach;?>
+      </div>
+      <template id="restaurantMenuVariantTemplate">
+        <div class="admin-menu-price-card" data-menu-variant-row>
+          <div class="admin-menu-price-card-heading">
+            <span>Varian <span data-variant-number></span></span>
+            <button class="admin-menu-price-remove" type="button" data-remove-menu-variant aria-label="Hapus varian" title="Hapus varian"><i class="fas fa-times" aria-hidden="true"></i></button>
+          </div>
+          <div class="admin-menu-price-fields">
+            <div>
+              <label data-variant-label-for>Nama varian</label>
+              <input class="form-control" name="variant_labels[]" type="text" maxlength="50" placeholder="Jumbo" required>
+            </div>
+            <div>
+              <label data-variant-price-for>Harga (Rupiah)</label>
+              <input class="form-control" name="variant_prices[]" type="number" min="1" max="2147483647" step="1" placeholder="35000" required>
+            </div>
+          </div>
+        </div>
+      </template>
+      <button class="admin-menu-price-add" type="button" id="addMenuVariant"><i class="fas fa-plus" aria-hidden="true"></i> Tambah varian harga</button>
+      <small class="admin-menu-pricing-note">Daftar varian dapat ditambah sesuai kebutuhan. Tamu memilih jumlah untuk setiap varian.</small>
+    </fieldset>
   <?php elseif($baseField==='description'):?>
     <textarea class="form-control" id="<?=h($f)?>" name="<?=$f?>" rows="3"><?=h($formValues[$f]??$edit[$f]??'')?></textarea>
   <?php elseif($baseField==='amenities_json'&&$type==='promos'):?>
@@ -816,33 +984,116 @@ $selectedPromoType=$formValues['promo_type']??$edit['promo_type']??'promo_code';
   </div>
 </section>
 <?php else:?>
-<div class="card admin-table-card"><div class="card-header admin-table-heading"><div><h3 class="card-title">Data tersimpan</h3><span class="admin-table-count" id="searchResultCount" aria-live="polite"><?=count($rows)?> item</span></div><label class="admin-search"><i class="fas fa-search" aria-hidden="true"></i><span class="sr-only">Cari data</span><input type="search" id="tableSearch" placeholder="Cari data..." autocomplete="off"></label></div><div class="card-body table-responsive"><table class="table table-hover admin-content-table"><thead><tr><th scope="col">Aksi</th><th scope="col">ID / No. menu</th><?php foreach($listFields as $f):?><th scope="col"><?=h($fieldLabels[$f]??ucwords(str_replace('_',' ',$f)))?></th><?php endforeach;?></tr></thead><tbody id="contentRows"><?php foreach($rows as $r):?><tr data-content-row><td class="admin-row-actions"><a class="btn btn-light btn-sm" href="manage.php?type=<?=h($type)?>&edit=<?=(int)$r['id']?>"><i class="fas fa-pen mr-1"></i>Edit</a><form class="d-inline" method="post" onsubmit="return confirm('Hapus data ini? Tindakan ini tidak dapat dibatalkan.')"><input type="hidden" name="csrf" value="<?=h(csrf())?>"><input type="hidden" name="id" value="<?=(int)$r['id']?>"><input type="hidden" name="action" value="delete"><button class="btn btn-outline-danger btn-sm" type="submit"><i class="fas fa-trash-alt mr-1"></i>Hapus</button></form></td><td class="admin-id-cell">#<?=$r['id']?></td><?php foreach($listFields as $f):?><td><?php if($f==='image'&&$r[$f]):?><?php if($type==='promo_banners'&&admin_media_is_mp4($r[$f])):?><video class="admin-thumbnail" src="<?=h(admin_image_src($r[$f]))?>" muted playsinline preload="metadata"></video><?php else:?><img class="admin-thumbnail" src="<?=h(admin_image_src($r[$f]))?>" alt="<?=h($r['name']??$r['title']??'Gambar')?>"><?php endif;?><?php elseif($f==='category'&&$type==='gallery'):?><span class="admin-category-pill"><?=h($galleryCategories[$r[$f]]??$r[$f])?></span><?php elseif($f==='category'&&$type==='restaurant_menu_items'):?><span class="admin-category-pill"><?=h($restaurantCategories[$r[$f]]??$r[$f])?></span><?php elseif(in_array($f,['price','price_per_night'],true)):?>Rp <?=number_format((int)$r[$f],0,',','.')?><?php elseif($f==='inventory_count'):?><?=(int)$r[$f]?> unit<?php elseif($f==='is_available'):?><span class="admin-availability <?=$r[$f]?'is-available':'is-unavailable'?>"><?=$r[$f]?'Tersedia':'Disembunyikan'?></span><?php elseif($f==='is_special'&&$type==='restaurant_menu_items'):?><span class="admin-availability <?=$r[$f]?'is-available':'is-unavailable'?>"><?=$r[$f]?'Menu spesial':'Menu biasa'?></span><?php elseif($f==='is_active'&&$type==='promo_banners'):?><span class="admin-availability <?=$r[$f]?'is-available':'is-unavailable'?>"><?=$r[$f]?'Aktif':'Nonaktif'?></span><?php else:?><?=h($r[$f])?><?php endif;?></td><?php endforeach;?></tr><?php endforeach;?><tr id="noSearchResults" hidden><td colspan="<?=count($listFields)+2?>" class="admin-empty-row">Tidak ada data yang cocok dengan pencarian.</td></tr><?php if(!$rows):?><tr><td colspan="<?=count($listFields)+2?>" class="admin-empty-row">Belum ada data. Gunakan formulir di atas untuk menambahkan item.</td></tr><?php endif;?></tbody></table></div></div>
+<div class="card admin-table-card">
+  <div class="card-header admin-table-heading">
+    <div><h3 class="card-title">Data tersimpan</h3><span class="admin-table-count" id="searchResultCount" aria-live="polite"><?=count($rows)?> item</span></div>
+    <label class="admin-search"><i class="fas fa-search" aria-hidden="true"></i><span class="sr-only">Cari data</span><input type="search" id="tableSearch" placeholder="Cari data..." autocomplete="off"></label>
+  </div>
+  <div class="card-body table-responsive">
+    <table class="table table-hover admin-content-table">
+      <thead><tr><th scope="col">Aksi</th><th scope="col">ID / No. menu</th><?php foreach($listFields as $f):?><th scope="col"><?=h($fieldLabels[$f]??ucwords(str_replace('_',' ',$f)))?></th><?php endforeach;?></tr></thead>
+      <tbody id="contentRows">
+        <?php foreach($rows as $r):?>
+        <tr data-content-row>
+          <td class="admin-row-actions">
+            <a class="btn btn-light btn-sm" href="manage.php?type=<?=h($type)?>&amp;edit=<?=(int)$r['id']?>"><i class="fas fa-pen mr-1" aria-hidden="true"></i>Edit</a>
+            <form class="d-inline" method="post" onsubmit="return confirm('Hapus data ini? Tindakan ini tidak dapat dibatalkan.')">
+              <input type="hidden" name="csrf" value="<?=h(csrf())?>">
+              <input type="hidden" name="id" value="<?=(int)$r['id']?>">
+              <input type="hidden" name="action" value="delete">
+              <button class="btn btn-outline-danger btn-sm" type="submit"><i class="fas fa-trash-alt mr-1" aria-hidden="true"></i>Hapus</button>
+            </form>
+          </td>
+          <td class="admin-id-cell">#<?=(int)$r['id']?></td>
+          <?php foreach($listFields as $f):?>
+          <td>
+            <?php if($f==='image'&&$r[$f]):?>
+              <?php if($type==='promo_banners'&&admin_media_is_mp4($r[$f])):?>
+                <video class="admin-thumbnail" src="<?=h(admin_image_src($r[$f]))?>" muted playsinline preload="metadata"></video>
+              <?php else:?>
+                <img class="admin-thumbnail" src="<?=h(admin_image_src($r[$f]))?>" alt="<?=h($r['name']??$r['title']??'Gambar')?>">
+              <?php endif;?>
+            <?php elseif($f==='category'&&$type==='gallery'):?>
+              <span class="admin-category-pill"><?=h($galleryCategories[$r[$f]]??$r[$f])?></span>
+            <?php elseif($f==='category'&&$type==='restaurant_menu_items'):?>
+              <span class="admin-category-pill"><?=h($restaurantCategories[$r[$f]]??$r[$f])?></span>
+            <?php elseif($f==='is_available'):?>
+              <span class="admin-availability <?=$r[$f]?'is-available':'is-unavailable'?>"><?=$r[$f]?'Tersedia':'Disembunyikan'?></span>
+            <?php elseif($f==='is_special'&&$type==='restaurant_menu_items'):?>
+              <span class="admin-availability <?=$r[$f]?'is-available':'is-unavailable'?>"><?=$r[$f]?'Menu spesial':'Menu biasa'?></span>
+            <?php elseif($f==='is_active'&&$type==='promo_banners'):?>
+              <span class="admin-availability <?=$r[$f]?'is-available':'is-unavailable'?>"><?=$r[$f]?'Aktif':'Nonaktif'?></span>
+            <?php else:?>
+              <?=h($r[$f])?>
+            <?php endif;?>
+          </td>
+          <?php endforeach;?>
+        </tr>
+        <?php endforeach;?>
+        <tr id="noSearchResults" hidden><td colspan="<?=count($listFields)+2?>" class="admin-empty-row">Tidak ada data yang cocok dengan pencarian.</td></tr>
+        <?php if(!$rows):?><tr><td colspan="<?=count($listFields)+2?>" class="admin-empty-row">Belum ada data. Gunakan formulir di atas untuk menambahkan item.</td></tr><?php endif;?>
+      </tbody>
+    </table>
+  </div>
+</div>
 <?php endif;?>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script><script>
 let cropper,previewUrl;
 const inp=document.getElementById('imageFile'),img=document.getElementById('cropPreview'),cropStage=document.getElementById('cropStage'),btn=document.getElementById('cropBtn'),status=document.getElementById('cropStatus');
 const keepPromoBannerImage=<?=$type==='promo_banners'?'true':'false'?>;
 const squareMenuPhoto=<?=$type==='restaurant_menu_items'?'true':'false'?>;
-const menuSecondPriceFields=document.getElementById('menuSecondPriceFields');
+const menuVariantList=document.getElementById('restaurantMenuVariantList');
+const menuVariantTemplate=document.getElementById('restaurantMenuVariantTemplate');
 const addMenuVariant=document.getElementById('addMenuVariant');
-const removeMenuVariant=document.getElementById('removeMenuVariant');
-const secondPriceLabel=document.getElementById('price_2_label');
-const secondPriceInput=document.getElementById('price_2');
+const menuCategoryField=document.getElementById('category');
+const menuSubgroupField=document.getElementById('subgroupId');
+const updateMenuVariantRows=()=>{
+  if(!menuVariantList)return;
+  const rows=[...menuVariantList.querySelectorAll('[data-menu-variant-row]')];
+  rows.forEach((row,index)=>{
+    const number=row.querySelector('[data-variant-number]');
+    const label=row.querySelector('[name="variant_labels[]"]');
+    const price=row.querySelector('[name="variant_prices[]"]');
+    const labelFor=row.querySelector('[data-variant-label-for]');
+    const priceFor=row.querySelector('[data-variant-price-for]');
+    const remove=row.querySelector('[data-remove-menu-variant]');
+    const labelId=`variantLabel${index}`;
+    const priceId=`variantPrice${index}`;
+    if(number)number.textContent=String(index+1);
+    if(label){label.id=labelId;label.required=true;}
+    if(price){price.id=priceId;price.required=true;}
+    if(labelFor)labelFor.htmlFor=labelId;
+    if(priceFor)priceFor.htmlFor=priceId;
+    if(remove){
+      remove.disabled=rows.length===1;
+      remove.setAttribute('aria-label',`Hapus varian ${index+1}`);
+    }
+  });
+};
+const updateMenuSubgroupOptions=()=>{
+  if(!menuCategoryField||!menuSubgroupField)return;
+  [...menuSubgroupField.options].forEach(option=>{
+    if(!option.value)return;
+    option.disabled=option.dataset.subgroupCategory!==menuCategoryField.value;
+  });
+  const selectedOption=menuSubgroupField.selectedOptions[0];
+  if(selectedOption?.value&&selectedOption.disabled)menuSubgroupField.value='';
+};
 addMenuVariant?.addEventListener('click',()=>{
-  menuSecondPriceFields.hidden=false;
-  addMenuVariant.hidden=true;
-  secondPriceLabel.required=true;
-  secondPriceInput.required=true;
-  secondPriceLabel.focus();
+  if(!menuVariantList||!menuVariantTemplate)return;
+  menuVariantList.append(menuVariantTemplate.content.cloneNode(true));
+  updateMenuVariantRows();
+  menuVariantList.querySelector('[data-menu-variant-row]:last-child [name="variant_labels[]"]')?.focus();
 });
-removeMenuVariant?.addEventListener('click',()=>{
-  secondPriceLabel.value='';
-  secondPriceInput.value='';
-  secondPriceLabel.required=false;
-  secondPriceInput.required=false;
-  menuSecondPriceFields.hidden=true;
-  addMenuVariant.hidden=false;
+menuVariantList?.addEventListener('click',event=>{
+  const remove=event.target instanceof Element?event.target.closest('[data-remove-menu-variant]'):null;
+  if(!remove||menuVariantList.querySelectorAll('[data-menu-variant-row]').length<=1)return;
+  remove.closest('[data-menu-variant-row]')?.remove();
+  updateMenuVariantRows();
 });
+menuCategoryField?.addEventListener('change',updateMenuSubgroupOptions);
+updateMenuVariantRows();
+updateMenuSubgroupOptions();
 const imageCropped=document.getElementById('imageCropped');
 const videoPreview=document.getElementById('videoPreview');
 inp?.addEventListener('change',()=>{
