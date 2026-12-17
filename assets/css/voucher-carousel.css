@@ -242,8 +242,12 @@ body{transition:none}
 
 .landing-vouchers-section .landing-voucher-card h3 {
   color: #1d2735;
-  font-size: 16px;
-  line-height: 1.35;
+  font-size: 16px !important;
+  line-height: 1.2 !important;
+}
+
+.landing-vouchers-section .landing-voucher-card-new-user .landing-voucher-card-main > div {
+  padding-top: 20px;
 }
 
 .landing-vouchers-section .landing-voucher-card-main p {
