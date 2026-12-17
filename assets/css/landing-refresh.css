@@ -563,6 +563,40 @@
 #reviews.review-section {
   background-color: #10243d;
   color: #fff;
+  isolation: isolate;
+}
+
+#about.hotel-about-section {
+  position: relative;
+}
+
+#about.hotel-about-section::before,
+#reviews.review-section::after {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: url("../images/hotel-travel-outline-white.png");
+  background-repeat: no-repeat;
+  pointer-events: none;
+  content: "";
+}
+
+#about.hotel-about-section::before {
+  background-position: right -190px center;
+  background-size: min(920px, 90vw) auto;
+  opacity: .1;
+}
+
+#reviews.review-section::after {
+  background-position: left -220px center;
+  background-size: min(840px, 82vw) auto;
+  opacity: .08;
+}
+
+#about.hotel-about-section > .wrap,
+#reviews.review-section > .wrap {
+  position: relative;
+  z-index: 2;
 }
 
 #about.hotel-about-section {
@@ -609,6 +643,7 @@
 
 #reviews.review-section::before {
   position: absolute;
+  z-index: 1;
   top: 0;
   left: 50%;
   width: min(976px, calc(100% - 48px));
@@ -703,6 +738,18 @@
 
   #reviews .review-glass {
     max-width: 360px;
+  }
+
+  #about.hotel-about-section::before {
+    background-position: right -175px bottom;
+    background-size: min(560px, 150vw) auto;
+    opacity: .075;
+  }
+
+  #reviews.review-section::after {
+    background-position: left -180px center;
+    background-size: min(560px, 150vw) auto;
+    opacity: .07;
   }
 }
 
