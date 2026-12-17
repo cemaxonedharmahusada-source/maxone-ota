@@ -5,6 +5,74 @@
 .room-card-title{font:800 23px/1.2 Poppins,sans-serif;margin:0 0 7px;text-shadow:0 2px 12px rgba(0,0,0,.24)}
 .room-card-description{font-size:10px;line-height:1.6;color:rgba(255,255,255,.82);max-width:260px;padding-right:44px}
 .room-card .round-arrow{font-size:17px}
+#rooms .room-card{background:var(--paper)}
+#rooms .room-card>img{filter:none}
+#rooms .room-card .promo-overlay{
+  background:linear-gradient(180deg,transparent 38%,rgba(255,255,255,.08) 51%,rgba(255,255,255,.84) 76%,rgba(255,255,255,.97) 100%);
+  color:var(--brand-blue-deep);
+}
+#rooms .room-card .tag{
+  align-self:flex-start;
+  margin-bottom:9px;
+  border:1px solid rgba(var(--brand-blue-rgb),.16);
+  background:rgba(255,255,255,.86);
+  color:var(--brand-blue-deep);
+  box-shadow:0 2px 10px rgba(255,255,255,.65);
+}
+#rooms .room-card-title{
+  color:var(--brand-blue-deep);
+  font-size:clamp(18px,1.7vw,23px);
+  font-weight:700;
+  text-shadow:0 1px 4px rgba(255,255,255,.98),0 0 13px rgba(255,255,255,.9);
+}
+#rooms .room-card-description{
+  max-width:290px;
+  color:rgba(23,54,87,.96);
+  font-size:clamp(9px,.82vw,11px);
+  line-height:1.55;
+  text-shadow:0 1px 4px rgba(255,255,255,.98),0 0 12px rgba(255,255,255,.85);
+}
+#rooms .room-card .round-arrow{
+  border:1px solid rgba(var(--brand-blue-rgb),.2);
+  background:rgba(255,255,255,.88);
+  color:var(--brand-blue-deep);
+  box-shadow:0 4px 13px rgba(255,255,255,.55);
+}
+#rooms .section-heading h2 em{
+  text-shadow:0 1px 5px rgba(255,255,255,.9);
+}
+:root[data-theme="dark"] #rooms .section-heading h2,
+:root[data-theme="dark"] #rooms .section-heading h2 em,
+:root[data-theme="dark"] #rooms .section-heading .eyebrow{
+  color:#fff;
+  text-shadow:0 0 10px rgba(41,120,255,.8);
+}
+:root[data-theme="dark"] #rooms .room-card .promo-overlay{
+  background:linear-gradient(180deg,transparent 40%,rgba(29,65,109,.1) 53%,rgba(18,48,82,.78) 77%,rgba(14,38,68,.93) 100%);
+  color:#fff;
+}
+:root[data-theme="dark"] #rooms .room-card .tag{
+  border-color:rgba(41,120,255,.48);
+  background:rgba(14,38,68,.78);
+  color:#fff;
+  box-shadow:0 0 12px rgba(41,120,255,.28);
+}
+:root[data-theme="dark"] #rooms .room-card-title,
+:root[data-theme="dark"] #rooms .room-card-description{
+  color:#fff;
+  text-shadow:0 1px 3px rgba(8,24,46,.92),0 0 9px rgba(41,120,255,.95),0 0 18px rgba(41,120,255,.58);
+}
+:root[data-theme="dark"] #rooms .room-card .round-arrow{
+  border-color:rgba(41,120,255,.56);
+  background:rgba(14,38,68,.86);
+  color:#fff;
+  box-shadow:0 0 14px rgba(41,120,255,.4);
+}
+@media(max-width:650px){
+  #rooms .promo-grid{grid-template-columns:minmax(0,1fr);gap:14px}
+  #rooms .room-card.promo-main{grid-column:auto}
+  #rooms .room-card:not(.promo-main){min-height:270px}
+}
 .room-modal .room-modal-box{position:relative;width:min(920px,100%);height:min(600px,90vh);max-height:90vh;display:grid;grid-template-columns:1.05fr .95fr;gap:14px;padding:12px;overflow:hidden;border:1px solid rgba(255,255,255,.42);background:#262626;box-shadow:0 28px 90px rgba(0,0,0,.35);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
 .room-modal-visual{position:relative;min-width:0;min-height:0;overflow:hidden;border:1px solid rgba(255,255,255,.18);border-radius:15px;background:#1f1f1f}
 .room-modal-visual img{width:100%;height:100%;display:block;object-fit:cover}
