@@ -195,6 +195,7 @@
   }
 
   .hero-title-image {
+    width: min(260px, 64vw, 100%);
     transform: translateY(-36px);
   }
 
