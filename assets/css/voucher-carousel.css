@@ -128,7 +128,7 @@ body{transition:none}
 .landing-vouchers-section .landing-vouchers-heading {
   display: block;
   margin: 0 0 4px;
-  text-align: right;
+  text-align: left;
 }
 
 .landing-vouchers-section .landing-vouchers-heading h2 {
@@ -139,7 +139,7 @@ body{transition:none}
 
 .landing-vouchers-section .landing-vouchers-heading p {
   max-width: 620px;
-  margin: 7px 0 0 auto;
+  margin: 7px 0 0;
   color: #64707b;
   font-size: 12px;
   line-height: 1.55;
