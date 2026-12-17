@@ -248,6 +248,7 @@ $titleSuffix=['id'=>'Reservasi Resmi','en'=>'Official Booking','zh'=>'官方预�
   <link rel="stylesheet" href="assets/css/restaurant-pending-payment.css?v=<?=filemtime(__DIR__ . '/assets/css/restaurant-pending-payment.css')?>">
   <link rel="stylesheet" href="assets/css/mobile-ux.css?v=<?=filemtime(__DIR__ . '/assets/css/mobile-ux.css')?>">
   <link rel="stylesheet" href="assets/css/home-services.css?v=<?=filemtime(__DIR__ . '/assets/css/home-services.css')?>">
+  <link rel="stylesheet" href="assets/css/landing-refresh.css?v=<?=filemtime(__DIR__ . '/assets/css/landing-refresh.css')?>">
 </head>
 <body>
 <?php $pageLoaderVariant='landing'; include __DIR__.'/includes/page-loader.php'; ?>
