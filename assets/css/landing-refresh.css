@@ -180,7 +180,7 @@
 @media (max-width: 650px) {
   .hero {
     height: auto;
-    min-height: 700px;
+    min-height: clamp(460px, 62vh, 540px);
     aspect-ratio: auto;
   }
 
