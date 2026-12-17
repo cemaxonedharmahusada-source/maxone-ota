@@ -140,7 +140,6 @@ function guest_auth_translate(string $key): string
         'room_payment_resume_read_agreement' => ['Baca Syarat & Ketentuan', 'Read Terms and Conditions', '阅读条款与条件'],
         'room_payment_resume_expired' => ['Waktu pembayaran telah berakhir.', 'The payment time has expired.', '付款时间已结束。'],
         'room_payment_resume_pay' => ['Bayar sekarang', 'Pay now', '立即付款'],
-        'room_payment_resume_details' => ['Hubungi Hotel / Detail Pesanan', 'Contact Hotel / Booking Details', '联系酒店 / 订单详情'],
         'room_payment_resume_close' => ['Tutup notifikasi pembayaran', 'Close payment notice', '关闭付款通知'],
         'room_payment_resume_cancel' => ['Batalkan booking', 'Cancel booking', '取消预订'],
         'room_payment_resume_checking' => ['Memeriksa status pembayaran...', 'Checking payment status...', '正在检查付款状态...'],

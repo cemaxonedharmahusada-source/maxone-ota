@@ -50,7 +50,6 @@
   </div>
   <div class="room-pending-payment-actions">
     <button class="button" type="button" data-room-pending-pay><?=h(guest_auth_translate('room_payment_resume_pay'))?></button>
-    <a class="room-pending-payment-details" data-room-pending-details href="#"><?=h(guest_auth_translate('room_payment_resume_details'))?></a>
     <button class="room-pending-payment-cancel" type="button" data-room-pending-cancel><?=h(guest_auth_translate('room_payment_resume_cancel'))?></button>
   </div>
 </aside>

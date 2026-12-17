@@ -265,7 +265,7 @@
 
 .room-pending-payment-actions {
   display: grid;
-  grid-template-columns: minmax(112px, .9fr) minmax(0, 1.3fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
   gap: 7px;
 }
@@ -281,37 +281,23 @@
   white-space: nowrap;
 }
 
-.room-pending-payment-details {
-  display: flex;
-  min-width: 0;
+.room-pending-payment-actions .room-pending-payment-cancel {
+  display: inline-flex;
   min-height: 40px;
   align-items: center;
   justify-content: center;
-  padding: 6px 5px;
-  border-radius: 9px;
-  color: #17243a;
-  font-size: 9px;
-  font-weight: 700;
-  line-height: 1.35;
-  text-align: center;
-}
-
-.room-pending-payment-details:hover {
-  background: #f3f6fa;
-}
-
-.room-pending-payment-cancel {
-  grid-column: 1 / -1;
-  justify-self: end;
-  min-height: 19px;
-  padding: 3px 0;
-  border: 0;
-  background: transparent;
-  color: #9b3232;
-  font: 700 8px/1.3 'Inter', sans-serif;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  padding: 8px 10px;
+  border: 1px solid #d7dee8;
+  border-radius: 11px;
+  background: #f5f7fa;
+  color: #24354d;
+  font: 700 10px/1.3 'Inter', sans-serif;
+  white-space: nowrap;
   cursor: pointer;
+}
+
+.room-pending-payment-actions .room-pending-payment-cancel:hover {
+  background: #edf1f6;
 }
 
 .room-pending-payment-actions button:disabled {
@@ -328,7 +314,7 @@
 :root[data-theme="dark"] .room-pending-payment-kicker,
 :root[data-theme="dark"] .room-pending-payment-room strong,
 :root[data-theme="dark"] .room-pending-payment-invoice b,
-:root[data-theme="dark"] .room-pending-payment-details {
+:root[data-theme="dark"] .room-pending-payment-actions .room-pending-payment-cancel {
   color: #e6edf5;
 }
 
@@ -349,7 +335,11 @@
 }
 
 :root[data-theme="dark"] .room-pending-payment-close:hover,
-:root[data-theme="dark"] .room-pending-payment-details:hover,
+:root[data-theme="dark"] .room-pending-payment-actions .room-pending-payment-cancel {
+  background: #243a54;
+  color: #e6edf5;
+}
+
 :root[data-theme="dark"] .room-pending-payment-message {
   background: #243a54;
   color: #e6edf5;
@@ -377,11 +367,11 @@
   }
 
   .room-pending-payment-actions {
-    grid-template-columns: minmax(102px, .85fr) minmax(0, 1.2fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .room-pending-payment-actions .button,
-  .room-pending-payment-details {
+  .room-pending-payment-actions .room-pending-payment-cancel {
     font-size: 9px;
   }
 }
