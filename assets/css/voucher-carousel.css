@@ -230,9 +230,15 @@ body{transition:none}
 
 .landing-vouchers-section .landing-voucher-card:before,
 .landing-vouchers-section .landing-voucher-card:after {
-  top: calc(100% - 51px);
+  top: calc(100% - 72px);
   width: 16px;
-  height: 16px;
+  height: 26px;
+  border-radius: 0;
+  clip-path: polygon(0 0, 35% 0, 35% 18%, 100% 36%, 100% 64%, 35% 82%, 35% 100%, 0 100%);
+}
+
+.landing-vouchers-section .landing-voucher-card:after {
+  transform: scaleX(-1);
 }
 
 .landing-vouchers-section .landing-voucher-category {
