@@ -120,16 +120,15 @@ body{transition:none}
 }
 
 .landing-vouchers-section .landing-voucher-carousel {
-  display: grid;
-  grid-template-columns: minmax(220px, .8fr) minmax(0, 1.8fr);
-  align-items: center;
-  gap: clamp(24px, 4vw, 48px);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
 }
 
 .landing-vouchers-section .landing-vouchers-heading {
   display: block;
-  margin: 0;
-  text-align: left;
+  margin: 0 0 4px;
+  text-align: right;
 }
 
 .landing-vouchers-section .landing-vouchers-heading h2 {
@@ -140,7 +139,7 @@ body{transition:none}
 
 .landing-vouchers-section .landing-vouchers-heading p {
   max-width: 620px;
-  margin-top: 7px;
+  margin: 7px 0 0 auto;
   color: #64707b;
   font-size: 12px;
   line-height: 1.55;
@@ -390,11 +389,6 @@ body{transition:none}
 }
 
 @media (max-width: 1000px) {
-  .landing-vouchers-section .landing-voucher-carousel {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 22px;
-  }
-
   .landing-vouchers-section .landing-voucher-card {
     flex-basis: 260px;
   }
