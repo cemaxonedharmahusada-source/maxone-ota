@@ -2,6 +2,15 @@
 Options -Indexes
 DirectoryIndex index.php
 
+# Route the admin panel through a non-obvious path and block direct /admin requests.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{THE_REQUEST} \s/+([^?\s]*/)?admin(?:/|\?|\s) [NC]
+  RewriteRule ^admin(?:/|$) - [F,L,NC]
+  RewriteRule ^mxa-7c91e4b2d8c6/?$ admin/index.php [L,QSA,NC]
+  RewriteRule ^mxa-7c91e4b2d8c6/(.*)$ admin/$1 [L,QSA,NC]
+</IfModule>
+
 # Jangan sajikan file sensitif apa pun
 <FilesMatch "\.(sqlite|sqlite3|db|sql|log|bak|env|ini|sh|md)$">
   <IfModule mod_authz_core.c>
