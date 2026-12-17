@@ -60,11 +60,21 @@
 }
 
 .hero-shade {
-  background: transparent;
+  background: linear-gradient(
+    90deg,
+    rgba(16, 43, 75, 0.26) 0%,
+    rgba(16, 43, 75, 0.18) 30%,
+    rgba(16, 43, 75, 0.06) 52%,
+    transparent 68%
+  );
 }
 
 .hero-content.wrap {
   padding-top: clamp(150px, 13vw, 176px);
+}
+
+.hero-title-image {
+  transform: translateY(-26px);
 }
 
 .hero-title-elegant {
@@ -182,6 +192,10 @@
     max-width: 90%;
     font-size: clamp(40px, 10vw, 54px) !important;
     line-height: 0.86 !important;
+  }
+
+  .hero-title-image {
+    transform: translateY(-14px);
   }
 
   .booking-section {
