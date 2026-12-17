@@ -38,14 +38,11 @@ $menuItems = $pdo->query(
      ORDER BY menu.category, subgroup.sort_order, subgroup.id, menu.sort_order, menu.id'
 )->fetchAll(PDO::FETCH_ASSOC);
 $menuVariantsByItemId = [];
-$menuSubgroupsById = [];
-foreach ($menuItems as $menuItem) {
-    $menuSubgroupsById[(int)$menuItem['subgroup_id']] = [
-        'id' => (int)$menuItem['subgroup_id'],
-        'category' => (string)$menuItem['category'],
-        'name' => (string)$menuItem['subgroup_name'],
-    ];
-}
+$menuSubgroups = $pdo->query(
+    'SELECT id, category, name
+     FROM restaurant_menu_subgroups
+     ORDER BY category, sort_order, id'
+)->fetchAll(PDO::FETCH_ASSOC);
 $menuVariantQuery = $pdo->query(
     'SELECT variant.id, variant.menu_item_id, variant.label, variant.price
      FROM restaurant_menu_item_variants variant
@@ -60,7 +57,6 @@ foreach ($menuItems as &$menuItem) {
     $menuItem['variants'] = $menuVariantsByItemId[(int)$menuItem['id']] ?? [];
 }
 unset($menuItem);
-$menuSubgroups = array_values($menuSubgroupsById);
 $specialMenuItems = array_values(array_filter(
     $menuItems,
     static fn(array $item): bool => (int)$item['is_special'] === 1
