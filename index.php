@@ -381,18 +381,28 @@ $titleSuffix=['id'=>'Reservasi Resmi','en'=>'Official Booking','zh'=>'官方预�
   <div class="booking-sticky-spacer" aria-hidden="true" hidden></div>
   <div class="booking-integration-result" id="bookingIntegrationResult" hidden>
     <div class="booking-results-toolbar">
-      <div>
+      <div class="booking-results-heading">
         <span class="booking-results-eyebrow" data-i18n="booking_results_eyebrow">HASIL KETERSEDIAAN</span>
-        <h2 data-i18n="booking_results_title">Pilih kamar yang tersedia</h2>
+        <div class="booking-results-title-row">
+          <h2 data-i18n="booking_results_title">Pilih kamar yang tersedia</h2>
+          <span class="booking-results-count" id="bookingResultsCount" hidden></span>
+        </div>
         <p data-i18n="booking_results_description">Bandingkan harga Room Only dan With Breakfast sebelum memilih.</p>
       </div>
-      <div class="booking-results-layout" role="group" aria-label="Tampilan hasil kamar" data-i18n-aria="booking_results_layout">
-        <button type="button" data-booking-layout="horizontal" aria-label="Tampilan horizontal" aria-pressed="false" data-i18n-aria="booking_layout_horizontal_aria" title="Horizontal">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="8" height="14" rx="1.5"></rect><rect x="13" y="5" width="8" height="14" rx="1.5"></rect></svg>
-        </button>
-        <button type="button" class="is-active" data-booking-layout="vertical" aria-label="Tampilan vertikal" aria-pressed="true" data-i18n-aria="booking_layout_vertical_aria" title="Vertikal">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="3" width="14" height="8" rx="1.5"></rect><rect x="5" y="13" width="14" height="8" rx="1.5"></rect></svg>
-        </button>
+      <div class="booking-results-controls">
+        <div class="booking-results-layout" role="group" aria-label="Tampilan hasil kamar" data-i18n-aria="booking_results_layout">
+          <button type="button" data-booking-layout="vertical" class="is-active" aria-label="Tampilan daftar" aria-pressed="true" data-i18n-aria="booking_layout_vertical_aria" title="Daftar">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="6" r="1"></circle><circle cx="5" cy="12" r="1"></circle><circle cx="5" cy="18" r="1"></circle><path d="M9 6h11M9 12h11M9 18h11"></path></svg>
+          </button>
+          <button type="button" data-booking-layout="horizontal" aria-label="Tampilan grid" aria-pressed="false" data-i18n-aria="booking_layout_horizontal_aria" title="Grid">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="7" height="7" rx="1"></rect><rect x="13" y="4" width="7" height="7" rx="1"></rect><rect x="4" y="13" width="7" height="7" rx="1"></rect><rect x="13" y="13" width="7" height="7" rx="1"></rect></svg>
+          </button>
+        </div>
+        <select class="booking-results-sort" id="bookingRoomSort" aria-label="Urutkan kamar" data-i18n-aria="booking_results_sort">
+          <option value="recommended" data-i18n="booking_sort_recommended">Urutkan: Rekomendasi</option>
+          <option value="price-low" data-i18n="booking_sort_price_low">Harga terendah</option>
+          <option value="price-high" data-i18n="booking_sort_price_high">Harga tertinggi</option>
+        </select>
       </div>
     </div>
     <p id="bookingAvailabilityStatus" role="status" aria-live="polite" tabindex="-1"></p>

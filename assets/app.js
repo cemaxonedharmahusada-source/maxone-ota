@@ -216,9 +216,14 @@ const translations={
   booking_results_eyebrow:['HASIL KETERSEDIAAN','ROOM AVAILABILITY','客房空房结果'],
   booking_results_title:['Pilih kamar yang tersedia','Choose your room','选择客房'],
   booking_results_description:['Bandingkan harga Room Only dan With Breakfast sebelum memilih.','Compare Room Only and With Breakfast rates before choosing.','选择前比较仅住宿和含早餐价格。'],
+  booking_results_count:['{count} Tipe Kamar Tersedia','{count} Room Types Available','{count} 种客房可订'],
   booking_results_layout:['Tampilan hasil kamar','Room results layout','客房结果布局'],
-  booking_layout_horizontal_aria:['Tampilan horizontal','Horizontal layout','横向布局'],
-  booking_layout_vertical_aria:['Tampilan vertikal','Vertical layout','纵向布局'],
+  booking_results_sort:['Urutkan kamar','Sort rooms','排序客房'],
+  booking_sort_recommended:['Urutkan: Rekomendasi','Sort: Recommended','排序：推荐'],
+  booking_sort_price_low:['Harga terendah','Lowest price','价格从低到高'],
+  booking_sort_price_high:['Harga tertinggi','Highest price','价格从高到低'],
+  booking_layout_horizontal_aria:['Tampilan grid','Grid view','网格视图'],
+  booking_layout_vertical_aria:['Tampilan daftar','List view','列表视图'],
   booking_selected_room:['Pilihan Anda','Your selection','已选择'],
   booking_non_refundable:['Non-refundable','Non-refundable','不可退款'],
   booking_special_requests_label:['Permintaan Khusus (opsional) (subject to availability)','Special requests (optional) (subject to availability)','特殊需求（选填）(subject to availability)'],
@@ -226,8 +231,9 @@ const translations={
   booking_breakdown_promo:['Diskon promo','Promo discount','优惠折扣'],
   booking_room_results:['Tipe kamar tersedia','Available room types','可订房型'],
   booking_select_room:['Pesan kamar','Book this room','预订此客房'],
-  booking_room_preview:['Lihat foto & fasilitas','View photos & amenities','查看照片和设施'],
+  booking_room_preview_count:['Lihat {count} foto & fasilitas','View {count} photos & amenities','查看 {count} 张照片和设施'],
   booking_room_facilities:['Fasilitas & informasi kamar','Room amenities & details','客房设施与信息'],
+  booking_room_popular_facilities:['Fasilitas terpopuler','Popular amenities','热门设施'],
   booking_room_info_unavailable:['Informasi fasilitas kamar belum tersedia. Silakan konfirmasi ke hotel.','Room amenity details are not available. Please confirm with the hotel.','客房设施信息暂不可用，请联系酒店确认。'],
   booking_room_rate:['Rp {price} / kamar / malam','Rp {price} / room / night','Rp {price} / 间 / 晚'],
   booking_room_only:['Room Only · Tanpa Sarapan','Room Only · No Breakfast','仅住宿 · 不含早餐'],
@@ -1036,6 +1042,8 @@ const bookingClaimedVoucherStatus=document.getElementById('bookingClaimedVoucher
 const bookingClaimedVoucherSignin=document.getElementById('bookingClaimedVoucherSignin');
 const bookingSpecialRequests=document.getElementById('bookingSpecialRequests');
 const bookingRoomResults=document.getElementById('bookingRoomResults');
+const bookingResultsCount=document.getElementById('bookingResultsCount');
+const bookingRoomSort=document.getElementById('bookingRoomSort');
 const bookingLayoutButtons=[...document.querySelectorAll('[data-booking-layout]')];
 let bookingResultLayout='vertical';
 if(bookingRoomResults)bookingRoomResults.dataset.layout=bookingResultLayout;
@@ -1050,6 +1058,20 @@ bookingLayoutButtons.forEach(button=>button.addEventListener('click',()=>{
     option.setAttribute('aria-pressed',String(active));
   });
 }));
+const sortBookingRoomCards=()=>{
+  if(!bookingRoomResults)return;
+  const sort=bookingRoomSort?.value||'recommended';
+  const cards=[...bookingRoomResults.children];
+  cards.sort((left,right)=>{
+    const priceDifference=Number(left.dataset.roomPrice)-Number(right.dataset.roomPrice);
+    const originalOrder=Number(left.dataset.roomOrder)-Number(right.dataset.roomOrder);
+    if(sort==='price-low')return priceDifference||originalOrder;
+    if(sort==='price-high')return -priceDifference||originalOrder;
+    return originalOrder;
+  });
+  bookingRoomResults.replaceChildren(...cards);
+};
+bookingRoomSort?.addEventListener('change',sortBookingRoomCards);
 const bookingSelectionDetails=document.getElementById('bookingSelectionDetails');
 const bookingGuestChoiceModal=document.getElementById('bookingGuestChoiceModal');
 const bookingCheckoutGuestName=document.getElementById('bookingCheckoutGuestName');
@@ -1738,6 +1760,11 @@ const resetRoomSelectionLayout=()=>{
   bookingRoomCards=[];
   bookingRoomResults.replaceChildren();
   bookingRoomResults.hidden=true;
+  if(bookingResultsCount){
+    bookingResultsCount.hidden=true;
+    bookingResultsCount.textContent='';
+  }
+  if(bookingRoomSort)bookingRoomSort.value='recommended';
   bookingRoomResults.after(bookingSelectionDetails);
   if(!bookingPickupDetails.hidden)closeTransportPickupDetails(false);
   if(bookingSelectionDetails.open)bookingSelectionDetails.close();
@@ -2380,6 +2407,7 @@ bookingSpecialGreetingsChoices?.addEventListener('input',event=>{
 const createRoomResult=(room,searchData)=>{
   const card=document.createElement('article');
   card.className='booking-room-result room-glass-card';
+  card.dataset.roomPrice=String(Number(room.price_per_night)||0);
   card.setAttribute('role','listitem');
   const roomName=formatRoomName(room);
   const photo=document.createElement('img');
@@ -2453,14 +2481,17 @@ const createRoomResult=(room,searchData)=>{
   if(cardImages.length)setCardImage(0);
   const details=document.createElement('div');
   details.className='booking-room-result-details';
+  const heading=document.createElement('div');
+  heading.className='booking-room-result-heading';
   const name=document.createElement('strong');
   name.textContent=roomName;
   const cancellationPolicy=document.createElement('span');
   cancellationPolicy.className='booking-room-policy-badge';
   cancellationPolicy.textContent=t('booking_non_refundable');
+  heading.append(name,cancellationPolicy);
   const descriptionLabel=document.createElement('small');
   descriptionLabel.className='booking-room-result-facilities-label';
-  descriptionLabel.textContent=t('booking_room_facilities');
+  descriptionLabel.textContent=t('booking_room_popular_facilities');
   const roomDescription=formatRoomField(room,'room_description')||t('booking_room_info_unavailable');
   const description=document.createElement('p');
   description.className='booking-room-result-description';
@@ -2491,14 +2522,17 @@ const createRoomResult=(room,searchData)=>{
   const availableCount=Number(room.available_rooms);
   const maxAdults=Number(room.max_adults||2);
   const adultsAllowed=room.adult_capacity_ok!==false;
-  inventory.className=availableCount<1?'booking-room-inventory is-full':'booking-room-inventory';
+  inventory.className=availableCount<1
+    ?'booking-room-inventory booking-room-inventory-badge is-full'
+    :'booking-room-inventory booking-room-inventory-badge';
   inventory.textContent=availableCount<1
     ?t('booking_room_full')
     :t('booking_room_inventory').replace('{count}',String(availableCount));
   const capacity=document.createElement('small');
-  capacity.className='booking-room-inventory';
+  capacity.className='booking-room-capacity';
   capacity.textContent=t('booking_room_max_adults').replace('{adults}',String(maxAdults));
-  details.append(name,cancellationPolicy,descriptionLabel,description,facts,amenities,capacity,inventory);
+  details.append(heading,facts,description,descriptionLabel,amenities,capacity);
+  visual.appendChild(inventory);
   const canBook=availableCount>=Number(searchData.rooms)&&adultsAllowed;
   const packageGroup=document.createElement('div');
   packageGroup.className='booking-room-offers';
@@ -2548,14 +2582,19 @@ const createRoomResult=(room,searchData)=>{
   const previewButton=document.createElement('button');
   previewButton.className='booking-room-preview';
   previewButton.type='button';
-  previewButton.textContent=t('booking_room_preview');
   const galleryImages=JSON.parse(bookingRoomResults.dataset.roomGallery||'[]');
+  const previewImages=[...new Set([
+    room.room_image,
+    ...(Array.isArray(room.room_images)?room.room_images:[]),
+    ...galleryImages
+  ].filter(image=>typeof image==='string'&&image!==''))];
+  previewButton.textContent=t('booking_room_preview_count').replace('{count}',String(Math.max(1,previewImages.length)));
   previewButton.addEventListener('click',()=>openRoomPreview({
     tag:formatRoomField(room,'room_tag'),
     title:roomName,
     description:roomDescription,
     image:room.room_image||bookingRoomResults.dataset.roomFallback,
-    images:[...(Array.isArray(room.room_images)?room.room_images:[]),...galleryImages],
+    images:previewImages,
     fallback:bookingRoomResults.dataset.roomFallback
   }));
   visual.appendChild(previewButton);
@@ -2642,9 +2681,18 @@ const runAvailabilitySearch=async d=>{
     extra_bed:false
   };
   const visibleResults=data.results;
-  bookingRoomCards=visibleResults.map(room=>createRoomResult(room,searchData));
+  bookingRoomCards=visibleResults.map((room,index)=>{
+    const card=createRoomResult(room,searchData);
+    card.dataset.roomOrder=String(index);
+    return card;
+  });
   bookingRoomResults.replaceChildren(...bookingRoomCards);
   bookingRoomResults.hidden=false;
+  if(bookingResultsCount){
+    bookingResultsCount.textContent=t('booking_results_count').replace('{count}',String(visibleResults.length));
+    bookingResultsCount.hidden=false;
+  }
+  sortBookingRoomCards();
   if(d.room_type){
     const selectedIndex=visibleResults.findIndex(room=>Number(room.room_id)===Number(d.room_type));
     if(selectedIndex>=0
