@@ -184,6 +184,11 @@
   color: #e6e6e6;
 }
 
+:root[data-theme="dark"] .restaurant-pending-payment-head p,
+:root[data-theme="dark"] .restaurant-pending-payment-head strong {
+  color: #e6e6e6;
+}
+
 :root[data-theme="dark"] .restaurant-pending-payment-summary > strong,
 :root[data-theme="dark"] .restaurant-pending-payment-summary b,
 :root[data-theme="dark"] .restaurant-pending-payment-items strong,

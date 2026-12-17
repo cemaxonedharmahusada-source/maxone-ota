@@ -1998,3 +1998,26 @@ html,body{overflow-x:clip}
   .booking-checkout-dialog{width:calc(100vw - 16px);padding:14px}
   .booking-checkout-grid{grid-template-columns:minmax(0,1fr)}
 }
+
+:root[data-theme="dark"]{--muted:#e6e6e6}
+:root[data-theme="dark"] .eyebrow.dark,
+:root[data-theme="dark"] .booking-intro h2 em,
+:root[data-theme="dark"] .section-heading h2 em,
+:root[data-theme="dark"] .map-copy h2 em,
+:root[data-theme="dark"] .about-points b,
+:root[data-theme="dark"] .light-link,
+:root[data-theme="dark"] .facility-card>span,
+:root[data-theme="dark"] .facility-icon,
+:root[data-theme="dark"] .service-art,
+:root[data-theme="dark"] .booking-results-eyebrow,
+:root[data-theme="dark"] .booking-pickup-time-option.is-selected,
+:root[data-theme="dark"] .booking-pickup-time-separator,
+:root[data-theme="dark"] .booking-pickup-coordinates,
+:root[data-theme="dark"] .restaurant-pending-payment-status,
+:root[data-theme="dark"] .room-modal-close{color:#e6e6e6}
+:root[data-theme="dark"] .booking-hint,
+:root[data-theme="dark"] .service-card p{color:#e6e6e6}
+:root[data-theme="dark"] .booking-picker-popover .booking-picker-save{border-color:rgba(255,255,255,.55);color:#e6e6e6}
+:root[data-theme="dark"] .booking-picker-popover .booking-picker-save:hover{border-color:#fff;background:rgba(255,255,255,.1);color:#fff}
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder{color:#e6e6e6}
