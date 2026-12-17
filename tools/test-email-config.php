@@ -125,8 +125,8 @@ try {
         [['content_id' => 'maxone-logo'], ['content_id' => 'maxone-banner']]
     );
     email_config_test_assert(
-        str_contains($reservationHtml, 'background:#2978ff')
-            && !str_contains($reservationHtml, 'bgcolor="#2978ff"')
+        str_contains($reservationHtml, 'background:#10243d')
+            && !str_contains($reservationHtml, 'bgcolor="#10243d"')
             && str_contains($reservationHtml, 'BUKTI PEMESANAN MAXONE')
             && str_contains($reservationHtml, 'maxone-logo'),
         'Guest emails should retain the blue accent without a blue background behind the logo.'
@@ -169,8 +169,8 @@ try {
     );
     email_config_test_assert(
         str_contains($hotelHtml, 'BUKTI PEMESANAN MAXONE')
-            && str_contains($hotelHtml, 'background:#2978ff')
-            && !str_contains($hotelHtml, 'bgcolor="#2978ff"')
+            && str_contains($hotelHtml, 'background:#10243d')
+            && !str_contains($hotelHtml, 'bgcolor="#10243d"')
             && str_contains($hotelHtml, 'Nama tamu')
             && str_contains($hotelHtml, 'Guest &lt;Example&gt;')
             && str_contains($hotelHtml, 'cid:maxone-logo')

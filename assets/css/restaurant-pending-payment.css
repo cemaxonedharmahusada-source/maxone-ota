@@ -9,7 +9,7 @@
   gap: 10px;
   overflow: auto;
   padding: 16px;
-  border: 1px solid rgba(var(--brand-blue-rgb, 41, 120, 255), .24);
+  border: 1px solid rgba(var(--brand-blue-rgb, 16, 36, 61), .24);
   border-radius: 17px;
   background: var(--paper, #fff);
   color: var(--ink, #262626);
@@ -39,7 +39,7 @@
 
 .restaurant-pending-payment-head p {
   margin: 0;
-  color: var(--brand-blue, #2978ff);
+  color: var(--brand-blue, #10243d);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: .08em;
@@ -47,7 +47,7 @@
 }
 
 .restaurant-pending-payment-head strong {
-  color: var(--brand-blue, #2978ff);
+  color: var(--brand-blue, #10243d);
   font-size: 11px;
   white-space: nowrap;
 }
@@ -96,7 +96,7 @@
   margin: 0;
   padding: 9px 10px;
   border-radius: 10px;
-  background: rgba(var(--brand-blue-rgb, 41, 120, 255), .08);
+  background: rgba(var(--brand-blue-rgb, 16, 36, 61), .08);
   color: var(--ink, #262626);
   font-size: 9px;
   line-height: 1.55;
@@ -117,7 +117,7 @@
   width: 14px;
   height: 14px;
   margin: 0;
-  accent-color: var(--brand-blue, #2978ff);
+  accent-color: var(--brand-blue, #10243d);
 }
 
 .restaurant-pending-payment-actions {
@@ -133,10 +133,10 @@
   align-items: center;
   justify-content: center;
   padding: 8px 10px;
-  border: 1px solid rgba(var(--brand-blue-rgb, 41, 120, 255), .28);
+  border: 1px solid rgba(var(--brand-blue-rgb, 16, 36, 61), .28);
   border-radius: 10px;
   background: var(--paper, #fff);
-  color: var(--brand-blue, #2978ff);
+  color: var(--brand-blue, #10243d);
   font: 700 9px Poppins, Arial, sans-serif;
   text-align: center;
   cursor: pointer;
@@ -144,7 +144,7 @@
 
 .restaurant-pending-payment-actions .restaurant-pending-payment-resume {
   grid-column: 1 / -1;
-  background: var(--brand-blue, #2978ff);
+  background: var(--brand-blue, #10243d);
   color: #fff;
 }
 
@@ -169,7 +169,7 @@
   left: 18px;
   width: min(420px, calc(100% - 36px));
   padding: 13px 16px;
-  border: 1px solid rgba(var(--brand-blue-rgb, 41, 120, 255), .24);
+  border: 1px solid rgba(var(--brand-blue-rgb, 16, 36, 61), .24);
   border-radius: 12px;
   background: var(--paper, #fff);
   color: var(--ink, #262626);

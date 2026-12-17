@@ -1,31 +1,31 @@
 :root {
-  --navy: #18395f;
-  --deep: #102b4b;
-  --blue: #1d416d;
-  --aqua: #e6edf5;
-  --ink: #1d2b3c;
-  --muted: #687789;
-  --paper: #f5f7fa;
-  --brand-logo-green: #d7e4f1;
-  --brand-blue: #1d416d;
-  --brand-blue-rgb: 29, 65, 109;
-  --brand-blue-deep: #173657;
-  --brand-deep: #102b4b;
-  --shadow: 0 18px 48px rgba(18, 42, 69, 0.12);
+  --navy: #10243d;
+  --deep: #10243d;
+  --blue: #10243d;
+  --aqua: #10243d;
+  --ink: #10243d;
+  --muted: #666666;
+  --paper: #f6f6f6;
+  --brand-logo-green: #e6e6e6;
+  --brand-blue: #10243d;
+  --brand-blue-rgb: 16, 36, 61;
+  --brand-blue-deep: #10243d;
+  --brand-deep: #10243d;
+  --shadow: 0 18px 48px rgba(16, 36, 61, 0.12);
 }
 
 :root[data-theme="dark"] {
-  --paper: #111b29;
-  --ink: #e6edf5;
-  --muted: #a7b3c1;
-  --white: #e6edf5;
+  --paper: #10243d;
+  --ink: #e6e6e6;
+  --muted: #b0b0b0;
+  --white: #e6e6e6;
   --line: rgba(255, 255, 255, 0.16);
 }
 
 .topbar {
   height: 76px;
   border-bottom-color: rgba(255, 255, 255, 0.28);
-  background: linear-gradient(180deg, rgba(13, 35, 61, 0.2), transparent);
+  background: linear-gradient(180deg, rgba(16, 36, 61, 0.2), transparent);
 }
 
 .topbar nav {
@@ -43,7 +43,7 @@
   border: 1px solid rgba(255, 255, 255, 0.46);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.16);
-  box-shadow: 0 8px 24px rgba(10, 30, 52, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8px 24px rgba(16, 36, 61, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.2);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
@@ -56,15 +56,15 @@
   height: clamp(440px, 46vw, 630px);
   min-height: 0;
   aspect-ratio: auto;
-  background: #193958;
+  background: #10243d;
 }
 
 .hero-shade {
   background: linear-gradient(
     90deg,
-    rgba(16, 43, 75, 0.26) 0%,
-    rgba(16, 43, 75, 0.18) 30%,
-    rgba(16, 43, 75, 0.06) 52%,
+    rgba(16, 36, 61, 0.26) 0%,
+    rgba(16, 36, 61, 0.18) 30%,
+    rgba(16, 36, 61, 0.06) 52%,
     transparent 68%
   );
 }
@@ -82,7 +82,7 @@
   font-size: clamp(64px, 7vw, 96px) !important;
   line-height: 0.88 !important;
   letter-spacing: -0.045em;
-  text-shadow: 0 8px 24px rgba(13, 35, 61, 0.16);
+  text-shadow: 0 8px 24px rgba(16, 36, 61, 0.16);
 }
 
 .booking-section {
@@ -95,20 +95,20 @@
   border-color: rgba(255, 255, 255, 0.94);
   border-radius: 25px;
   background: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 20px 52px rgba(19, 43, 69, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  box-shadow: 0 20px 52px rgba(16, 36, 61, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .booking-field {
-  border-color: #e1e7ee;
+  border-color: rgba(16, 36, 61, 0.18);
   border-radius: 12px;
   background: #fff;
-  box-shadow: 0 3px 12px rgba(20, 42, 67, 0.045);
+  box-shadow: 0 3px 12px rgba(16, 36, 61, 0.045);
 }
 
 .booking-field:hover {
   border-color: rgba(var(--brand-blue-rgb), 0.42);
   background: #fff;
-  box-shadow: 0 7px 18px rgba(20, 42, 67, 0.08);
+  box-shadow: 0 7px 18px rgba(16, 36, 61, 0.08);
 }
 
 .booking-field:focus-within {
@@ -118,12 +118,12 @@
 }
 
 .booking-field > span {
-  color: #687789;
+  color: #10243d;
   font-weight: 500;
 }
 
 .booking-picker-toggle {
-  color: #1b2d42;
+  color: #10243d;
 }
 
 .booking-picker-toggle:focus-visible {
@@ -134,13 +134,13 @@
   min-height: 48px;
   border-radius: 999px;
   background: var(--brand-deep);
-  box-shadow: 0 9px 22px rgba(16, 43, 75, 0.16);
+  box-shadow: 0 9px 22px rgba(16, 36, 61, 0.16);
   font-size: 13px;
 }
 
 .booking-panel.glass-light .booking-submit:hover {
-  background: #183d67;
-  box-shadow: 0 12px 26px rgba(16, 43, 75, 0.24);
+  background: #10243d;
+  box-shadow: 0 12px 26px rgba(16, 36, 61, 0.24);
 }
 
 .promo-card,
@@ -259,7 +259,7 @@
 
 :root[data-theme="dark"] .booking-panel.glass-light:not(.is-sticky) {
   border-color: rgba(255, 255, 255, 0.14);
-  background: rgba(24, 37, 54, 0.94);
+  background: rgba(16, 36, 61, 0.94);
 }
 
 :root[data-theme="dark"] .booking-field {
@@ -268,11 +268,11 @@
 }
 
 :root[data-theme="dark"] .booking-field > span {
-  color: #b7c3d1;
+  color: #e6e6e6;
 }
 
 :root[data-theme="dark"] .booking-picker-toggle {
-  color: #eef3f8;
+  color: #f0f0f0;
 }
 
 @media (max-width: 900px) {
@@ -331,7 +331,7 @@
   }
 
   .topbar nav.open {
-    background: rgba(16, 43, 75, 0.97);
+    background: rgba(16, 36, 61, 0.97);
   }
 
   #services {
@@ -542,7 +542,7 @@
     grid-column: 2;
     grid-row: 1;
     height: 1px;
-    background: rgba(29, 43, 60, 0.12);
+    background: rgba(16, 36, 61, 0.12);
     content: "";
   }
 
@@ -561,7 +561,7 @@
 
 #about.hotel-about-section,
 #reviews.review-section {
-  background-color: #18385f;
+  background-color: #10243d;
   color: #fff;
 }
 
@@ -572,7 +572,7 @@
 #about .about-image > img {
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 14px;
-  box-shadow: 0 20px 46px rgba(4, 17, 36, 0.28);
+  box-shadow: 0 20px 46px rgba(16, 36, 61, 0.28);
 }
 
 #about .about-copy h2 {
@@ -583,7 +583,7 @@
 }
 
 #about .about-copy > p {
-  color: rgba(239, 245, 255, 0.82);
+  color: rgba(16, 36, 61, 0.82);
 }
 
 #about .about-architect-credit,
@@ -595,7 +595,7 @@
     rgba(255, 255, 255, 0.06)
   );
   box-shadow:
-    0 18px 48px rgba(4, 17, 36, 0.26),
+    0 18px 48px rgba(16, 36, 61, 0.26),
     inset 0 1px 0 rgba(255, 255, 255, 0.2);
   -webkit-backdrop-filter: blur(18px) saturate(135%);
   backdrop-filter: blur(18px) saturate(135%);
@@ -625,7 +625,7 @@
 }
 
 #reviews .review-grid > div:first-child > .eyebrow {
-  color: rgba(239, 245, 255, 0.72);
+  color: rgba(16, 36, 61, 0.72);
 }
 
 #reviews h2 {
@@ -643,14 +643,14 @@
 
 #reviews .review-grid > div:first-child > p {
   margin: 0 0 22px;
-  color: rgba(239, 245, 255, 0.78);
+  color: rgba(16, 36, 61, 0.78);
 }
 
 #reviews .button {
   border-color: rgba(255, 255, 255, 0.3);
   background: rgba(255, 255, 255, 0.1);
   box-shadow:
-    0 10px 24px rgba(4, 17, 36, 0.16),
+    0 10px 24px rgba(16, 36, 61, 0.16),
     inset 0 1px 0 rgba(255, 255, 255, 0.16);
   color: #fff;
 }
@@ -677,7 +677,7 @@
 }
 
 #reviews .review-glass p {
-  color: rgba(239, 245, 255, 0.78);
+  color: rgba(16, 36, 61, 0.78);
 }
 
 #reviews .review-glass .glass-link {

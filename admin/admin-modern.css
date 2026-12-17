@@ -6,14 +6,14 @@
   --bs-secondary-rgb: 102, 102, 102;
   --bs-tertiary-color: #666666;
   --bs-border-color: #d6d6d6;
-  --bs-primary: #2978ff;
-  --bs-primary-rgb: 41,120,255;
+  --bs-primary: #10243d;
+  --bs-primary-rgb: 16, 36, 61;
   --bs-primary-bg-subtle: #f4f4f4;
   --bs-primary-border-subtle: #d6d6d6;
-  --bs-primary-text-emphasis: #2978ff;
-  --bs-link-color: #2978ff;
-  --bs-link-hover-color: #2978ff;
-  --bs-menu-active-bg: #2978ff;
+  --bs-primary-text-emphasis: #10243d;
+  --bs-link-color: #10243d;
+  --bs-link-hover-color: #10243d;
+  --bs-menu-active-bg: #10243d;
   --bs-menu-active-color: #fff;
 }
 
@@ -24,45 +24,45 @@
   --bs-secondary-rgb: 153, 153, 153;
   --bs-tertiary-color: #999999;
   --bs-border-color: #4b4b4b;
-  --bs-primary: #2978ff;
-  --bs-primary-rgb: 41,120,255;
+  --bs-primary: #10243d;
+  --bs-primary-rgb: 16, 36, 61;
   --bs-primary-bg-subtle: #333333;
   --bs-primary-border-subtle: #4b4b4b;
-  --bs-primary-text-emphasis: #2978ff;
+  --bs-primary-text-emphasis: #e6e6e6;
   --bs-paper-bg: #333333;
   --bs-menu-bg: #333333;
-  --bs-menu-color: #bdc1c5;
+  --bs-menu-color: #bdbdbd;
   --bs-menu-hover-bg: #4b4b4b;
   --bs-menu-hover-color: #fff;
-  --bs-menu-active-bg: #2978ff;
+  --bs-menu-active-bg: #10243d;
   --bs-menu-active-color: #fff;
   --bs-navbar-bg: #333333;
 }
 
 .btn-primary {
   --bs-btn-color: #fff;
-  --bs-btn-bg: #2978ff;
-  --bs-btn-border-color: #2978ff;
+  --bs-btn-bg: #10243d;
+  --bs-btn-border-color: #10243d;
   --bs-btn-hover-color: #fff;
-  --bs-btn-hover-bg: #2978ff;
-  --bs-btn-hover-border-color: #2978ff;
+  --bs-btn-hover-bg: #10243d;
+  --bs-btn-hover-border-color: #10243d;
   --bs-btn-active-color: #fff;
-  --bs-btn-active-bg: #2978ff;
-  --bs-btn-active-border-color: #2978ff;
+  --bs-btn-active-bg: #10243d;
+  --bs-btn-active-border-color: #10243d;
   --bs-btn-disabled-color: #fff;
-  --bs-btn-disabled-bg: #2978ff;
-  --bs-btn-disabled-border-color: #2978ff;
-  --bs-btn-focus-shadow-rgb: 41,120,255;
+  --bs-btn-disabled-bg: #10243d;
+  --bs-btn-disabled-border-color: #10243d;
+  --bs-btn-focus-shadow-rgb: 16, 36, 61;
 }
 
 .btn-outline-secondary {
   --bs-btn-color: #666666;
   --bs-btn-border-color: #d6d6d6;
   --bs-btn-hover-color: #fff;
-  --bs-btn-hover-bg: #2978ff;
-  --bs-btn-hover-border-color: #2978ff;
-  --bs-btn-active-bg: #2978ff;
-  --bs-btn-active-border-color: #2978ff;
+  --bs-btn-hover-bg: #10243d;
+  --bs-btn-hover-border-color: #10243d;
+  --bs-btn-active-bg: #10243d;
+  --bs-btn-active-border-color: #10243d;
 }
 
 .admin-app-shell,
@@ -85,7 +85,7 @@
   border: 0;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 0;
-  background: #1f2937;
+  background: #10243d;
   box-shadow: 0 3px 14px rgba(0, 0, 0, 0.12);
   color: #fff;
 }
@@ -165,8 +165,8 @@
 }
 
 .admin-topbar-home {
-  border-color: rgba(99, 153, 255, 0.4);
-  background: rgba(41, 120, 255, 0.18);
+  border-color: rgba(16, 36, 61, 0.4);
+  background: rgba(16, 36, 61, 0.18);
   color: #fff;
 }
 
@@ -176,8 +176,8 @@
 }
 
 .admin-topbar-home:hover {
-  border-color: #2978ff;
-  background: #2978ff;
+  border-color: #10243d;
+  background: #10243d;
 }
 
 .admin-topbar-link:focus-visible,
@@ -557,7 +557,7 @@
   border: 1px solid var(--bs-border-color);
   border-radius: 1rem;
   background: var(--bs-paper-bg, #fff);
-  box-shadow: 0 3px 10px rgba(31, 41, 55, 0.08);
+  box-shadow: 0 3px 10px rgba(16, 36, 61, 0.08);
   color: var(--bs-heading-color);
   text-align: center;
   text-decoration: none;
@@ -567,7 +567,7 @@
 .admin-module-card:hover {
   transform: translateY(-3px);
   border-color: var(--bs-primary);
-  box-shadow: 0 9px 22px rgba(31, 41, 55, 0.13);
+  box-shadow: 0 9px 22px rgba(16, 36, 61, 0.13);
   color: var(--bs-heading-color);
 }
 
@@ -584,7 +584,7 @@
 .admin-module-card-disabled:hover {
   transform: none;
   border-color: var(--bs-border-color);
-  box-shadow: 0 3px 10px rgba(31, 41, 55, 0.08);
+  box-shadow: 0 3px 10px rgba(16, 36, 61, 0.08);
   color: var(--bs-heading-color);
 }
 
@@ -1020,7 +1020,7 @@
   padding: 0.4rem;
   overflow: hidden;
   border-radius: 0.5rem;
-  background: linear-gradient(135deg, #2978ff, #174ba8);
+  background: linear-gradient(135deg, #10243d, #10243d);
   color: #fff;
   text-align: center;
 }
@@ -1215,7 +1215,7 @@ video.banner-current-preview {
   border-left: 4px solid var(--bs-primary);
   border-radius: 0.8rem;
   background: var(--bs-paper-bg, #fff) !important;
-  box-shadow: 0 0.2rem 0.75rem rgba(20, 33, 55, 0.06);
+  box-shadow: 0 0.2rem 0.75rem rgba(16, 36, 61, 0.06);
   color: var(--bs-body-color) !important;
 }
 
@@ -1228,7 +1228,7 @@ video.banner-current-preview {
 }
 
 .restaurant-orders-stat.is-closed {
-  border-left-color: #77808c;
+  border-left-color: #10243d;
 }
 
 .restaurant-orders-stat .inner {
@@ -1274,7 +1274,7 @@ video.banner-current-preview {
 }
 
 .restaurant-orders-stat.is-closed .icon {
-  color: #77808c;
+  color: #10243d;
 }
 
 .restaurant-orders-history {
@@ -1282,7 +1282,7 @@ video.banner-current-preview {
   border: 1px solid var(--bs-border-color);
   border-radius: 0.85rem;
   background: var(--bs-paper-bg, #fff);
-  box-shadow: 0 0.25rem 1rem rgba(20, 33, 55, 0.06);
+  box-shadow: 0 0.25rem 1rem rgba(16, 36, 61, 0.06);
 }
 
 .restaurant-orders-toolbar {
@@ -1550,7 +1550,7 @@ video.banner-current-preview {
   border-left: 4px solid var(--bs-primary);
   border-radius: 0.8rem;
   background: var(--bs-paper-bg, #fff) !important;
-  box-shadow: 0 0.2rem 0.75rem rgba(20, 33, 55, 0.06);
+  box-shadow: 0 0.2rem 0.75rem rgba(16, 36, 61, 0.06);
   color: var(--bs-body-color) !important;
 }
 
@@ -1563,7 +1563,7 @@ video.banner-current-preview {
 }
 
 .room-reservations-stat.is-review {
-  border-left-color: #77808c;
+  border-left-color: #10243d;
 }
 
 .room-reservations-stat .inner {
@@ -1609,7 +1609,7 @@ video.banner-current-preview {
 }
 
 .room-reservations-stat.is-review .icon {
-  color: #77808c;
+  color: #10243d;
 }
 
 .room-reservations-history {
@@ -1617,7 +1617,7 @@ video.banner-current-preview {
   border: 1px solid var(--bs-border-color);
   border-radius: 0.85rem;
   background: var(--bs-paper-bg, #fff);
-  box-shadow: 0 0.25rem 1rem rgba(20, 33, 55, 0.06);
+  box-shadow: 0 0.25rem 1rem rgba(16, 36, 61, 0.06);
 }
 
 .room-reservations-toolbar {
@@ -1785,7 +1785,7 @@ video.banner-current-preview {
   border: 1px solid var(--bs-border-color);
   border-radius: 0.65rem;
   background: var(--bs-paper-bg, #fff);
-  box-shadow: 0 0.25rem 0.8rem rgba(20, 33, 55, 0.08);
+  box-shadow: 0 0.25rem 0.8rem rgba(16, 36, 61, 0.08);
 }
 
 .room-reservation-reschedule form label {
@@ -1897,7 +1897,7 @@ video.banner-current-preview {
   border: 1px solid var(--bs-border-color);
   border-radius: 0.8rem;
   background: var(--bs-paper-bg, #fff);
-  box-shadow: 0 0.2rem 0.8rem rgba(20, 33, 55, 0.05);
+  box-shadow: 0 0.2rem 0.8rem rgba(16, 36, 61, 0.05);
 }
 
 .guest-admin-detail-grid,
@@ -2497,7 +2497,7 @@ video.banner-current-preview {
   min-width: 0;
   margin: 0;
   padding: 1.15rem;
-  border: 1px solid #e1e8ed;
+  border: 1px solid rgba(16, 36, 61, 0.18);
   border-radius: 0.9rem;
   background: #f8fafb;
 }
@@ -2507,7 +2507,7 @@ video.banner-current-preview {
   width: auto;
   margin: 0;
   padding: 0 0.45rem;
-  color: #233447;
+  color: #10243d;
   font-size: 1rem;
   font-weight: 700;
 }
@@ -2515,7 +2515,7 @@ video.banner-current-preview {
 .admin-menu-pricing-help,
 .admin-menu-pricing-note {
   display: block;
-  color: #657587;
+  color: #10243d;
   font-size: 0.83rem;
 }
 
@@ -2536,7 +2536,7 @@ video.banner-current-preview {
 .admin-menu-price-card {
   min-width: 0;
   padding: 0.9rem;
-  border: 1px solid #dfe7ed;
+  border: 1px solid rgba(16, 36, 61, 0.18);
   border-radius: 0.75rem;
   background: #fff;
 }
@@ -2552,12 +2552,12 @@ video.banner-current-preview {
   justify-content: space-between;
   gap: 0.5rem;
   margin-bottom: 0.7rem;
-  color: #233447;
+  color: #10243d;
   font-weight: 700;
 }
 
 .admin-menu-price-card-heading small {
-  color: #718095;
+  color: #10243d;
   font-size: 0.75rem;
   font-weight: 600;
 }
@@ -2576,7 +2576,7 @@ video.banner-current-preview {
   display: block;
   width: auto;
   margin: 0 0 0.35rem;
-  color: #44566a;
+  color: #10243d;
   font-size: 0.8rem;
   font-weight: 600;
 }
@@ -2662,14 +2662,14 @@ video.banner-current-preview {
   place-items: center;
   border: 0;
   border-radius: 0.5rem;
-  color: #64748b;
-  background: #eef2f6;
+  color: #10243d;
+  background: #f0f0f0;
   cursor: pointer;
 }
 
 .admin-menu-fee-close:hover {
-  color: #1f2937;
-  background: #e2e8f0;
+  color: #10243d;
+  background: rgba(16, 36, 61, 0.08);
 }
 
 .admin-menu-subgroup-form {

@@ -123,7 +123,7 @@ function maxone_room_booking_email_html(
         : '<span style="color:#30343b;font-size:22px;font-weight:700;letter-spacing:2px">MAXONE</span>';
     $button = $actionUrl === null
         ? ''
-        : '<a href="' . maxone_room_booking_email_escape($actionUrl) . '" style="display:inline-block;padding:12px 22px;border:1px solid #2978ff;border-radius:8px;background:#2978ff;color:#fff;font-size:14px;font-weight:700;text-decoration:none">'
+        : '<a href="' . maxone_room_booking_email_escape($actionUrl) . '" style="display:inline-block;padding:12px 22px;border:1px solid #10243d;border-radius:8px;background:#10243d;color:#fff;font-size:14px;font-weight:700;text-decoration:none">'
             . maxone_room_booking_email_escape($actionLabel) . '</a>';
     $bookingName = maxone_room_booking_email_escape((string)$booking['guest_name_snapshot']);
     $hotelName = maxone_room_booking_email_escape((string)($booking['hotel_name'] ?: 'MAXONE Hotel Dharmahusada'));
@@ -135,46 +135,46 @@ function maxone_room_booking_email_html(
     $specialGreetingsLine = maxone_room_booking_email_special_greetings_line($booking);
     $specialGreetingsRow = $specialGreetingsLine === null
         ? ''
-        : '<tr><td style="padding:9px 11px;border-bottom:1px solid #dfe7f2;color:#607183;font-size:11px">SPECIAL GREETINGS</td>'
-            . '<td align="right" style="padding:9px 11px;border-bottom:1px solid #dfe7f2;color:#25282a;font-size:13px;font-weight:700">'
+        : '<tr><td style="padding:9px 11px;border-bottom:1px solid #e0e0e0;color:#666666;font-size:11px">SPECIAL GREETINGS</td>'
+            . '<td align="right" style="padding:9px 11px;border-bottom:1px solid #e0e0e0;color:#25282a;font-size:13px;font-weight:700">'
             . maxone_room_booking_email_escape(substr($specialGreetingsLine, strlen('Special Greetings: '))) . '</td></tr>';
     $attachmentNote = $attachmentLabel === ''
         ? ''
-        : '<p style="margin:16px 0 0;padding:12px 14px;border:1px solid #cbdcf5;border-radius:8px;background:#edf4ff;color:#425466;font-size:13px;line-height:1.55">Dokumen reservasi PDF terlampir: <strong>'
+        : '<p style="margin:16px 0 0;padding:12px 14px;border:1px solid #d6d6d6;border-radius:8px;background:#f5f5f5;color:#10243d;font-size:13px;line-height:1.55">Dokumen reservasi PDF terlampir: <strong>'
             . maxone_room_booking_email_escape($attachmentLabel) . '</strong>.</p>';
     $preheader = maxone_room_booking_email_escape($intro . ' · ' . $invoice);
 
     return '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         . '<title>' . maxone_room_booking_email_escape($title) . '</title>'
-        . '</head><body style="margin:0;padding:0;background:#f4f7fb;color:#25282a;font-family:Arial,Helvetica,sans-serif">'
+        . '</head><body style="margin:0;padding:0;background:#f5f5f5;color:#25282a;font-family:Arial,Helvetica,sans-serif">'
         . '<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">' . $preheader . '</div>'
-        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f7fb">'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f5f5f5">'
         . '<tr><td align="center" style="padding:24px 12px">'
-        . '<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;border:1px solid #dfe7f2;border-radius:12px;overflow:hidden;background:#fff">'
+        . '<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;border:1px solid #e0e0e0;border-radius:12px;overflow:hidden;background:#fff">'
         . '<tr><td width="66%" style="padding:14px 18px;background:#fff;vertical-align:middle">'
-        . '<p style="margin:0 0 4px;color:#2978ff;font-size:10px;font-weight:700;letter-spacing:1px">BUKTI PEMESANAN MAXONE</p>'
+        . '<p style="margin:0 0 4px;color:#10243d;font-size:10px;font-weight:700;letter-spacing:1px">BUKTI PEMESANAN MAXONE</p>'
         . '<h1 style="margin:0;color:#25282a;font-size:20px;line-height:1.25">' . maxone_room_booking_email_escape($title) . '</h1>'
-        . '<p style="margin:6px 0 0;color:#1d5fcf;font-size:15px;font-weight:700">' . $invoice . '</p>'
-        . '<span style="display:inline-block;margin-top:6px;padding:5px 8px;border:1px solid #2978ff;border-radius:999px;background:#eaf2ff;color:#1d5fcf;font-size:9px;font-weight:700;letter-spacing:.3px">' . maxone_room_booking_email_escape($statusLabel) . '</span>'
+        . '<p style="margin:6px 0 0;color:#10243d;font-size:15px;font-weight:700">' . $invoice . '</p>'
+        . '<span style="display:inline-block;margin-top:6px;padding:5px 8px;border:1px solid #10243d;border-radius:999px;background:#f5f5f5;color:#10243d;font-size:9px;font-weight:700;letter-spacing:.3px">' . maxone_room_booking_email_escape($statusLabel) . '</span>'
         . '</td><td width="34%" align="center" bgcolor="#fff" style="padding:12px;background:#fff;vertical-align:middle">' . $logo . '</td></tr>'
-        . '<tr><td colspan="2" style="height:4px;background:#2978ff;font-size:0;line-height:0">&nbsp;</td></tr>'
+        . '<tr><td colspan="2" style="height:4px;background:#10243d;font-size:0;line-height:0">&nbsp;</td></tr>'
         . '<tr><td colspan="2" style="padding:22px 24px 24px">'
         . '<p style="margin:0 0 16px;color:#4f5964;font-size:14px;line-height:1.6">Yth. ' . $bookingName . ',<br>'
         . maxone_room_booking_email_escape($intro) . '</p>'
-        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 14px;border:1px solid #dfe7f2;border-collapse:collapse">'
-        . '<tr><td style="padding:9px 11px;border-bottom:1px solid #dfe7f2;color:#607183;font-size:11px">KAMAR</td>'
-        . '<td align="right" style="padding:9px 11px;border-bottom:1px solid #dfe7f2;color:#25282a;font-size:13px;font-weight:700">' . $roomName . '</td></tr>'
-        . '<tr><td style="padding:9px 11px;border-bottom:1px solid #dfe7f2;color:#607183;font-size:11px">CHECK-IN / CHECK-OUT</td>'
-        . '<td align="right" style="padding:9px 11px;border-bottom:1px solid #dfe7f2;color:#25282a;font-size:13px;font-weight:700">' . $checkin . ' – ' . $checkout . '</td></tr>'
-        . '<tr><td style="padding:9px 11px;border-bottom:1px solid #dfe7f2;color:#607183;font-size:11px">KAMAR / TAMU</td>'
-        . '<td align="right" style="padding:9px 11px;border-bottom:1px solid #dfe7f2;color:#25282a;font-size:13px;font-weight:700">'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 14px;border:1px solid #e0e0e0;border-collapse:collapse">'
+        . '<tr><td style="padding:9px 11px;border-bottom:1px solid #e0e0e0;color:#666666;font-size:11px">KAMAR</td>'
+        . '<td align="right" style="padding:9px 11px;border-bottom:1px solid #e0e0e0;color:#25282a;font-size:13px;font-weight:700">' . $roomName . '</td></tr>'
+        . '<tr><td style="padding:9px 11px;border-bottom:1px solid #e0e0e0;color:#666666;font-size:11px">CHECK-IN / CHECK-OUT</td>'
+        . '<td align="right" style="padding:9px 11px;border-bottom:1px solid #e0e0e0;color:#25282a;font-size:13px;font-weight:700">' . $checkin . ' – ' . $checkout . '</td></tr>'
+        . '<tr><td style="padding:9px 11px;border-bottom:1px solid #e0e0e0;color:#666666;font-size:11px">KAMAR / TAMU</td>'
+        . '<td align="right" style="padding:9px 11px;border-bottom:1px solid #e0e0e0;color:#25282a;font-size:13px;font-weight:700">'
         . (int)$booking['room_count'] . ' kamar · ' . (int)$booking['guests'] . ' tamu</td></tr>'
         . $specialGreetingsRow
         . '<tr><td style="padding:9px 11px;color:#25282a;font-size:12px;font-weight:700">TOTAL DIBAYAR</td>'
-        . '<td align="right" style="padding:9px 11px;background:#1d5fcf;color:#fff;font-size:16px;font-weight:700">' . $amount . '</td></tr>'
+        . '<td align="right" style="padding:9px 11px;background:#10243d;color:#fff;font-size:16px;font-weight:700">' . $amount . '</td></tr>'
         . '</table><div style="text-align:left">' . $button . '</div>' . $attachmentNote
         . '<p style="margin:16px 0 0;color:#687174;font-size:12px;line-height:1.5">Simpan email ini sebagai referensi reservasi Anda.</p>'
-        . '</td></tr><tr><td colspan="2" style="padding:14px 18px;border-top:1px solid #dfe7f2;background:#f4f7fb;color:#6d7476;font-size:11px;line-height:1.5;text-align:center">'
+        . '</td></tr><tr><td colspan="2" style="padding:14px 18px;border-top:1px solid #e0e0e0;background:#f5f5f5;color:#6d7476;font-size:11px;line-height:1.5;text-align:center">'
         . $hotelName . ' · Email otomatis reservasi</td></tr></table>'
         . '</td></tr></table></body></html>';
 }
@@ -277,34 +277,34 @@ function maxone_room_booking_hotel_email_html(array $booking, array $inlineImage
     }
     $details = '';
     foreach ($rows as $index => $row) {
-        $background = $index % 2 === 0 ? '#edf4ff' : '#ffffff';
-        $details .= '<tr><td style="width:34%;padding:10px 12px;border-bottom:1px solid #dfe7f2;background:'
+        $background = $index % 2 === 0 ? '#f5f5f5' : '#ffffff';
+        $details .= '<tr><td style="width:34%;padding:10px 12px;border-bottom:1px solid #e0e0e0;background:'
             . $background . ';color:#68747f;font-size:12px">' . maxone_room_booking_email_escape($row[0])
-            . '</td><td style="padding:10px 12px;border-bottom:1px solid #dfe7f2;background:'
+            . '</td><td style="padding:10px 12px;border-bottom:1px solid #e0e0e0;background:'
             . $background . ';color:#25282a;font-size:13px;font-weight:600;line-height:1.55">'
             . maxone_room_booking_email_escape($row[1]) . '</td></tr>';
     }
 
     return '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         . '<title>Booking confirmed - ' . maxone_room_booking_email_escape((string)$booking['invoice_number']) . '</title>'
-        . '</head><body style="margin:0;padding:0;background:#f4f7fb;color:#25282a;font-family:Arial,Helvetica,sans-serif">'
+        . '</head><body style="margin:0;padding:0;background:#f5f5f5;color:#25282a;font-family:Arial,Helvetica,sans-serif">'
         . '<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">Booking terkonfirmasi · '
         . maxone_room_booking_email_escape((string)$booking['invoice_number']) . '</div>'
-        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f7fb">'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f5f5f5">'
         . '<tr><td align="center" style="padding:24px 12px">'
-        . '<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;border:1px solid #dfe7f2;border-radius:12px;overflow:hidden;background:#fff">'
+        . '<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;border:1px solid #e0e0e0;border-radius:12px;overflow:hidden;background:#fff">'
         . '<tr><td width="66%" style="padding:14px 18px;background:#fff;vertical-align:middle">'
-        . '<p style="margin:0 0 4px;color:#2978ff;font-size:10px;font-weight:700;letter-spacing:1px">BUKTI PEMESANAN MAXONE</p>'
+        . '<p style="margin:0 0 4px;color:#10243d;font-size:10px;font-weight:700;letter-spacing:1px">BUKTI PEMESANAN MAXONE</p>'
         . '<h1 style="margin:0;color:#25282a;font-size:20px;line-height:1.25">Reservasi terkonfirmasi</h1>'
-        . '<p style="margin:6px 0 0;color:#1d5fcf;font-size:15px;font-weight:700">'
+        . '<p style="margin:6px 0 0;color:#10243d;font-size:15px;font-weight:700">'
         . maxone_room_booking_email_escape((string)$booking['invoice_number']) . '</p>'
         . '</td><td width="34%" align="center" bgcolor="#fff" style="padding:12px;background:#fff;vertical-align:middle">' . $logo . '</td></tr>'
-        . '<tr><td colspan="2" style="height:4px;background:#2978ff;font-size:0;line-height:0">&nbsp;</td></tr>'
+        . '<tr><td colspan="2" style="height:4px;background:#10243d;font-size:0;line-height:0">&nbsp;</td></tr>'
         . '<tr><td colspan="2" style="padding:22px 24px 24px">'
         . '<p style="margin:0 0 16px;color:#4f5964;font-size:14px;line-height:1.6">Berikut detail reservasi kamar yang telah terkonfirmasi.</p>'
-        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #dfe7f2;border-collapse:collapse">'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #e0e0e0;border-collapse:collapse">'
         . $details . '</table>'
-        . '</td></tr><tr><td colspan="2" style="padding:14px 18px;border-top:1px solid #dfe7f2;background:#f4f7fb;color:#6d7476;font-size:11px;line-height:1.5;text-align:center">'
+        . '</td></tr><tr><td colspan="2" style="padding:14px 18px;border-top:1px solid #e0e0e0;background:#f5f5f5;color:#6d7476;font-size:11px;line-height:1.5;text-align:center">'
         . $hotelName . ' · Notifikasi otomatis reservasi</td></tr></table>'
         . '</td></tr></table></body></html>';
 }

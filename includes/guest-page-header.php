@@ -10,7 +10,7 @@ $guestUseAvatarCropper = !empty($guestUseAvatarCropper);
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#2978ff">
+  <meta name="theme-color" content="#10243d">
   <title><?=h($guestPageTitle)?> | MAXONE</title>
   <script>if(localStorage.getItem('maxone-theme')==='dark'){document.documentElement.dataset.theme='dark';}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">

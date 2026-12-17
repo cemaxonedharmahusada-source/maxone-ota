@@ -647,7 +647,7 @@ const applyTheme=theme=>{
   themeToggle?.setAttribute('aria-label',t(dark?'theme_enable_light':'theme_enable_dark'));
   document.getElementById('themeIcon').textContent=dark?'☀':'☾';
   document.getElementById('themeLabel').textContent=t(dark?'theme_light':'theme_dark');
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content','#2978ff');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content','#10243d');
 };
 applyTheme(themeRoot.dataset.theme==='dark'?'dark':'light');
 themeToggle?.addEventListener('click',()=>{

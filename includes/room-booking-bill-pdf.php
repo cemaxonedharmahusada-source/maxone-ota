@@ -298,39 +298,39 @@ function maxone_room_booking_pdf_render(PDO $pdo, string $invoice, bool $require
         .brand-cell{width:34%;padding:8px;background:#fff;text-align:center}
         .brand-logo{display:block;width:170px;max-width:100%;height:auto;margin:0 auto}
         .document-heading{width:66%;padding:10px 14px;text-align:left;background:#fff}
-        .eyebrow{margin:0 0 3px;color:#2978ff;font-size:9px;font-weight:bold;letter-spacing:1.1px;text-transform:uppercase}
+        .eyebrow{margin:0 0 3px;color:#10243d;font-size:9px;font-weight:bold;letter-spacing:1.1px;text-transform:uppercase}
         h1{margin:0;color:#25282a;font-size:16px;line-height:1.2}
-        .invoice-number{margin-top:5px;color:#1d5fcf;font-size:15px;font-weight:bold;letter-spacing:.25px}
-        .status{display:inline-block;margin-top:6px;padding:5px 8px;border:1px solid #2978ff;border-radius:999px;background:#eaf2ff;color:#1d5fcf;font-size:9px;font-weight:bold;letter-spacing:.3px;text-transform:uppercase}
-        .status.pending{border:1px solid #2978ff;background:transparent;color:#1d5fcf}
-        .blue-rule{height:4px;margin:0 0 12px;background:#dfeaff;border-bottom:2px solid #2978ff}
+        .invoice-number{margin-top:5px;color:#10243d;font-size:15px;font-weight:bold;letter-spacing:.25px}
+        .status{display:inline-block;margin-top:6px;padding:5px 8px;border:1px solid #10243d;border-radius:999px;background:#f5f5f5;color:#10243d;font-size:9px;font-weight:bold;letter-spacing:.3px;text-transform:uppercase}
+        .status.pending{border:1px solid #10243d;background:transparent;color:#10243d}
+        .blue-rule{height:4px;margin:0 0 12px;background:#f5f5f5;border-bottom:2px solid #10243d}
         .section{margin-top:15px;padding:0}
-        .section-title{margin:0 0 9px;padding:0 0 7px;border-bottom:2px solid #bcd3f8;color:#1d5fcf;font-size:13px;font-weight:bold;letter-spacing:.55px;text-transform:uppercase}
+        .section-title{margin:0 0 9px;padding:0 0 7px;border-bottom:2px solid #d6d6d6;color:#10243d;font-size:13px;font-weight:bold;letter-spacing:.55px;text-transform:uppercase}
         table.details,table.payment{width:100%;border-collapse:separate;border-spacing:0}
-        table.details th,table.details td{padding:9px 10px;border-bottom:1px solid #dfe7f2;background:#fff;text-align:left;vertical-align:top;font-size:12px}
-        table.details th{width:31%;color:#607183;font-weight:normal}
+        table.details th,table.details td{padding:9px 10px;border-bottom:1px solid #e0e0e0;background:#fff;text-align:left;vertical-align:top;font-size:12px}
+        table.details th{width:31%;color:#666666;font-weight:normal}
         table.details td{color:#25282a;font-weight:bold}
-        table.details tr:first-child th,table.details tr:first-child td{border-top:1px solid #dfe7f2}
+        table.details tr:first-child th,table.details tr:first-child td{border-top:1px solid #e0e0e0}
         table.details tr:first-child th{border-top-left-radius:7px}
         table.details tr:first-child td{border-top-right-radius:7px}
         .dates{width:100%;margin:0 0 9px;border-collapse:separate;border-spacing:9px 0}
-        .dates td{width:50%;padding:13px 13px;border:1px solid #cbdcf5;border-radius:8px;background:#edf4ff;vertical-align:top}
-        .date-label{display:block;margin-bottom:5px;color:#52739f;font-size:10px;font-weight:bold;letter-spacing:.7px;text-transform:uppercase}
+        .dates td{width:50%;padding:13px 13px;border:1px solid #d6d6d6;border-radius:8px;background:#f5f5f5;vertical-align:top}
+        .date-label{display:block;margin-bottom:5px;color:#10243d;font-size:10px;font-weight:bold;letter-spacing:.7px;text-transform:uppercase}
         .date-value{color:#25282a;font-size:15px;font-weight:bold}
-        table.payment th{padding:9px 10px;border-bottom:1px solid #9dbef1;background:#2978ff;color:#fff;text-align:left;font-size:10px;letter-spacing:.35px;text-transform:uppercase}
-        table.payment td{padding:9px 10px;border-bottom:1px solid #dfe7f2;background:#fff;vertical-align:top;font-size:12px}
+        table.payment th{padding:9px 10px;border-bottom:1px solid #d6d6d6;background:#10243d;color:#fff;text-align:left;font-size:10px;letter-spacing:.35px;text-transform:uppercase}
+        table.payment td{padding:9px 10px;border-bottom:1px solid #e0e0e0;background:#fff;vertical-align:top;font-size:12px}
         table.payment .amount{text-align:right;white-space:nowrap;font-weight:bold}
-        table.payment tfoot td{padding:12px 10px;border:0;border-top:2px solid #2978ff;background:#1d5fcf;color:#fff;font-size:14px;font-weight:bold}
+        table.payment tfoot td{padding:12px 10px;border:0;border-top:2px solid #10243d;background:#10243d;color:#fff;font-size:14px;font-weight:bold}
         table.payment tfoot td.amount{color:#fff}
         .payment-info table.details th{width:31%}
-        .terms-page{page-break-before:always;color:#364250}
-        .terms-page .section-title{margin:0 0 7px;padding-bottom:6px;font-size:14px;color:#1d5fcf}
-        .terms-hotel{margin:-3px 0 8px;color:#607183;font-size:10px;font-weight:bold}
-        .terms-intro{margin:0 0 10px;color:#596572;font-size:10px;line-height:1.45}
+        .terms-page{page-break-before:always;color:#10243d}
+        .terms-page .section-title{margin:0 0 7px;padding-bottom:6px;font-size:14px;color:#10243d}
+        .terms-hotel{margin:-3px 0 8px;color:#666666;font-size:10px;font-weight:bold}
+        .terms-intro{margin:0 0 10px;color:#666666;font-size:10px;line-height:1.45}
         .terms-columns{width:100%;border-collapse:separate;border-spacing:10px 0;table-layout:fixed}
         .terms-column{width:50%;padding:0;vertical-align:top}
-        .terms-group{page-break-inside:avoid;margin:0 0 8px;padding:8px 9px;border:1px solid #cbdcf5;border-radius:6px;background:#fff}
-        .terms-group h3{margin:0 0 5px;color:#1d5fcf;font-size:10px;line-height:1.35}
+        .terms-group{page-break-inside:avoid;margin:0 0 8px;padding:8px 9px;border:1px solid #d6d6d6;border-radius:6px;background:#fff}
+        .terms-group h3{margin:0 0 5px;color:#10243d;font-size:10px;line-height:1.35}
         .terms-group ul{margin:0;padding-left:13px}
         .terms-group li{margin:0 0 3px;padding-left:1px;font-size:9px;line-height:1.4}
     </style></head><body>

@@ -217,7 +217,7 @@ $titleSuffix=['id'=>'Reservasi Resmi','en'=>'Official Booking','zh'=>'官方预�
 <html lang="<?=h($lang)?>">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#2978ff">
+  <meta name="theme-color" content="#10243d">
   <meta name="description" content="<?=e($metaDescriptions[$lang]??$metaDescriptions['id'])?>">
   <title><?=e($hotel['name'])?> | <?=e($titleSuffix[$lang]??$titleSuffix['id'])?></title>
   <script>document.documentElement.classList.add('has-page-loader');if(localStorage.getItem('maxone-theme')==='dark'){document.documentElement.dataset.theme='dark';}</script>

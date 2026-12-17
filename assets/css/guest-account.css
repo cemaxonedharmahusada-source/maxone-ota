@@ -91,8 +91,8 @@ body.guest-profile-drawer-page .guest-account-shell{margin:auto}
 :root[data-theme="dark"] .guest-account-card h1,:root[data-theme="dark"] .guest-profile-section h2,:root[data-theme="dark"] .guest-account-form label{color:#e6e6e6}
 :root[data-theme="dark"] .guest-voucher-group h3{color:#e6e6e6}
 :root[data-theme="dark"] .guest-account-form input,:root[data-theme="dark"] .guest-account-form textarea,:root[data-theme="dark"] .guest-account-form select{border-color:#4b4b4b;background:#1f1f1f;color:#e6e6e6}
-:root[data-theme="dark"] .guest-password-toggle{color:#2978ff}
-:root[data-theme="dark"] .guest-account-links a,:root[data-theme="dark"] .guest-account-card a,:root[data-theme="dark"] .guest-logout-button{color:#2978ff}
+:root[data-theme="dark"] .guest-password-toggle{color:#e6e6e6}
+:root[data-theme="dark"] .guest-account-links a,:root[data-theme="dark"] .guest-account-card a,:root[data-theme="dark"] .guest-logout-button{color:#e6e6e6}
 :root[data-theme="dark"] .guest-account-message{border-color:#754444;background:#382326;color:#ffd9d9}
 :root[data-theme="dark"] .guest-account-success{border-color:#315c48;background:#1b3429;color:#b9e8cf}
 :root[data-theme="dark"] .guest-phone-country-toggle,:root[data-theme="dark"] .guest-phone-country-menu{border-color:#4b4b4b;background:#1f1f1f;color:#e6e6e6}
@@ -212,7 +212,7 @@ body.guest-profile-drawer-page .guest-account-shell{margin:auto}
 .guest-profile-form[hidden],.guest-profile-section[hidden]{display:none!important}
 :root[data-theme="dark"] .guest-profile-nav,:root[data-theme="dark"] .guest-profile-form,:root[data-theme="dark"] .guest-profile-section,:root[data-theme="dark"] .guest-profile-summary,:root[data-theme="dark"] .guest-profile-password-change-flow{border-color:#4b4b4b;background:#242424}
 :root[data-theme="dark"] .guest-profile-summary-details h2{color:#e6e6e6}
-:root[data-theme="dark"] .guest-profile-edit-cancel{color:#2978ff}
+:root[data-theme="dark"] .guest-profile-edit-cancel{color:#e6e6e6}
 :root[data-theme="dark"] .guest-password-confirm-dialog{border-color:#4b4b4b;background:#1f1f1f;color:#e6e6e6}
 :root[data-theme="dark"] .guest-profile-nav a.is-active,:root[data-theme="dark"] .guest-profile-nav a:focus-visible{background:var(--brand-blue);color:#fff}
 @media(max-width:620px){
@@ -231,13 +231,13 @@ body.guest-profile-drawer-page .guest-account-shell{margin:auto}
 }
 
 body.guest-profile-drawer-page {
-  background: #f4f6fa;
+  background: #f5f5f5;
 }
 
 body.guest-profile-drawer-page .guest-account-main {
   align-items: flex-start;
   padding: clamp(36px, 10.4vh, 80px) 14px 28px;
-  background: #f4f6fa;
+  background: #f5f5f5;
 }
 
 body.guest-profile-drawer-page .guest-account-shell,
@@ -251,21 +251,21 @@ body.guest-profile-drawer-page .guest-account-card {
   border-color: rgba(16, 36, 61, 0.16);
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.96);
-  box-shadow: 0 18px 44px rgba(11, 28, 47, 0.09);
+  box-shadow: 0 18px 44px rgba(16, 36, 61, 0.09);
 }
 
 body.guest-profile-drawer-page .guest-account-kicker {
-  color: #1b3658;
+  color: #10243d;
 }
 
 body.guest-profile-drawer-page .guest-profile-nav {
   border-color: rgba(16, 36, 61, 0.15);
-  background: rgba(248, 250, 253, 0.96);
+  background: rgba(248, 248, 248, 0.96);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 body.guest-profile-drawer-page .guest-profile-nav a {
-  color: #536174;
+  color: #10243d;
 }
 
 body.guest-profile-drawer-page .guest-profile-nav a.is-active,
@@ -285,7 +285,7 @@ body.guest-profile-drawer-page .guest-profile-summary {
   padding: 17px;
   border-color: rgba(16, 36, 61, 0.14);
   border-radius: 15px;
-  background: linear-gradient(135deg, #f8fafd, #edf2f8);
+  background: linear-gradient(135deg, #f8f8f8, #f0f0f0);
 }
 
 body.guest-profile-drawer-page .guest-profile-summary-avatar {
@@ -329,13 +329,13 @@ body.guest-profile-drawer-page .guest-profile-avatar-verification svg {
 
 body.guest-profile-drawer-page .guest-profile-summary-details h2 {
   margin-bottom: 3px;
-  color: #162c45;
+  color: #10243d;
   font-size: clamp(20px, 4.4vw, 25px);
   line-height: 1.2;
 }
 
 body.guest-profile-drawer-page .guest-profile-summary-details p {
-  color: #3f4c5d;
+  color: #10243d;
   font-size: 11px;
   line-height: 1.5;
 }
@@ -397,7 +397,7 @@ body.guest-profile-drawer-page .guest-profile-edit-button {
 }
 
 body.guest-profile-drawer-page .guest-profile-edit-button:hover {
-  background: #18395f;
+  background: #10243d;
 }
 
 body.guest-profile-drawer-page .guest-profile-password-actions {
@@ -411,7 +411,7 @@ body.guest-profile-drawer-page .guest-profile-password-actions .guest-profile-ch
   border-color: rgba(16, 36, 61, 0.2);
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.84);
-  color: #243b55;
+  color: #10243d;
   font-size: 10px;
 }
 
@@ -437,26 +437,26 @@ body.guest-profile-drawer-page .guest-profile-section {
 
 :root[data-theme="dark"] body.guest-profile-drawer-page,
 :root[data-theme="dark"] body.guest-profile-drawer-page .guest-account-main {
-  background: #151d29;
+  background: #10243d;
 }
 
 :root[data-theme="dark"] body.guest-profile-drawer-page .guest-account-card {
   border-color: rgba(255, 255, 255, 0.12);
-  background: #1d2735;
+  background: #10243d;
 }
 
 :root[data-theme="dark"] body.guest-profile-drawer-page .guest-account-kicker {
-  color: #b7cce5;
+  color: #e6e6e6;
 }
 
 :root[data-theme="dark"] body.guest-profile-drawer-page .guest-profile-nav,
 :root[data-theme="dark"] body.guest-profile-drawer-page .guest-profile-section {
   border-color: rgba(255, 255, 255, 0.14);
-  background: #202c3b;
+  background: #10243d;
 }
 
 :root[data-theme="dark"] body.guest-profile-drawer-page .guest-profile-nav a {
-  color: #c4cfdd;
+  color: #e6e6e6;
 }
 
 :root[data-theme="dark"] body.guest-profile-drawer-page .guest-profile-nav a.is-active,
@@ -467,18 +467,18 @@ body.guest-profile-drawer-page .guest-profile-section {
 
 :root[data-theme="dark"] body.guest-profile-drawer-page .guest-profile-summary {
   border-color: rgba(255, 255, 255, 0.14);
-  background: linear-gradient(135deg, #263446, #202c3b);
+  background: linear-gradient(135deg, #10243d, #10243d);
 }
 
 :root[data-theme="dark"] body.guest-profile-drawer-page .guest-profile-summary-details h2,
 :root[data-theme="dark"] body.guest-profile-drawer-page .guest-profile-summary-details p {
-  color: #e4ebf3;
+  color: #e6e6e6;
 }
 
 :root[data-theme="dark"] body.guest-profile-drawer-page .guest-profile-password-actions .guest-profile-change-password {
   border-color: rgba(255, 255, 255, 0.2);
   background: rgba(255, 255, 255, 0.06);
-  color: #e4ebf3;
+  color: #e6e6e6;
 }
 
 :root[data-theme="dark"] body.guest-profile-drawer-page .guest-logout-button {
