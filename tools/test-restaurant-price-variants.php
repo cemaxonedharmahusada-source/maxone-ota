@@ -77,6 +77,30 @@ try {
             && $quote['line_items'][1]['price'] === 35000,
         'Order lines must include each selected variant label and its database price.'
     );
+    $standardTotals = maxone_restaurant_calculate_totals(10000);
+    $discountedTotals = maxone_restaurant_calculate_totals(10000, 2000);
+    restaurant_price_variant_assert(
+        $standardTotals['service_charge_percent'] === 10
+            && $standardTotals['service_charge_amount'] === 1000
+            && $standardTotals['tax_percent'] === 10
+            && $standardTotals['tax_amount'] === 1100
+            && $standardTotals['total_amount'] === 12100,
+        'Restaurant service charge and tax must be added to the menu subtotal.'
+    );
+    restaurant_price_variant_assert(
+        $discountedTotals['service_charge_amount'] === 800
+            && $discountedTotals['tax_amount'] === 880
+            && $discountedTotals['total_amount'] === 9680,
+        'Restaurant fees must be calculated after applying the promo discount.'
+    );
+    $noPromoTotals = maxone_restaurant_apply_promo($pdo, '', 10000);
+    restaurant_price_variant_assert(
+        $noPromoTotals['service_charge_amount'] === 1000
+            && $noPromoTotals['tax_amount'] === 1100
+            && $noPromoTotals['total_amount'] === 12100,
+        'Orders without a promo must include service charge and tax in the amount due.'
+    );
+
     $unlimitedVariantQuote = maxone_restaurant_order_quote($pdo, [
         ['id' => 1, 'variant' => '11', 'quantity' => 1],
         ['id' => 1, 'variant' => '12', 'quantity' => 1],

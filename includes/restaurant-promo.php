@@ -15,6 +15,42 @@ class RestaurantPromoUnavailableException extends RuntimeException
     }
 }
 
+function maxone_restaurant_service_charge_percent(): int
+{
+    return 10;
+}
+
+function maxone_restaurant_tax_percent(): int
+{
+    return 10;
+}
+
+function maxone_restaurant_calculate_totals(int $subtotal, int $discountAmount = 0): array
+{
+    if ($subtotal < 0 || $subtotal > 999999999999
+        || $discountAmount < 0 || $discountAmount > $subtotal) {
+        throw new InvalidArgumentException('Total pesanan tidak valid.');
+    }
+
+    $taxableAmount = $subtotal - $discountAmount;
+    $servicePercent = maxone_restaurant_service_charge_percent();
+    $serviceAmount = intdiv($taxableAmount * $servicePercent + 50, 100);
+    $taxableWithService = $taxableAmount + $serviceAmount;
+    $taxPercent = maxone_restaurant_tax_percent();
+    $taxAmount = intdiv($taxableWithService * $taxPercent + 50, 100);
+    if ($taxableWithService > 999999999999 - $taxAmount) {
+        throw new InvalidArgumentException('Total pesanan melebihi batas pembayaran.');
+    }
+
+    return [
+        'service_charge_percent' => $servicePercent,
+        'service_charge_amount' => $serviceAmount,
+        'tax_percent' => $taxPercent,
+        'tax_amount' => $taxAmount,
+        'total_amount' => $taxableWithService + $taxAmount,
+    ];
+}
+
 function maxone_restaurant_normalize_requested_items(array $requestedItems): array
 {
     if (count($requestedItems) < 1 || count($requestedItems) > 30) {
@@ -177,12 +213,11 @@ function maxone_restaurant_apply_promo(
         throw new RestaurantPromoUnavailableException('Total pesanan tidak valid.');
     }
     if ($promoCode === '') {
-        return [
+        return array_merge([
             'promo_code' => '',
             'promo_type' => null,
             'discount_amount' => 0,
-            'total_amount' => $subtotal,
-        ];
+        ], maxone_restaurant_calculate_totals($subtotal));
     }
     if (!preg_match('/^[A-Z0-9][A-Z0-9_-]{2,31}$/D', $promoCode)) {
         throw new RestaurantPromoUnavailableException('Kode promo tidak valid.');
@@ -324,10 +359,9 @@ function maxone_restaurant_apply_promo(
         throw new RestaurantPromoUnavailableException('Kode promo tidak berlaku untuk subtotal ini.');
     }
 
-    return [
+    return array_merge([
         'promo_code' => (string)$promo['code'],
         'promo_type' => (string)$promo['promo_type'],
         'discount_amount' => $discountAmount,
-        'total_amount' => $subtotal - $discountAmount,
-    ];
+    ], maxone_restaurant_calculate_totals($subtotal, $discountAmount));
 }

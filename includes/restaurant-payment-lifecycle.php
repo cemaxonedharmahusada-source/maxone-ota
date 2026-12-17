@@ -74,6 +74,22 @@ function maxone_restaurant_fulfillment_schema_ready(PDO $pdo): bool
     return (int)$query->fetchColumn() === 1;
 }
 
+function maxone_restaurant_fee_schema_ready(PDO $pdo): bool
+{
+    $query = $pdo->query(
+        "SELECT COUNT(DISTINCT COLUMN_NAME) FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA=DATABASE()
+           AND TABLE_NAME='restaurant_orders'
+           AND COLUMN_NAME IN (
+             'service_charge_percent',
+             'service_charge_amount',
+             'tax_percent',
+             'tax_amount'
+           )"
+    );
+    return (int)$query->fetchColumn() === 4;
+}
+
 function maxone_restaurant_callback_matches_order(array $order, string $invoice, int $amount): bool
 {
     return isset($order['invoice_number'], $order['amount'])

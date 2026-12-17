@@ -34,8 +34,11 @@ if ($selectedStatus !== '' && !array_key_exists($selectedStatus, $statusLabels))
     $selectedStatus = '';
 }
 
+$feeColumns = maxone_restaurant_fee_schema_ready($pdo)
+    ? 'service_charge_percent, service_charge_amount, tax_percent, tax_amount'
+    : '0 AS service_charge_percent, 0 AS service_charge_amount, 0 AS tax_percent, 0 AS tax_amount';
 $sql = 'SELECT id, invoice_number, guest, delivery_time, notes, amount, promo_code_snapshot,
-               promo_discount_amount, payment_status, provider_profile, receipt_session_hash, '
+               promo_discount_amount, ' . $feeColumns . ', payment_status, provider_profile, receipt_session_hash, '
         . (maxone_restaurant_fulfillment_schema_ready($pdo)
             ? 'order_fulfillment_status'
             : "'unavailable' AS order_fulfillment_status")
@@ -162,9 +165,15 @@ include __DIR__ . '/layout-header.php';
                   </td>
                   <td data-label="Pengantaran"><?=h($deliveryLabels[$order['delivery_time']] ?? $order['delivery_time'])?></td>
                   <td data-label="Total pembayaran" class="restaurant-order-total-cell">
+                    <small class="restaurant-order-original">Subtotal menu: Rp <?=number_format(array_sum(array_map(static fn(array $item): int => (int)$item['line_total'], $itemsByOrder[(int)$order['id']] ?? [])), 0, ',', '.')?></small>
                     <?php if ((int)$order['promo_discount_amount'] > 0): ?>
-                      <small class="restaurant-order-original">Sebelum promo: Rp <?=number_format((int)$order['amount'] + (int)$order['promo_discount_amount'], 0, ',', '.')?></small>
                       <small class="restaurant-order-promo"><?=h($order['promo_code_snapshot'])?> · hemat Rp <?=number_format((int)$order['promo_discount_amount'], 0, ',', '.')?></small>
+                    <?php endif; ?>
+                    <?php if ((int)$order['service_charge_percent'] > 0): ?>
+                      <small class="restaurant-order-original">Service charge (<?=(int)$order['service_charge_percent']?>%): Rp <?=number_format((int)$order['service_charge_amount'], 0, ',', '.')?></small>
+                    <?php endif; ?>
+                    <?php if ((int)$order['tax_percent'] > 0): ?>
+                      <small class="restaurant-order-original">Tax (<?=(int)$order['tax_percent']?>%): Rp <?=number_format((int)$order['tax_amount'], 0, ',', '.')?></small>
                     <?php endif; ?>
                     <strong>Rp <?=number_format((int)$order['amount'], 0, ',', '.')?></strong>
                   </td>

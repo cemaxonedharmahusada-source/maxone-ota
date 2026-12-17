@@ -49,6 +49,8 @@ try {
             'code' => $promo['promo_code'],
             'subtotal' => $menuQuote['subtotal'],
             'discount_amount' => $promo['discount_amount'],
+            'service_charge_amount' => $promo['service_charge_amount'],
+            'tax_amount' => $promo['tax_amount'],
             'total_amount' => $promo['total_amount'],
         ],
     ]);

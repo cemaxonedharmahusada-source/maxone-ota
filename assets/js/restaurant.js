@@ -14,8 +14,11 @@ const cartBarCount=document.getElementById('restaurantCartBarCount');
 const cartBarTotal=document.getElementById('restaurantCartBarTotal');
 const headerCartCount=document.getElementById('restaurantHeaderCartCount');
 const orderSubtotal=document.getElementById('foodOrderSubtotal');
+const orderServiceAmount=document.getElementById('foodOrderServiceAmount');
+const orderTaxAmount=document.getElementById('foodOrderTaxAmount');
 const orderDiscountLabel=document.getElementById('foodOrderDiscountLabel');
 const orderDiscount=document.getElementById('foodOrderDiscount');
+const orderOriginalLabel=document.getElementById('foodOrderOriginalLabel');
 const orderOriginalTotal=document.getElementById('foodOrderOriginalTotal');
 const orderTotal=document.getElementById('foodOrderTotal');
 const promoInput=document.getElementById('restaurantPromoCode');
@@ -28,6 +31,8 @@ const foodForm=document.getElementById('foodForm');
 const checkoutButton=foodForm?.querySelector('[type="submit"]');
 const csrfToken=document.querySelector('meta[name="csrf-token"]')?.content||'';
 const paymentReady=document.body.dataset.paymentReady==='true';
+const serviceChargePercent=Number(document.body.dataset.servicePercent);
+const taxPercent=Number(document.body.dataset.taxPercent);
 const themeToggle=document.querySelector('[data-theme-toggle]');
 const themeToggleLabel=themeToggle?.querySelector('[data-theme-toggle-label]');
 const restaurantThemeStorageKey='maxone.restaurant.theme';
@@ -63,6 +68,16 @@ let checkoutPayloadSignature=null;
 let checkoutIdempotencyKey=null;
 const restaurantIdempotencyStorageKey='maxone.restaurant.checkout.idempotency';
 const formatRupiah=value=>`Rp ${Math.max(0,Math.round(value)).toLocaleString('id-ID')}`;
+const calculateRestaurantTotals=(subtotal,discount=0)=>{
+  const taxableAmount=Math.max(0,subtotal-discount);
+  const serviceChargeAmount=Math.round(taxableAmount*serviceChargePercent/100);
+  const taxAmount=Math.round((taxableAmount+serviceChargeAmount)*taxPercent/100);
+  return {
+    service_charge_amount:serviceChargeAmount,
+    tax_amount:taxAmount,
+    total_amount:taxableAmount+serviceChargeAmount+taxAmount
+  };
+};
 const createIdempotencyKey=()=>{
   if(window.crypto?.randomUUID)return window.crypto.randomUUID();
   const bytes=new Uint8Array(16);
@@ -172,16 +187,23 @@ const updateOrderTotals=()=>{
   if(activePromo&&activePromo.subtotal!==subtotal)clearAppliedPromo('Jumlah menu berubah. Terapkan kembali voucher.');
   orderSubtotal.textContent=formatRupiah(subtotal);
   const discount=activePromo?activePromo.discount_amount:0;
+  const totals=activePromo
+    ?activePromo
+    :calculateRestaurantTotals(subtotal,discount);
+  const originalTotals=calculateRestaurantTotals(subtotal);
+  if(orderServiceAmount)orderServiceAmount.textContent=formatRupiah(totals.service_charge_amount);
+  if(orderTaxAmount)orderTaxAmount.textContent=formatRupiah(totals.tax_amount);
   orderDiscountLabel.hidden=discount<1;
   orderDiscount.hidden=discount<1;
+  if(orderOriginalLabel)orderOriginalLabel.hidden=discount<1;
   orderOriginalTotal.hidden=discount<1;
   orderDiscount.textContent=discount>0?`−${formatRupiah(discount)}`:'';
-  orderOriginalTotal.textContent=discount>0?formatRupiah(subtotal):'';
-  orderTotal.textContent=formatRupiah(subtotal-discount);
+  orderOriginalTotal.textContent=discount>0?formatRupiah(originalTotals.total_amount):'';
+  orderTotal.textContent=formatRupiah(totals.total_amount);
   const itemCount=collectItems().reduce((sum,item)=>sum+item.quantity,0);
   if(headerCartCount)headerCartCount.textContent=String(itemCount);
   if(cartBarCount)cartBarCount.textContent=`${itemCount} item dipilih`;
-  if(cartBarTotal)cartBarTotal.textContent=formatRupiah(subtotal-discount);
+  if(cartBarTotal)cartBarTotal.textContent=formatRupiah(totals.total_amount);
   if(cartBar)cartBar.hidden=itemCount===0;
   if(checkoutButton){
     checkoutButton.disabled=checkoutInProgress||promoRequestInProgress||itemCount===0||!paymentReady;
@@ -370,8 +392,16 @@ const applyPromo=async code=>{
       code:result.promo.code,
       subtotal:Number(result.promo.subtotal),
       discount_amount:Number(result.promo.discount_amount),
+      service_charge_amount:Number(result.promo.service_charge_amount),
+      tax_amount:Number(result.promo.tax_amount),
       total_amount:Number(result.promo.total_amount)
     };
+    if(!Number.isSafeInteger(activePromo.service_charge_amount)
+      ||!Number.isSafeInteger(activePromo.tax_amount)
+      ||!Number.isSafeInteger(activePromo.total_amount)){
+      activePromo=null;
+      throw new Error('Restaurant promo totals are invalid.');
+    }
     promoInput.value=activePromo.code;
     promoRemoveButton.hidden=false;
     promoStatus.textContent=`Voucher ${activePromo.code} diterapkan. Hemat ${formatRupiah(activePromo.discount_amount)}.`;

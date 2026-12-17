@@ -156,7 +156,8 @@ if (!is_string($sessionCsrfToken) || !is_string($requestCsrfToken)
     restaurant_checkout_response(403, ['ok' => false, 'code' => 'invalid_request_token']);
 }
 
-if (!maxone_restaurant_fulfillment_schema_ready($pdo)) {
+if (!maxone_restaurant_fulfillment_schema_ready($pdo)
+    || !maxone_restaurant_fee_schema_ready($pdo)) {
     restaurant_checkout_response(503, ['ok' => false, 'code' => 'payment_schema_update_required']);
 }
 
@@ -341,9 +342,10 @@ try {
     $insertOrder = $pdo->prepare(
         "INSERT INTO restaurant_orders
          (invoice_number, guest_account_id, guest, delivery_time, notes, amount,
-          promo_code_snapshot, promo_discount_amount, payment_status, order_fulfillment_status, payment_expires_at,
+          promo_code_snapshot, promo_discount_amount, service_charge_percent, service_charge_amount,
+          tax_percent, tax_amount, payment_status, order_fulfillment_status, payment_expires_at,
           provider_profile, receipt_session_hash)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'pending', ?, ?, ?)"
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'pending', ?, ?, ?)"
     );
     $insertOrder->execute([
         $invoice,
@@ -354,6 +356,10 @@ try {
         $amount,
         $promo['promo_code'] !== '' ? $promo['promo_code'] : null,
         $promo['discount_amount'],
+        $promo['service_charge_percent'],
+        $promo['service_charge_amount'],
+        $promo['tax_percent'],
+        $promo['tax_amount'],
         $expiry,
         $paymentConfig['doku']['mode'],
         $sessionHash,
@@ -402,6 +408,23 @@ try {
             'price' => $amount,
             'quantity' => 1,
         ]];
+    } else {
+        if ((int)$promo['service_charge_amount'] > 0) {
+            $paymentLineItems[] = [
+                'id' => 'RESTAURANT-SERVICE',
+                'name' => 'Service charge (' . $promo['service_charge_percent'] . '%)',
+                'price' => (int)$promo['service_charge_amount'],
+                'quantity' => 1,
+            ];
+        }
+        if ((int)$promo['tax_amount'] > 0) {
+            $paymentLineItems[] = [
+                'id' => 'RESTAURANT-TAX',
+                'name' => 'Tax (' . $promo['tax_percent'] . '%)',
+                'price' => (int)$promo['tax_amount'],
+                'quantity' => 1,
+            ];
+        }
     }
     $payload = [
         'order' => [

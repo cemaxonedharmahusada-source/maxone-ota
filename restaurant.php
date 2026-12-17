@@ -7,6 +7,10 @@ if (!defined('HB_APP')) {
 }
 require_once __DIR__ . '/includes/guest-auth.php';
 require_once __DIR__ . '/includes/room-booking.php';
+require_once __DIR__ . '/includes/restaurant-promo.php';
+require_once __DIR__ . '/includes/restaurant-payment-lifecycle.php';
+$restaurantServicePercent = maxone_restaurant_service_charge_percent();
+$restaurantTaxPercent = maxone_restaurant_tax_percent();
 
 $settings = $pdo->query(
     'SELECT hotel_name, logo, restaurant_logo, menu_pdf, phone FROM settings WHERE id=1'
@@ -54,12 +58,14 @@ $guest = guest_auth_current_user($pdo);
 $guestIsNew = $guest !== null && maxone_room_booking_guest_is_new($pdo, (int)$guest['id']);
 require_once __DIR__ . '/includes/payment-config-loader.php';
 $paymentConfig = maxone_load_payment_config(__DIR__);
+$restaurantFeeSchemaReady = maxone_restaurant_fee_schema_ready($pdo);
 $restaurantPaymentReady = in_array($paymentConfig['doku']['mode'] ?? null, ['sandbox', 'production'], true)
     && trim((string)($paymentConfig['doku']['client_id'] ?? '')) !== ''
     && trim((string)($paymentConfig['doku']['secret_key'] ?? '')) !== ''
     && ($paymentConfig['doku']['client_id'] ?? '') !== 'BRN-0000-0000000000000'
     && ($paymentConfig['doku']['secret_key'] ?? '') !== 'SK-change-me'
-    && extension_loaded('curl');
+    && extension_loaded('curl')
+    && $restaurantFeeSchemaReady;
 if ($restaurantPaymentReady && $paymentConfig['doku']['mode'] === 'production') {
     $publicBaseUrl = (string)($paymentConfig['public_base_url'] ?? '');
     $notificationUrl = (string)($paymentConfig['callback_url'] ?? '');
@@ -129,7 +135,7 @@ $csrfToken = csrf();
   <link rel="stylesheet" href="assets/css/typography.css?v=<?=filemtime(__DIR__ . '/assets/css/typography.css')?>">
   <link rel="stylesheet" href="assets/css/mobile-ux.css?v=<?=filemtime(__DIR__ . '/assets/css/mobile-ux.css')?>">
 </head>
-<body class="restaurant-page" data-payment-ready="<?=$restaurantPaymentReady ? 'true' : 'false'?>">
+<body class="restaurant-page" data-payment-ready="<?=$restaurantPaymentReady ? 'true' : 'false'?>" data-service-percent="<?=$restaurantServicePercent?>" data-tax-percent="<?=$restaurantTaxPercent?>">
   <header class="restaurant-header restaurant-page-header">
     <a class="restaurant-brand" href="index.php#dining" aria-label="Kembali ke website hotel">
       <img class="restaurant-brand-logo-light" src="assets/images/maxone-restaurant-logo-light.png" alt="<?=h($settings['hotel_name'])?>">
@@ -385,13 +391,18 @@ $csrfToken = csrf();
               <span>Subtotal menu</span><strong id="foodOrderSubtotal">Rp 0</strong>
               <span class="restaurant-order-discount-label" id="foodOrderDiscountLabel" hidden>Diskon voucher</span>
               <strong class="restaurant-order-discount" id="foodOrderDiscount" hidden></strong>
+              <span>Service charge (<?=$restaurantServicePercent?>%)</span><strong id="foodOrderServiceAmount">Rp 0</strong>
+              <span>Tax (<?=$restaurantTaxPercent?>%)</span><strong id="foodOrderTaxAmount">Rp 0</strong>
+              <span id="foodOrderOriginalLabel" hidden>Total sebelum voucher</span>
               <del id="foodOrderOriginalTotal" hidden></del>
               <span>Total pembayaran</span><strong id="foodOrderTotal">Rp 0</strong>
             </div>
             <p class="restaurant-payment-notice <?=$restaurantPaymentReady ? 'is-ready' : 'is-unavailable'?>" id="restaurantPaymentNotice" role="status">
               <?=$restaurantPaymentReady
                 ? 'Pembayaran online tersedia. Pesanan akan dikonfirmasi setelah pembayaran berhasil.'
-                : 'Pembayaran online sedang tidak tersedia. Silakan hubungi hotel untuk memesan.'?>
+                : (!$restaurantFeeSchemaReady
+                  ? 'Pembaruan database pesanan diperlukan sebelum pembayaran restoran tersedia.'
+                  : 'Pembayaran online sedang tidak tersedia. Silakan hubungi hotel untuk memesan.')?>
             </p>
             <p class="restaurant-checkout-status" id="foodCheckoutStatus" role="status" aria-live="polite"></p>
             <button class="restaurant-checkout-button" type="submit" <?= $menuItems === [] || !$restaurantPaymentReady ? 'disabled' : '' ?>>Lanjutkan ke pembayaran <span>↗</span></button>

@@ -42,9 +42,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $fulfillmentColumn = $hasFulfillmentSchema
         ? 'order_fulfillment_status'
         : "'unavailable' AS order_fulfillment_status";
+    $feeColumns = maxone_restaurant_fee_schema_ready($pdo)
+        ? 'service_charge_percent, service_charge_amount, tax_percent, tax_amount'
+        : '0 AS service_charge_percent, 0 AS service_charge_amount, 0 AS tax_percent, 0 AS tax_amount';
     $query = $pdo->prepare(
         'SELECT id, invoice_number, guest, guest_account_id, receipt_session_hash, provider_profile,
                 delivery_time, notes, amount, promo_code_snapshot, promo_discount_amount,
+                ' . $feeColumns . ',
                 payment_status, payment_expires_at, provider_reconciled_at, paid_at, created_at, '
             . $fulfillmentColumn . '
          FROM restaurant_orders WHERE invoice_number=?'
@@ -173,6 +177,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     echo '<div class="restaurant-receipt-totals"><span>Subtotal</span><strong>Rp ' . number_format($subtotal, 0, ',', '.') . '</strong>';
     if ($discountAmount > 0) {
         echo '<span>Voucher ' . htmlspecialchars((string)$order['promo_code_snapshot'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</span><strong>−Rp ' . number_format($discountAmount, 0, ',', '.') . '</strong>';
+    }
+    if ((int)$order['service_charge_percent'] > 0) {
+        echo '<span>Service charge (' . (int)$order['service_charge_percent'] . '%)</span><strong>Rp '
+            . number_format((int)$order['service_charge_amount'], 0, ',', '.') . '</strong>';
+    }
+    if ((int)$order['tax_percent'] > 0) {
+        echo '<span>Tax (' . (int)$order['tax_percent'] . '%)</span><strong>Rp '
+            . number_format((int)$order['tax_amount'], 0, ',', '.') . '</strong>';
     }
     echo '<span class="restaurant-receipt-grand-label">' . ($isPaid ? 'Total dibayar' : 'Total pesanan') . '</span><strong class="restaurant-receipt-grand-total">Rp ' . number_format((int)$order['amount'], 0, ',', '.') . '</strong></div>';
     if ($isPaid) {
