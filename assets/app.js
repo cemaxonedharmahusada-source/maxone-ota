@@ -149,10 +149,19 @@ const translations={
   checkout_pickup_time_label:['Waktu penjemputan','Pickup time','接送时间'],
   checkout_guest_title:['Informasi tamu','Guest information','宾客信息'],
   booking_guest_choice_eyebrow:['RESERVASI & PROMO','BOOKING & OFFERS','预订与优惠'],
-  booking_guest_choice_title:['Tetap bisa reservasi tanpa login','You can book without signing in','无需登录也可以预订'],
-  booking_guest_choice_description:['Lanjut tanpa login dengan mengisi formulir transaksi. Masuk atau daftar untuk mengklaim voucher dan menikmati promo khusus akun.','Continue as a guest by completing the booking form. Sign in or create an account to claim vouchers and access member-only offers.','无需登录，填写预订表单即可继续。登录或注册即可领取优惠券并享受账户专属活动。'],
+  booking_guest_choice_badge:['PILIHAN RESERVASI','BOOKING OPTIONS','预订选项'],
+  booking_guest_choice_title:['Tetap bisa reservasi tanpa login','You can still book without signing in','无需登录也可以预订'],
+  booking_guest_choice_description:['Lanjutkan langsung sebagai tamu, atau masuk untuk klaim voucher & diskon khusus.','Continue as a guest, or sign in to claim exclusive vouchers and discounts.','可直接以访客身份继续，或登录领取专属优惠券和折扣。'],
+  booking_guest_choice_login:['Masuk untuk Klaim Diskon & Voucher','Sign in to unlock discounts & vouchers','登录领取专属折扣与优惠券'],
+  booking_guest_choice_login_hint:['Nikmati potongan harga member & promo khusus','Enjoy member rates and exclusive offers','享受会员价和专属优惠'],
   booking_guest_choice_continue:['Lanjut tanpa login','Continue without signing in','不登录继续'],
-  booking_guest_choice_login:['Masuk / daftar & klaim promo','Sign in / join to claim offers','登录 / 注册领取优惠'],
+  booking_guest_choice_continue_hint:['Langsung isi data pemesanan','Enter your booking details','直接填写预订信息'],
+  booking_guest_choice_existing:['Punya akun?','Have an account?','已有账户？'],
+  booking_guest_choice_signin:['Masuk','Sign in','登录'],
+  booking_guest_choice_new:['Belum?','New here?','还没有账户？'],
+  booking_guest_choice_register:['Daftar','Create account','注册'],
+  booking_guest_choice_minutes:['dalam 1 menit','in 1 minute','1分钟即可完成'],
+  booking_guest_choice_tagline:['Cepat, aman, dan tanpa biaya tambahan.','Fast, secure, and no extra fees.','快速、安全，无额外费用。'],
   checkout_guest_booking_badge:['Reservasi tanpa akun','Guest checkout','免账户预订'],
   checkout_guest_name_placeholder:['Isi nama lengkap','Enter your full name','请输入姓名'],
   checkout_guest_email_placeholder:['Email untuk bukti reservasi','Email for your booking confirmation','接收预订凭证的邮箱'],
@@ -1112,12 +1121,18 @@ document.querySelector('[data-booking-continue-anonymous]')?.addEventListener('c
   bookingSelectionDetails.showModal();
   bookingSelectionDetails.focus();
 });
-document.querySelector('[data-booking-choice-login]')?.addEventListener('click',event=>{
+const openBookingGuestAuth=(view,trigger)=>{
   if(!availableBookingData)return;
   pendingBookingData=availableBookingData;
   bookingGuestChoiceModal.classList.remove('open');
   bookingGuestChoiceModal.setAttribute('aria-hidden','true');
-  void showGuestAuth('login',event.currentTarget);
+  void showGuestAuth(view,trigger);
+};
+document.querySelectorAll('[data-booking-choice-login]').forEach(button=>button.addEventListener('click',event=>{
+  openBookingGuestAuth('login',event.currentTarget);
+}));
+document.querySelector('[data-booking-choice-register]')?.addEventListener('click',event=>{
+  openBookingGuestAuth('register',event.currentTarget);
 });
 const bookingPromoSection=document.getElementById('bookingPromoSection');
 const bookingGuestDetails=document.getElementById('bookingGuestDetails');

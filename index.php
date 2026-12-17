@@ -952,12 +952,38 @@ $titleSuffix=['id'=>'Reservasi Resmi','en'=>'Official Booking','zh'=>'官方预�
 <div class="modal booking-guest-choice-modal" id="bookingGuestChoiceModal" aria-hidden="true">
   <section class="modal-box booking-guest-choice-dialog" role="dialog" aria-modal="true" aria-labelledby="bookingGuestChoiceTitle" aria-describedby="bookingGuestChoiceDescription">
     <button class="modal-close" type="button" aria-label="Tutup" data-i18n-aria="modal_close">×</button>
-    <span class="eyebrow dark" data-i18n="booking_guest_choice_eyebrow">RESERVASI & PROMO</span>
+    <div class="booking-guest-choice-topline">
+      <span class="eyebrow dark" data-i18n="booking_guest_choice_eyebrow">RESERVASI & PROMO</span>
+      <span class="booking-guest-choice-badge"><span aria-hidden="true">✦</span> <span data-i18n="booking_guest_choice_badge">PILIHAN RESERVASI</span></span>
+    </div>
+    <div class="booking-guest-choice-icon" aria-hidden="true">
+      <svg viewBox="0 0 64 64" focusable="false">
+        <circle class="booking-choice-icon-halo" cx="30" cy="31" r="24"/>
+        <path class="booking-choice-ticket" d="M17 23.5h30v6a4.5 4.5 0 0 0 0 9v6H17v-6a4.5 4.5 0 0 0 0-9z"/>
+        <path class="booking-choice-ticket-line" d="M37 25.5v3m0 4v3m0 4v3"/>
+        <path class="booking-choice-percent" d="m25 38 10-12"/>
+        <circle class="booking-choice-percent-dot" cx="27" cy="29" r="1.5"/>
+        <circle class="booking-choice-percent-dot" cx="33" cy="35" r="1.5"/>
+        <path class="booking-choice-spark" d="m49 14 1.5 3.5L54 19l-3.5 1.5L49 24l-1.5-3.5L44 19l3.5-1.5zM14 43l1 2.5 2.5 1-2.5 1L14 50l-1-2.5-2.5-1 2.5-1z"/>
+      </svg>
+    </div>
     <h2 id="bookingGuestChoiceTitle" data-i18n="booking_guest_choice_title">Tetap bisa reservasi tanpa login</h2>
     <p id="bookingGuestChoiceDescription" data-i18n="booking_guest_choice_description">Lanjut tanpa login dengan mengisi formulir transaksi. Masuk atau daftar untuk mengklaim voucher dan menikmati promo khusus akun.</p>
     <div class="booking-guest-choice-actions">
-      <button class="booking-guest-choice-login" type="button" data-booking-choice-login data-i18n="booking_guest_choice_login">Masuk / daftar & klaim promo</button>
-      <button class="booking-guest-choice-continue" type="button" data-booking-continue-anonymous data-i18n="booking_guest_choice_continue">Lanjut tanpa login</button>
+      <button class="booking-guest-choice-login" type="button" data-booking-choice-login>
+        <span class="booking-guest-choice-login-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false"><path d="M13.5 4H19a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5.5M10 16l4-4-4-4m4 4H4"/></svg>
+        </span>
+        <span class="booking-guest-choice-action-copy"><strong data-i18n="booking_guest_choice_login">Masuk untuk Klaim Diskon & Voucher</strong><small data-i18n="booking_guest_choice_login_hint">Nikmati potongan harga member & promo khusus</small></span>
+      </button>
+      <button class="booking-guest-choice-continue" type="button" data-booking-continue-anonymous>
+        <strong data-i18n="booking_guest_choice_continue">Lanjut tanpa login</strong>
+        <small data-i18n="booking_guest_choice_continue_hint">Langsung isi data pemesanan</small>
+      </button>
+    </div>
+    <div class="booking-guest-choice-footer">
+      <p><span data-i18n="booking_guest_choice_existing">Sudah punya akun?</span> <button type="button" data-booking-choice-login data-i18n="booking_guest_choice_signin">Masuk</button><span aria-hidden="true"> · </span><span data-i18n="booking_guest_choice_new">Belum punya?</span> <button type="button" data-booking-choice-register data-i18n="booking_guest_choice_register">Daftar</button> <span data-i18n="booking_guest_choice_minutes">dalam 1 menit</span></p>
+      <p data-i18n="booking_guest_choice_tagline">Cepat, aman, dan tanpa biaya tambahan.</p>
     </div>
   </section>
 </div>
