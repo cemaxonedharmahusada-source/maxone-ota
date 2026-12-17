@@ -540,6 +540,7 @@ if($type==='promo_codes'){
 }
 $promoFormOpen=$edit!==null||$formValues!==[];
 $roomFormOpen=$edit!==null||$formValues!==[];
+$menuFormOpen=$edit!==null||($formValues['action']??'')==='save';
 ?>
 <?php
 $adminPageTitle = $typeLabels[$type];
@@ -580,7 +581,7 @@ include __DIR__ . '/layout-header.php';
 </section>
 <section class="content room-type-page">
 <?php else:?>
-<section class="content-header"><div class="admin-page-heading"><div><span class="admin-kicker">KONTEN WEBSITE</span><h1>Kelola <?=h($typeLabels[$type])?></h1><p><?=count($rows)?> item tersimpan. Perubahan akan tampil pada website.</p></div><a class="btn btn-primary" href="#contentForm"><i class="fas fa-plus mr-2"></i><?=$edit?'Edit item':'Tambah item'?></a></div></section><section class="content">
+<section class="content-header"><div class="admin-page-heading"><div><span class="admin-kicker">KONTEN WEBSITE</span><h1>Kelola <?=h($typeLabels[$type])?></h1><p><?=count($rows)?> item tersimpan. Perubahan akan tampil pada website.</p></div><a class="btn btn-primary" href="#contentForm" <?=$type==='restaurant_menu_items'?'data-menu-open':''?>><i class="fas fa-plus mr-2"></i><?=$edit?'Edit item':($type==='restaurant_menu_items'?'Tambah menu':'Tambah item')?></a></div></section><section class="content">
 <?php endif;?>
 <?php if($msg):?><div class="alert alert-<?=h($msgClass)?>" role="<?=$msgClass==='danger'?'alert':'status'?>" aria-live="<?=$msgClass==='danger'?'assertive':'polite'?>"><?=h($msg)?></div><?php endif;?>
 <?php if($type==='restaurant_menu_items'):?>
@@ -652,8 +653,15 @@ include __DIR__ . '/layout-header.php';
     <span class="promo-form-summary-copy"><strong><?=$edit?'Edit tipe kamar':'Tambah tipe kamar'?></strong><small><?=$edit?'Perbarui informasi dan pengaturan tipe kamar ini.':'Isi informasi kamar, tarif, foto, dan fasilitas.'?></small></span>
     <span class="promo-form-summary-action room-form-summary-action" data-open-label="Tutup formulir" data-closed-label="Buka formulir"><?=$roomFormOpen?'Tutup formulir':'Buka formulir'?></span>
   </summary>
+<?php elseif($type==='restaurant_menu_items'):?>
+<details class="promo-form-disclosure admin-menu-form-disclosure" id="contentForm" <?=$menuFormOpen?'open':''?>>
+  <summary class="promo-form-summary admin-menu-form-summary">
+    <span class="promo-form-summary-icon"><i class="fas <?=$edit?'fa-pen':'fa-utensils'?>" aria-hidden="true"></i></span>
+    <span class="promo-form-summary-copy"><strong><?=$edit?'Edit menu':'Tambah menu restoran'?></strong><small><?=$edit?'Perbarui detail, subgroup, dan varian harga menu ini.':'Buka formulir hanya saat ingin menambah atau mengubah menu.'?></small></span>
+    <span class="promo-form-summary-action admin-menu-form-summary-action" data-open-label="Tutup formulir" data-closed-label="Tambah menu"><?=$menuFormOpen?'Tutup formulir':'Tambah menu'?></span>
+  </summary>
 <?php endif;?>
-<div class="card card-primary admin-form-card <?=$type==='promo_codes'?'promo-form-card':($type==='promos'?'room-form-card':'')?>" <?=$type==='promo_codes'||$type==='promos'?'':'id="contentForm"'?>><div class="card-header"><h3 class="card-title"><?=$edit?'Edit':'Tambah'?> <?=h(strtolower($typeLabels[$type]))?></h3></div><form method="post" enctype="multipart/form-data"><div class="card-body <?=$type==='promo_codes'?'promo-form-grid':($type==='promos'?'room-form-grid':'')?>"><input type="hidden" name="csrf" value="<?=h(csrf())?>"><input type="hidden" name="id" value="<?=h($edit['id']??'')?>"><input type="hidden" name="action" value="save">
+<div class="card card-primary admin-form-card <?=$type==='promo_codes'?'promo-form-card':($type==='promos'?'room-form-card':'')?>" <?=$type==='promo_codes'||$type==='promos'||$type==='restaurant_menu_items'?'':'id="contentForm"'?>><div class="card-header"><h3 class="card-title"><?=$edit?'Edit':'Tambah'?> <?=h(strtolower($typeLabels[$type]))?></h3></div><form method="post" enctype="multipart/form-data"><div class="card-body <?=$type==='promo_codes'?'promo-form-grid':($type==='promos'?'room-form-grid':'')?>"><input type="hidden" name="csrf" value="<?=h(csrf())?>"><input type="hidden" name="id" value="<?=h($edit['id']??'')?>"><input type="hidden" name="action" value="save">
 <?php
 $selectedDiscountType=$formValues['discount_type']??$edit['discount_type']??'fixed';
 $selectedPromoType=$formValues['promo_type']??$edit['promo_type']??'promo_code';
@@ -880,7 +888,7 @@ $selectedPromoType=$formValues['promo_type']??$edit['promo_type']??'promo_code';
 <?php endif;?>
 <?php endforeach;?>
 </div><div class="card-footer admin-form-actions"><button class="btn btn-primary" type="submit"><i class="fas fa-check mr-2"></i>Simpan perubahan</button><?php if($edit):?><a class="btn btn-light" href="manage.php?type=<?=h($type)?>">Batal</a><?php endif;?></div></form></div>
-<?php if(in_array($type,['promo_codes','promos'],true)):?></details><?php endif;?>
+<?php if(in_array($type,['promo_codes','promos','restaurant_menu_items'],true)):?></details><?php endif;?>
 <?php if($type==='promo_codes'):?>
 <section class="card admin-table-card promo-list-card">
   <div class="card-header admin-table-heading promo-list-heading">
@@ -1159,6 +1167,23 @@ document.querySelectorAll('[data-promo-open]').forEach(link=>link.addEventListen
 }));
 promoFormDisclosure?.addEventListener('toggle',syncPromoFormSummary);
 syncPromoFormSummary();
+const menuFormDisclosure=document.getElementById('contentForm');
+const menuFormSummaryAction=document.querySelector('.admin-menu-form-summary-action');
+const syncMenuFormSummary=()=>{
+  if(menuFormDisclosure instanceof HTMLDetailsElement&&menuFormSummaryAction){
+    menuFormSummaryAction.textContent=menuFormDisclosure.open
+      ?menuFormSummaryAction.dataset.openLabel
+      :menuFormSummaryAction.dataset.closedLabel;
+  }
+};
+document.querySelectorAll('[data-menu-open]').forEach(link=>link.addEventListener('click',()=>{
+  if(menuFormDisclosure instanceof HTMLDetailsElement){
+    menuFormDisclosure.open=true;
+    syncMenuFormSummary();
+  }
+}));
+menuFormDisclosure?.addEventListener('toggle',syncMenuFormSummary);
+syncMenuFormSummary();
 const roomImageFiles=document.getElementById('roomImageFiles');
 const roomImagePreviewGrid=document.getElementById('roomImagePreviewGrid');
 roomImageFiles?.addEventListener('change',()=>{
