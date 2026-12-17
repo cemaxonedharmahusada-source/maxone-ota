@@ -1253,3 +1253,611 @@ body.restaurant-page{
     height: 27px;
   }
 }
+
+body.restaurant-page {
+  background: #f7f8fa;
+  color: #17212b;
+}
+
+.restaurant-page .restaurant-page-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 24px;
+  max-width: 1280px;
+  min-height: 64px;
+  padding: 10px 30px;
+  border-bottom: 1px solid #e8ebee;
+  background: rgba(255, 255, 255, .96);
+  box-shadow: 0 3px 14px rgba(27, 38, 48, .035);
+  backdrop-filter: blur(14px);
+}
+
+.restaurant-page-header .restaurant-brand img {
+  max-width: 140px;
+  height: 38px;
+}
+
+.restaurant-page-header nav {
+  justify-content: flex-end;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0;
+  background: transparent;
+}
+
+.restaurant-page-header nav > a {
+  min-height: 34px;
+  padding: 6px 9px;
+  border: 1px solid #e5e9ec;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 10px;
+  letter-spacing: 0;
+}
+
+.restaurant-page-header nav > a:hover {
+  background: #f4f6f7;
+  color: #10243d;
+}
+
+.restaurant-page-header nav .restaurant-header-search {
+  flex: 1 1 220px;
+  max-width: 310px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid #e7eaed;
+  border-radius: 999px;
+  background: #f8f9fa;
+}
+
+.restaurant-page-header .restaurant-header-search > span {
+  font-size: 17px;
+}
+
+.restaurant-page-header .restaurant-header-search input {
+  height: 34px;
+  font-size: 10px;
+}
+
+.restaurant-page-header .restaurant-header-search input::placeholder {
+  color: #77818a;
+}
+
+.restaurant-page-header nav > .restaurant-header-pdf {
+  border-color: transparent;
+  background: transparent;
+  white-space: nowrap;
+}
+
+.restaurant-page-header nav > .restaurant-header-cart {
+  gap: 5px;
+  border-color: #e5e9ec;
+  background: #fff;
+}
+
+.restaurant-page-header .restaurant-header-cart strong {
+  min-width: 19px;
+  height: 19px;
+  background: #f0f2f4;
+  color: #17212b;
+}
+
+.restaurant-page-header .restaurant-language-picker {
+  padding: 0;
+  background: transparent;
+}
+
+.restaurant-page-header .restaurant-language-picker button {
+  min-width: 24px;
+  height: 28px;
+  padding: 4px;
+  font-size: 9px;
+}
+
+.restaurant-page-header .restaurant-language-picker button[aria-pressed=true] {
+  background: #f0f2f4;
+}
+
+.restaurant-page-header nav > .restaurant-back-link {
+  display: none;
+}
+
+.restaurant-page .restaurant-theme-toggle {
+  min-height: 34px;
+  padding: 6px 10px;
+  border-color: #e5e9ec;
+  background: #fff;
+  box-shadow: none;
+  font-size: 9px;
+}
+
+.restaurant-main {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 16px 38px;
+  max-width: 1280px;
+  padding: 28px 30px 50px;
+}
+
+.restaurant-logo-showcase {
+  display: flex;
+  min-height: 240px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 18px;
+  margin: 0;
+  padding: 22px 0;
+}
+
+.restaurant-logo-showcase h1 {
+  text-align: left;
+}
+
+.restaurant-logo-showcase img {
+  max-width: min(100%, 340px);
+  max-height: 145px;
+  margin: 0;
+  object-position: left center;
+}
+
+.restaurant-logo-showcase > p {
+  max-width: 390px;
+  margin: 0;
+  color: #68727b;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.restaurant-best-menu {
+  min-width: 0;
+  margin: 0;
+}
+
+.restaurant-page .restaurant-best-menu-track {
+  gap: 12px;
+  padding: 4px 0 10px;
+  scroll-padding-inline: 0;
+  scrollbar-width: none;
+}
+
+.restaurant-page .restaurant-best-menu-track::-webkit-scrollbar,
+.restaurant-page .restaurant-menu-subgroups::-webkit-scrollbar {
+  display: none;
+}
+
+.restaurant-page .restaurant-feature-card {
+  flex: 0 0 100%;
+  height: 235px;
+  border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(18, 30, 40, .12);
+}
+
+.restaurant-page .restaurant-feature-card.has-image:after {
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .64), rgba(0, 0, 0, .08) 78%);
+}
+
+.restaurant-page .restaurant-feature-details {
+  top: 22px;
+  right: auto;
+  bottom: auto;
+  left: 22px;
+  width: min(62%, 360px);
+  gap: 9px;
+}
+
+.restaurant-page .restaurant-feature-details > span {
+  justify-self: start;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .22);
+  font-size: 8px;
+  letter-spacing: .06em;
+}
+
+.restaurant-page .restaurant-feature-details h3 {
+  overflow: visible;
+  font-size: 20px;
+  line-height: 1.3;
+  text-overflow: unset;
+  white-space: normal;
+}
+
+.restaurant-page .restaurant-feature-details > strong {
+  font-size: 12px;
+}
+
+.restaurant-page .restaurant-feature-details > button {
+  min-height: 30px;
+  padding: 6px 10px;
+  font-size: 9px;
+}
+
+.restaurant-page .restaurant-menu-section {
+  grid-column: 1 / -1;
+  max-width: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+
+.restaurant-page .restaurant-vouchers,
+.restaurant-page .restaurant-order-section {
+  grid-column: 1 / -1;
+}
+
+.restaurant-page .restaurant-menu-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.restaurant-page .restaurant-view-switch {
+  padding: 3px;
+  border: 1px solid #e6eaed;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.restaurant-page .restaurant-view-switch button {
+  min-width: 30px;
+  min-height: 30px;
+  padding: 5px;
+}
+
+.restaurant-page .restaurant-view-switch button[aria-pressed=true] {
+  background: #10243d;
+  color: #fff;
+}
+
+.restaurant-page .restaurant-view-switch svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+}
+
+.restaurant-page .restaurant-menu-subgroups {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 7px;
+  margin: 0 -2px 12px;
+  padding: 3px 2px 7px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.restaurant-page .restaurant-menu-subgroups button {
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 7px 12px;
+  border: 1px solid #e5e9ec;
+  background: #fff;
+  color: #49545d;
+  font-size: 9px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.restaurant-page .restaurant-menu-subgroups button[aria-pressed=true] {
+  border-color: #10243d;
+  background: #10243d;
+  color: #fff;
+}
+
+.restaurant-page .restaurant-menu-result-count {
+  min-height: 0;
+  margin: 0;
+  color: #7a838b;
+  font-size: 9px;
+}
+
+.restaurant-page .restaurant-menu-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.restaurant-page .restaurant-menu-card {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  border: 1px solid #e8ebee;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(22, 34, 43, .055);
+  backdrop-filter: none;
+}
+
+.restaurant-page .restaurant-menu-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(22, 34, 43, .1);
+}
+
+.restaurant-page .restaurant-menu-photo {
+  width: 100%;
+  height: auto;
+  flex: 0 0 auto;
+  aspect-ratio: 1.55;
+  border-radius: 0;
+  background: #f1f3f4;
+}
+
+.restaurant-page .restaurant-menu-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.restaurant-page .restaurant-menu-number {
+  display: none;
+}
+
+.restaurant-page .restaurant-menu-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  padding: 11px;
+}
+
+.restaurant-page .restaurant-menu-category {
+  overflow: hidden;
+  color: #7b858d;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: .03em;
+  text-overflow: ellipsis;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.restaurant-page .restaurant-menu-card h3 {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.restaurant-page .restaurant-menu-card p {
+  display: -webkit-box;
+  min-height: 0;
+  overflow: hidden;
+  color: #6f7981;
+  font-size: 9px;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.restaurant-page .restaurant-menu-prices {
+  gap: 5px;
+  margin-top: auto;
+  padding-top: 5px;
+}
+
+.restaurant-page .restaurant-menu-price-option {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.restaurant-page .restaurant-menu-price-copy {
+  gap: 2px;
+}
+
+.restaurant-page .restaurant-menu-price-copy span {
+  color: #7a838b;
+  font-size: 8px;
+}
+
+.restaurant-page .restaurant-menu-price-copy strong {
+  color: #26313b;
+  font-size: 10px;
+}
+
+.restaurant-page .restaurant-menu-price-option .restaurant-quantity-control {
+  gap: 2px;
+  padding: 2px;
+  border-color: #dfe4e8;
+  border-radius: 7px;
+  background: #fff;
+}
+
+.restaurant-page .restaurant-menu-price-option .restaurant-quantity-control button {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  background: #10243d;
+  color: #fff;
+  font-size: 13px;
+}
+
+.restaurant-page .restaurant-menu-price-option .restaurant-quantity-control input {
+  width: 22px;
+  height: 24px;
+  color: #26313b;
+  font-size: 9px;
+}
+
+.restaurant-page .restaurant-menu-grid.is-list .restaurant-menu-card {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  min-height: 120px;
+  padding: 0;
+}
+
+.restaurant-page .restaurant-menu-grid.is-list .restaurant-menu-photo {
+  width: 100%;
+  height: 100%;
+  min-height: 120px;
+  aspect-ratio: auto;
+}
+
+.restaurant-page .restaurant-menu-grid.is-list .restaurant-menu-card-body {
+  align-content: center;
+  padding: 12px 15px;
+}
+
+.restaurant-page[data-theme=dark] .restaurant-main {
+  color: #eee;
+}
+
+.restaurant-page[data-theme=dark] .restaurant-logo-showcase > p,
+.restaurant-page[data-theme=dark] .restaurant-menu-result-count {
+  color: #b6bec5;
+}
+
+.restaurant-page[data-theme=dark] .restaurant-menu-subgroups button,
+.restaurant-page[data-theme=dark] .restaurant-menu-card,
+.restaurant-page[data-theme=dark] .restaurant-view-switch,
+.restaurant-page[data-theme=dark] .restaurant-menu-price-option .restaurant-quantity-control {
+  border-color: #39434c;
+  background: #202a33;
+  color: #e8edf1;
+}
+
+.restaurant-page[data-theme=dark] .restaurant-menu-card p,
+.restaurant-page[data-theme=dark] .restaurant-menu-category,
+.restaurant-page[data-theme=dark] .restaurant-menu-price-copy span {
+  color: #aeb8c0;
+}
+
+.restaurant-page[data-theme=dark] .restaurant-menu-price-copy strong,
+.restaurant-page[data-theme=dark] .restaurant-menu-price-option .restaurant-quantity-control input {
+  color: #f1f4f6;
+}
+
+@media (max-width: 760px) {
+  .restaurant-page .restaurant-page-header {
+    grid-template-columns: 1fr;
+    gap: 7px;
+    padding: 8px 18px 10px;
+  }
+
+  .restaurant-page-header .restaurant-brand img {
+    height: 32px;
+  }
+
+  .restaurant-page-header nav {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .restaurant-page-header nav .restaurant-header-search {
+    flex: 1 0 100%;
+    max-width: none;
+  }
+
+  .restaurant-page-header nav > a {
+    min-height: 31px;
+    padding: 5px 8px;
+    font-size: 9px;
+  }
+
+  .restaurant-page .restaurant-main {
+    grid-template-columns: 1fr 1.2fr;
+    gap: 10px 18px;
+    padding: 20px 18px 38px;
+  }
+
+  .restaurant-page .restaurant-logo-showcase {
+    min-height: 205px;
+    padding: 14px 0;
+  }
+
+  .restaurant-page .restaurant-logo-showcase img {
+    max-height: 105px;
+  }
+
+  .restaurant-page .restaurant-logo-showcase > p {
+    font-size: 10px;
+  }
+
+  .restaurant-page .restaurant-feature-card {
+    height: 205px;
+  }
+
+  .restaurant-page .restaurant-feature-details {
+    top: 14px;
+    left: 14px;
+    width: 75%;
+  }
+
+  .restaurant-page .restaurant-feature-details h3 {
+    font-size: 16px;
+  }
+
+  .restaurant-page .restaurant-menu-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .restaurant-page .restaurant-menu-card-body {
+    padding: 9px;
+  }
+}
+
+@media (max-width: 520px) {
+  .restaurant-page .restaurant-main {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 14px 14px 30px;
+  }
+
+  .restaurant-page .restaurant-logo-showcase {
+    min-height: 0;
+    gap: 10px;
+    padding: 16px 4px 8px;
+  }
+
+  .restaurant-page .restaurant-logo-showcase img {
+    max-width: 250px;
+    max-height: 105px;
+  }
+
+  .restaurant-page .restaurant-logo-showcase > p {
+    max-width: 350px;
+  }
+
+  .restaurant-page .restaurant-feature-card {
+    height: 210px;
+  }
+
+  .restaurant-page .restaurant-menu-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .restaurant-page .restaurant-menu-section {
+    margin-top: 5px;
+  }
+
+  .restaurant-page .restaurant-menu-card h3 {
+    font-size: 11px;
+  }
+
+  .restaurant-page .restaurant-menu-card p {
+    font-size: 8px;
+  }
+}

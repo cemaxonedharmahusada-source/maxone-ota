@@ -155,12 +155,15 @@ $csrfToken = csrf();
       <?php endif; ?>
     </a>
     <nav aria-label="Navigasi restoran">
-      <a class="restaurant-header-cart" href="#order" aria-label="Buka keranjang pesanan">
-        <span>KERANJANG</span><strong id="restaurantHeaderCartCount" aria-live="polite">0</strong>
-      </a>
+      <label class="restaurant-search restaurant-header-search">
+        <span aria-hidden="true">⌕</span>
+        <input id="menuSearch" type="search" placeholder="Cari hidangan favoritmu..." autocomplete="off">
+      </label>
+      <?php if ($menuPdfUrl !== ''): ?>
+        <a class="restaurant-header-pdf" href="<?=h($menuPdfUrl)?>" target="_blank" rel="noopener">Unduh PDF Menu</a>
+      <?php endif; ?>
       <?php if ($guest === null): ?>
         <div class="restaurant-language-picker" aria-label="Pilih bahasa" translate="no">
-          <span>BAHASA</span>
           <div>
             <button type="button" data-google-language="id" aria-label="Bahasa Indonesia">ID</button>
             <button type="button" data-google-language="th" aria-label="ภาษาไทย">TH</button>
@@ -168,6 +171,9 @@ $csrfToken = csrf();
           </div>
         </div>
       <?php endif; ?>
+      <a class="restaurant-header-cart" href="#order" aria-label="Buka keranjang pesanan">
+        <span>KERANJANG</span><strong id="restaurantHeaderCartCount" aria-live="polite">0</strong>
+      </a>
       <?php if ($guest !== null): ?>
         <a href="guest-profile.php">PROFIL</a>
       <?php else: ?>
@@ -194,6 +200,7 @@ $csrfToken = csrf();
           <img class="restaurant-logo-dark" src="assets/images/restaurant-logo-dark.png" alt="Logo Caridadamon Bistro">
         </h1>
       <?php endif; ?>
+      <p>Jelajahi menu khas Nusantara, India, Jepang &amp; Timur Tengah pilihan di MaxOne Hotel Dharmahusada.</p>
     </section>
 
     <section class="restaurant-best-menu" aria-label="Menu spesial">
@@ -239,17 +246,16 @@ $csrfToken = csrf();
 
     <section class="restaurant-menu-section" id="menu">
       <h2 class="sr-only">Daftar menu restoran</h2>
+      <?php if($menuSubgroups!==[]):?>
+      <div class="restaurant-menu-subgroups" role="group" aria-label="Kategori menu">
+        <button type="button" data-menu-subgroup="all" aria-pressed="true">SEMUA MENU</button>
+        <?php foreach($menuSubgroups as $subgroup):?>
+          <button type="button" data-menu-subgroup="<?=(int)$subgroup['id']?>" data-menu-subgroup-category="<?=h($subgroup['category'])?>" aria-pressed="false"><?=h($subgroup['name'])?></button>
+        <?php endforeach;?>
+      </div>
+      <?php endif;?>
       <div class="restaurant-menu-toolbar">
-        <label class="restaurant-search">
-          <span aria-hidden="true">⌕</span>
-          <input id="menuSearch" type="search" placeholder="Cari nama menu..." autocomplete="off">
-        </label>
-        <button class="restaurant-search-submit" id="menuSearchSubmit" type="button">SEARCH</button>
-        <div class="restaurant-category-tabs" role="group" aria-label="Kategori menu">
-          <button type="button" data-menu-category="all" aria-pressed="true">ALL</button>
-          <button type="button" data-menu-category="food" aria-pressed="false">FOOD</button>
-          <button type="button" data-menu-category="beverage" aria-pressed="false">BEV</button>
-        </div>
+        <p class="restaurant-menu-result-count" id="menuResultCount" aria-live="polite"></p>
         <div class="restaurant-view-switch" role="group" aria-label="Tampilan menu">
           <button type="button" data-menu-view="grid" aria-label="Tampilan grid" title="Tampilan grid" aria-pressed="true">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg>
@@ -259,18 +265,6 @@ $csrfToken = csrf();
           </button>
         </div>
       </div>
-      <?php if ($menuPdfUrl !== ''): ?>
-        <a class="restaurant-menu-pdf-link" href="<?=h($menuPdfUrl)?>" target="_blank" rel="noopener">Lihat menu lengkap (PDF) ↗</a>
-      <?php endif; ?>
-      <p class="restaurant-menu-result-count" id="menuResultCount" aria-live="polite"></p>
-      <?php if($menuSubgroups!==[]):?>
-      <div class="restaurant-menu-subgroups" role="group" aria-label="Subgroup menu">
-        <button type="button" data-menu-subgroup="all" aria-pressed="true">SEMUA MENU</button>
-        <?php foreach($menuSubgroups as $subgroup):?>
-          <button type="button" data-menu-subgroup="<?=(int)$subgroup['id']?>" data-menu-subgroup-category="<?=h($subgroup['category'])?>" aria-pressed="false"><?=h($subgroup['name'])?></button>
-        <?php endforeach;?>
-      </div>
-      <?php endif;?>
       <div class="restaurant-menu-grid" id="restaurantMenuGrid">
         <?php foreach ($menuItems as $item): ?>
           <article class="restaurant-menu-card" data-menu-card data-category="<?=h($item['category'])?>" data-menu-subgroup="<?=(int)$item['subgroup_id']?>" data-menu-name="<?=h(mb_strtolower($item['name']))?>">
@@ -289,7 +283,7 @@ $csrfToken = csrf();
               <?php if ((int)$item['is_special'] === 1): ?><span class="restaurant-menu-special-badge">MENU SPESIAL</span><?php endif; ?>
             </div>
             <div class="restaurant-menu-card-body">
-              <span class="restaurant-menu-category"><?= $item['category'] === 'beverage' ? 'MINUMAN' : 'MAKANAN' ?></span>
+              <span class="restaurant-menu-category"><?=h($item['subgroup_name'])?></span>
               <h3><?=h($item['name'])?></h3>
               <p><?=h($item['description'] ?: 'Hidangan pilihan dari MAXONE Restaurant.')?></p>
               <div class="restaurant-menu-prices">
@@ -387,7 +381,9 @@ $csrfToken = csrf();
                 <button type="button" id="restaurantPromoRemove" hidden>Hapus</button>
               </div>
               <p id="restaurantPromoStatus" role="status" aria-live="polite"></p>
+              <?php if ($guest !== null): ?>
               <div class="restaurant-claimed-vouchers" id="restaurantClaimedVouchers" hidden></div>
+              <?php endif; ?>
             </div>
           </div>
           <div class="restaurant-order-payment" aria-label="Ringkasan dan pembayaran">
