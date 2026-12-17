@@ -1,6 +1,15 @@
 (() => {
   const supportedLanguages = new Set(['id', 'en', 'zh', 'th', 'ja']);
   const googleLanguage = language => language === 'th' || language === 'ja' ? language : 'id';
+  let pendingTargetLanguage = null;
+  const applyWidgetLanguage = targetLanguage => {
+    const selector = document.querySelector('.goog-te-combo');
+    if (!selector) return false;
+    pendingTargetLanguage = null;
+    selector.value = targetLanguage;
+    selector.dispatchEvent(new Event('change'));
+    return true;
+  };
   const setLanguage = language => {
     if (!supportedLanguages.has(language)) return false;
     const targetLanguage = googleLanguage(language);
@@ -10,10 +19,8 @@
     document.querySelectorAll('[data-google-language]').forEach(button => {
       button.setAttribute('aria-pressed', String(button.dataset.googleLanguage === language));
     });
-    const selector = document.querySelector('.goog-te-combo');
-    if (!selector || !['id', 'th', 'ja'].includes(targetLanguage)) return false;
-    selector.value = targetLanguage;
-    selector.dispatchEvent(new Event('change'));
+    pendingTargetLanguage = targetLanguage;
+    applyWidgetLanguage(targetLanguage);
     return true;
   };
 
@@ -27,7 +34,8 @@
   });
   document.querySelectorAll('[data-google-language]').forEach(button => {
     button.addEventListener('click', () => {
-      if (!setLanguage(button.dataset.googleLanguage)) window.location.reload();
+      window.scrollTo(0, 0);
+      setLanguage(button.dataset.googleLanguage);
     });
   });
 
@@ -43,6 +51,19 @@
       includedLanguages: 'id,th,ja',
       autoDisplay: false
     }, widget.id);
+    const targetLanguage = pendingTargetLanguage
+      || (['th', 'ja'].includes(document.documentElement.lang) ? document.documentElement.lang : null);
+    if (!targetLanguage) return;
+    let attempts = 0;
+    const applyPendingLanguage = () => {
+      if (applyWidgetLanguage(targetLanguage)) return;
+      if (attempts++ < 20) {
+        window.setTimeout(applyPendingLanguage, 100);
+      } else {
+        console.error('Google Translate could not initialize its language selector.');
+      }
+    };
+    applyPendingLanguage();
   };
 
   const script = document.createElement('script');
