@@ -15,17 +15,35 @@ class RestaurantPromoUnavailableException extends RuntimeException
     }
 }
 
-function maxone_restaurant_service_charge_percent(): int
+function maxone_restaurant_fee_percentages(PDO $pdo): array
 {
-    return 10;
+    $query = $pdo->query(
+        'SELECT service_charge_percent, tax_percent
+         FROM restaurant_order_fee_settings
+         WHERE id=1'
+    );
+    $settings = $query->fetch(PDO::FETCH_ASSOC);
+    if (!is_array($settings)) {
+        throw new RuntimeException('Pengaturan persentase tax dan service belum tersedia.');
+    }
+
+    $servicePercent = filter_var($settings['service_charge_percent'], FILTER_VALIDATE_INT, [
+        'options' => ['min_range' => 0, 'max_range' => 100],
+    ]);
+    $taxPercent = filter_var($settings['tax_percent'], FILTER_VALIDATE_INT, [
+        'options' => ['min_range' => 0, 'max_range' => 100],
+    ]);
+    if ($servicePercent === false || $taxPercent === false) {
+        throw new RuntimeException('Pengaturan persentase tax dan service tidak valid.');
+    }
+
+    return [
+        'service_charge_percent' => $servicePercent,
+        'tax_percent' => $taxPercent,
+    ];
 }
 
-function maxone_restaurant_tax_percent(): int
-{
-    return 10;
-}
-
-function maxone_restaurant_calculate_totals(int $subtotal, int $discountAmount = 0): array
+function maxone_restaurant_calculate_totals(PDO $pdo, int $subtotal, int $discountAmount = 0): array
 {
     if ($subtotal < 0 || $subtotal > 999999999999
         || $discountAmount < 0 || $discountAmount > $subtotal) {
@@ -33,10 +51,11 @@ function maxone_restaurant_calculate_totals(int $subtotal, int $discountAmount =
     }
 
     $taxableAmount = $subtotal - $discountAmount;
-    $servicePercent = maxone_restaurant_service_charge_percent();
+    $feePercentages = maxone_restaurant_fee_percentages($pdo);
+    $servicePercent = $feePercentages['service_charge_percent'];
     $serviceAmount = intdiv($taxableAmount * $servicePercent + 50, 100);
     $taxableWithService = $taxableAmount + $serviceAmount;
-    $taxPercent = maxone_restaurant_tax_percent();
+    $taxPercent = $feePercentages['tax_percent'];
     $taxAmount = intdiv($taxableWithService * $taxPercent + 50, 100);
     if ($taxableWithService > 999999999999 - $taxAmount) {
         throw new InvalidArgumentException('Total pesanan melebihi batas pembayaran.');
@@ -217,7 +236,7 @@ function maxone_restaurant_apply_promo(
             'promo_code' => '',
             'promo_type' => null,
             'discount_amount' => 0,
-        ], maxone_restaurant_calculate_totals($subtotal));
+        ], maxone_restaurant_calculate_totals($pdo, $subtotal));
     }
     if (!preg_match('/^[A-Z0-9][A-Z0-9_-]{2,31}$/D', $promoCode)) {
         throw new RestaurantPromoUnavailableException('Kode promo tidak valid.');
@@ -363,5 +382,5 @@ function maxone_restaurant_apply_promo(
         'promo_code' => (string)$promo['code'],
         'promo_type' => (string)$promo['promo_type'],
         'discount_amount' => $discountAmount,
-    ], maxone_restaurant_calculate_totals($subtotal, $discountAmount));
+    ], maxone_restaurant_calculate_totals($pdo, $subtotal, $discountAmount));
 }

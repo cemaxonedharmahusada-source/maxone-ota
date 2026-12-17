@@ -87,7 +87,21 @@ function maxone_restaurant_fee_schema_ready(PDO $pdo): bool
              'tax_amount'
            )"
     );
-    return (int)$query->fetchColumn() === 4;
+    if ((int)$query->fetchColumn() !== 4) {
+        return false;
+    }
+
+    $settingsTableQuery = $pdo->query(
+        "SELECT COUNT(*) FROM information_schema.TABLES
+         WHERE TABLE_SCHEMA=DATABASE()
+           AND TABLE_NAME='restaurant_order_fee_settings'"
+    );
+    if ((int)$settingsTableQuery->fetchColumn() !== 1) {
+        return false;
+    }
+
+    $settingsRowQuery = $pdo->query('SELECT COUNT(*) FROM restaurant_order_fee_settings WHERE id=1');
+    return (int)$settingsRowQuery->fetchColumn() === 1;
 }
 
 function maxone_restaurant_callback_matches_order(array $order, string $invoice, int $amount): bool

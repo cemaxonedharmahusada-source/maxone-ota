@@ -8,6 +8,7 @@ header('X-Content-Type-Options: nosniff');
 require_once dirname(__DIR__) . '/config.php';
 require_once dirname(__DIR__) . '/includes/guest-auth.php';
 require_once dirname(__DIR__) . '/includes/restaurant-promo.php';
+require_once dirname(__DIR__) . '/includes/restaurant-payment-lifecycle.php';
 
 function restaurant_promo_response(int $status, array $body): void
 {
@@ -26,6 +27,10 @@ $requestCsrfToken = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
 if (!is_string($sessionCsrfToken) || !is_string($requestCsrfToken)
     || !hash_equals($sessionCsrfToken, $requestCsrfToken)) {
     restaurant_promo_response(403, ['ok' => false, 'code' => 'invalid_request_token']);
+}
+
+if (!maxone_restaurant_fee_schema_ready($pdo)) {
+    restaurant_promo_response(503, ['ok' => false, 'code' => 'payment_schema_update_required']);
 }
 
 try {

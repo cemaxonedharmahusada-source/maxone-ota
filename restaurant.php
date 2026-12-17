@@ -9,8 +9,19 @@ require_once __DIR__ . '/includes/guest-auth.php';
 require_once __DIR__ . '/includes/room-booking.php';
 require_once __DIR__ . '/includes/restaurant-promo.php';
 require_once __DIR__ . '/includes/restaurant-payment-lifecycle.php';
-$restaurantServicePercent = maxone_restaurant_service_charge_percent();
-$restaurantTaxPercent = maxone_restaurant_tax_percent();
+$restaurantFeeSchemaReady = maxone_restaurant_fee_schema_ready($pdo);
+$restaurantFeeSettingsValid = $restaurantFeeSchemaReady;
+$restaurantFeeSettings = ['service_charge_percent' => 10, 'tax_percent' => 10];
+if ($restaurantFeeSettingsValid) {
+    try {
+        $restaurantFeeSettings = maxone_restaurant_fee_percentages($pdo);
+    } catch (RuntimeException $e) {
+        error_log('Restaurant fee settings are invalid: ' . $e->getMessage());
+        $restaurantFeeSettingsValid = false;
+    }
+}
+$restaurantServicePercent = $restaurantFeeSettings['service_charge_percent'];
+$restaurantTaxPercent = $restaurantFeeSettings['tax_percent'];
 
 $settings = $pdo->query(
     'SELECT hotel_name, logo, restaurant_logo, menu_pdf, phone FROM settings WHERE id=1'
@@ -58,14 +69,14 @@ $guest = guest_auth_current_user($pdo);
 $guestIsNew = $guest !== null && maxone_room_booking_guest_is_new($pdo, (int)$guest['id']);
 require_once __DIR__ . '/includes/payment-config-loader.php';
 $paymentConfig = maxone_load_payment_config(__DIR__);
-$restaurantFeeSchemaReady = maxone_restaurant_fee_schema_ready($pdo);
 $restaurantPaymentReady = in_array($paymentConfig['doku']['mode'] ?? null, ['sandbox', 'production'], true)
     && trim((string)($paymentConfig['doku']['client_id'] ?? '')) !== ''
     && trim((string)($paymentConfig['doku']['secret_key'] ?? '')) !== ''
     && ($paymentConfig['doku']['client_id'] ?? '') !== 'BRN-0000-0000000000000'
     && ($paymentConfig['doku']['secret_key'] ?? '') !== 'SK-change-me'
     && extension_loaded('curl')
-    && $restaurantFeeSchemaReady;
+    && $restaurantFeeSchemaReady
+    && $restaurantFeeSettingsValid;
 if ($restaurantPaymentReady && $paymentConfig['doku']['mode'] === 'production') {
     $publicBaseUrl = (string)($paymentConfig['public_base_url'] ?? '');
     $notificationUrl = (string)($paymentConfig['callback_url'] ?? '');
@@ -402,7 +413,9 @@ $csrfToken = csrf();
                 ? 'Pembayaran online tersedia. Pesanan akan dikonfirmasi setelah pembayaran berhasil.'
                 : (!$restaurantFeeSchemaReady
                   ? 'Pembaruan database pesanan diperlukan sebelum pembayaran restoran tersedia.'
-                  : 'Pembayaran online sedang tidak tersedia. Silakan hubungi hotel untuk memesan.')?>
+                  : (!$restaurantFeeSettingsValid
+                    ? 'Pengaturan tax dan service restoran perlu diperbaiki oleh admin.'
+                    : 'Pembayaran online sedang tidak tersedia. Silakan hubungi hotel untuk memesan.'))?>
             </p>
             <p class="restaurant-checkout-status" id="foodCheckoutStatus" role="status" aria-live="polite"></p>
             <button class="restaurant-checkout-button" type="submit" <?= $menuItems === [] || !$restaurantPaymentReady ? 'disabled' : '' ?>>Lanjutkan ke pembayaran <span>↗</span></button>

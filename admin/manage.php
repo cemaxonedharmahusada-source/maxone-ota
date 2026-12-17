@@ -2,6 +2,8 @@
 require '../config.php';
 require_once __DIR__ . '/../includes/admin-permissions.php';
 require_once __DIR__ . '/../includes/restaurant-menu.php';
+require_once __DIR__ . '/../includes/restaurant-promo.php';
+require_once __DIR__ . '/../includes/restaurant-payment-lifecycle.php';
 function admin_image_src($path){return preg_match('~^https?://~i',(string)$path)?$path:'../'.ltrim((string)$path,'/');}
 function admin_media_is_mp4($path){return preg_match('~\.mp4(?:[?#].*)?$~i',(string)$path)===1;}
 $roomAmenityOptions=[
@@ -32,7 +34,17 @@ $languageLabels=['en'=>'English','zh'=>'中文'];
 $roomTypeFormDefaults=['breakfast_rate'=>80000,'breakfast_guests'=>2,'max_adults'=>2];
 $restaurantSubgroups=[];
 $restaurantSubgroupsById=[];
+$restaurantFeeSettings=['service_charge_percent'=>10,'tax_percent'=>10];
+$restaurantFeeSchemaReady=false;
+$restaurantFeeSettingsError=false;
 if($type==='restaurant_menu_items'){
+  $restaurantFeeSchemaReady=maxone_restaurant_fee_schema_ready($pdo);
+  if($restaurantFeeSchemaReady){
+    try{$restaurantFeeSettings=maxone_restaurant_fee_percentages($pdo);}catch(RuntimeException $e){
+      error_log('Restaurant fee settings need correction: '.$e->getMessage());
+      $restaurantFeeSettingsError=true;
+    }
+  }
   $restaurantSubgroups=$pdo->query('SELECT id,category,name,sort_order FROM restaurant_menu_subgroups ORDER BY category,sort_order,name,id')->fetchAll(PDO::FETCH_ASSOC);
   foreach($restaurantSubgroups as $subgroup)$restaurantSubgroupsById[(int)$subgroup['id']]=$subgroup;
 }
@@ -126,7 +138,20 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   try{
     $pdo->beginTransaction();
     $action=$_POST['action']??'';
-    if($type==='restaurant_menu_items'&&$action==='save_subgroup'){
+    if($type==='restaurant_menu_items'&&$action==='save_restaurant_fee_settings'){
+      if(!$restaurantFeeSchemaReady)throw new RuntimeException('Jalankan migration pengaturan tax dan service terlebih dahulu.');
+      $servicePercent=filter_var($_POST['service_charge_percent']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>0,'max_range'=>100]]);
+      $taxPercent=filter_var($_POST['tax_percent']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>0,'max_range'=>100]]);
+      if($servicePercent===false||$taxPercent===false){
+        throw new RuntimeException('Persentase service dan tax harus berupa angka bulat antara 0 dan 100.');
+      }
+      $pdo->prepare(
+        'UPDATE restaurant_order_fee_settings
+         SET service_charge_percent=?,tax_percent=?
+         WHERE id=1'
+      )->execute([$servicePercent,$taxPercent]);
+      $msg='Persentase service dan tax berhasil disimpan.';
+    }elseif($type==='restaurant_menu_items'&&$action==='save_subgroup'){
       $subgroupId=filter_var($_POST['subgroup_id']??'0',FILTER_VALIDATE_INT,['options'=>['min_range'=>0,'max_range'=>4294967295]]);
       $subgroupName=trim((string)($_POST['subgroup_name']??''));
       $subgroupCategory=trim((string)($_POST['subgroup_category']??''));
@@ -585,6 +610,34 @@ include __DIR__ . '/layout-header.php';
 <?php endif;?>
 <?php if($msg):?><div class="alert alert-<?=h($msgClass)?>" role="<?=$msgClass==='danger'?'alert':'status'?>" aria-live="<?=$msgClass==='danger'?'assertive':'polite'?>"><?=h($msg)?></div><?php endif;?>
 <?php if($type==='restaurant_menu_items'):?>
+<?php if(!$restaurantFeeSchemaReady):?>
+<div class="alert alert-warning" role="status">Jalankan seluruh migration tax dan service restoran sebelum mengaktifkan tarif checkout.</div>
+<?php elseif($restaurantFeeSettingsError):?>
+<div class="alert alert-warning" role="alert">Persentase tersimpan tidak valid. Masukkan nilai yang benar lalu simpan untuk memperbaikinya.</div>
+<?php endif;?>
+<section class="card admin-table-card admin-menu-subgroup-card">
+  <div class="card-header">
+    <h3 class="card-title">Tax &amp; service pesanan restoran</h3>
+    <span class="text-muted">Persentase dihitung setelah diskon voucher; tax dihitung dari subtotal setelah diskon ditambah service.</span>
+  </div>
+  <div class="card-body">
+    <form method="post" class="admin-menu-subgroup-form">
+      <input type="hidden" name="csrf" value="<?=h(csrf())?>">
+      <input type="hidden" name="action" value="save_restaurant_fee_settings">
+      <div class="form-group">
+        <label for="serviceChargePercent">Service (%)</label>
+        <input class="form-control" id="serviceChargePercent" name="service_charge_percent" type="number" min="0" max="100" step="1" value="<?=h($formValues['service_charge_percent']??$restaurantFeeSettings['service_charge_percent'])?>" required <?=$restaurantFeeSchemaReady?'':'disabled'?>>
+      </div>
+      <div class="form-group">
+        <label for="restaurantTaxPercent">Tax (%)</label>
+        <input class="form-control" id="restaurantTaxPercent" name="tax_percent" type="number" min="0" max="100" step="1" value="<?=h($formValues['tax_percent']??$restaurantFeeSettings['tax_percent'])?>" required <?=$restaurantFeeSchemaReady?'':'disabled'?>>
+      </div>
+      <div class="admin-menu-subgroup-actions">
+        <button class="btn btn-primary" type="submit" <?=$restaurantFeeSchemaReady?'':'disabled'?>>Simpan persentase</button>
+      </div>
+    </form>
+  </div>
+</section>
 <section class="card admin-table-card admin-menu-subgroup-card" id="subgroupForm">
   <div class="card-header">
     <h3 class="card-title">Subgroup menu restoran</h3>

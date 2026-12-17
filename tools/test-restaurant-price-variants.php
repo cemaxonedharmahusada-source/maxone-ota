@@ -25,6 +25,14 @@ try {
     $pdo = new PDO('sqlite::memory:');
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $pdo->exec(
+        'CREATE TABLE restaurant_order_fee_settings (
+            id INTEGER PRIMARY KEY,
+            service_charge_percent INTEGER NOT NULL,
+            tax_percent INTEGER NOT NULL
+        )'
+    );
+    $pdo->exec('INSERT INTO restaurant_order_fee_settings(id,service_charge_percent,tax_percent) VALUES (1,10,10)');
+    $pdo->exec(
         'CREATE TABLE restaurant_menu_items (
             id INTEGER PRIMARY KEY,
             name TEXT NOT NULL,
@@ -77,8 +85,8 @@ try {
             && $quote['line_items'][1]['price'] === 35000,
         'Order lines must include each selected variant label and its database price.'
     );
-    $standardTotals = maxone_restaurant_calculate_totals(10000);
-    $discountedTotals = maxone_restaurant_calculate_totals(10000, 2000);
+    $standardTotals = maxone_restaurant_calculate_totals($pdo, 10000);
+    $discountedTotals = maxone_restaurant_calculate_totals($pdo, 10000, 2000);
     restaurant_price_variant_assert(
         $standardTotals['service_charge_percent'] === 10
             && $standardTotals['service_charge_amount'] === 1000
@@ -93,6 +101,17 @@ try {
             && $discountedTotals['total_amount'] === 9680,
         'Restaurant fees must be calculated after applying the promo discount.'
     );
+    $pdo->exec('UPDATE restaurant_order_fee_settings SET service_charge_percent=5,tax_percent=11 WHERE id=1');
+    $customTotals = maxone_restaurant_calculate_totals($pdo, 10000);
+    restaurant_price_variant_assert(
+        $customTotals['service_charge_percent'] === 5
+            && $customTotals['service_charge_amount'] === 500
+            && $customTotals['tax_percent'] === 11
+            && $customTotals['tax_amount'] === 1155
+            && $customTotals['total_amount'] === 11655,
+        'Restaurant order totals must use the percentages saved in admin settings.'
+    );
+    $pdo->exec('UPDATE restaurant_order_fee_settings SET service_charge_percent=10,tax_percent=10 WHERE id=1');
     $noPromoTotals = maxone_restaurant_apply_promo($pdo, '', 10000);
     restaurant_price_variant_assert(
         $noPromoTotals['service_charge_amount'] === 1000
