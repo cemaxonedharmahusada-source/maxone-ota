@@ -585,7 +585,7 @@ include __DIR__ . '/includes/guest-page-header.php';
     <input type="hidden" name="action" value="update_profile">
     <input id="guestAvatarCropped" type="hidden" name="avatar_cropped" value="0">
     <div class="guest-profile-avatar-field">
-      <label for="guestAvatar"><?=h(guest_auth_translate('profile_photo'))?></label>
+      <span class="guest-profile-avatar-title"><?=h(guest_auth_translate('profile_photo'))?></span>
       <div class="guest-profile-avatar-control">
         <div class="guest-profile-avatar-preview" id="guestAvatarPreview">
           <?php if (($avatarSrc = guest_auth_avatar_src($user['avatar_path'] ?? null)) !== null): ?>
@@ -593,9 +593,16 @@ include __DIR__ . '/includes/guest-page-header.php';
           <?php else: ?>
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><circle cx="12" cy="9" r="3.1"/><path d="M5.8 18.7c.8-2.8 3-4.2 6.2-4.2s5.4 1.4 6.2 4.2"/></svg>
           <?php endif; ?>
+          <span class="guest-profile-avatar-camera" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 7.5h3l1.5-2h7l1.5 2h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>
+          </span>
         </div>
         <div class="guest-profile-avatar-input">
-          <input id="guestAvatar" type="file" name="avatar_file" accept="image/jpeg,image/png,image/webp">
+          <input id="guestAvatar" class="guest-profile-avatar-file" type="file" name="avatar_file" accept="image/jpeg,image/png,image/webp">
+          <label class="guest-profile-avatar-upload" for="guestAvatar">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7.5h3l1.5-2h7l1.5 2h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>
+            <?=h(guest_auth_translate('change_profile_photo'))?>
+          </label>
           <small><?=h(guest_auth_translate('profile_photo_help'))?></small>
           <?php if (guest_auth_avatar_src($user['avatar_path'] ?? null) !== null): ?>
             <label class="guest-profile-avatar-remove"><input type="checkbox" name="remove_avatar" value="1"> <span><?=h(guest_auth_translate('remove_profile_photo'))?></span></label>

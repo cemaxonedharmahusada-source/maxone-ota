@@ -137,10 +137,10 @@
   const updatePreview = blob => {
     let image = preview.querySelector('img');
     if (!image) {
-      preview.replaceChildren();
+      preview.querySelector('svg[aria-hidden="true"]')?.remove();
       image = document.createElement('img');
       image.alt = document.getElementById('guestName')?.value || '';
-      preview.append(image);
+      preview.insertBefore(image, preview.querySelector('.guest-profile-avatar-camera'));
     }
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     previewUrl = URL.createObjectURL(blob);

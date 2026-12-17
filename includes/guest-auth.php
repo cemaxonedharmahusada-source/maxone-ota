@@ -117,6 +117,7 @@ function guest_auth_translate(string $key): string
         'profile_heading' => ['Profil Anda', 'Your profile', '个人资料'],
         'profile_tab' => ['Profil Tamu', 'Guest Profile', '宾客资料'],
         'profile_photo' => ['Foto profil', 'Profile photo', '头像'],
+        'change_profile_photo' => ['Ubah Foto', 'Change photo', '更换照片'],
         'profile_photo_help' => ['Format JPG, PNG, atau WEBP; maksimal 5 MB.', 'JPG, PNG, or WEBP; maximum 5 MB.', '支持 JPG、PNG 或 WEBP，最大 5 MB。'],
         'remove_profile_photo' => ['Hapus foto profil', 'Remove profile photo', '删除头像'],
         'crop_profile_photo' => ['Atur potongan foto profil', 'Crop profile photo', '裁剪头像'],
