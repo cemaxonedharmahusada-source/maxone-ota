@@ -6,8 +6,7 @@ DirectoryIndex index.php
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteCond %{THE_REQUEST} \s/+([^?\s]*/)?admin(?:/|\?|\s) [NC]
-  RewriteCond %{REQUEST_URI} ^(.*)/admin(?:/|$) [NC]
-  RewriteRule ^admin(?:/|$) %1/index.php [R=302,L,NC]
+  RewriteRule ^admin(?:/|$) - [F,L,NC]
   RewriteRule ^mxa-7c91e4b2d8c6/?$ admin/index.php [L,QSA,NC]
   RewriteRule ^mxa-7c91e4b2d8c6/(.*)$ admin/$1 [L,QSA,NC]
 </IfModule>
