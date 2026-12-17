@@ -12,6 +12,7 @@ const clearCartButton=document.getElementById('restaurantClearCart');
 const cartBar=document.getElementById('restaurantCartBar');
 const cartBarCount=document.getElementById('restaurantCartBarCount');
 const cartBarTotal=document.getElementById('restaurantCartBarTotal');
+const orderDialog=document.getElementById('restaurantOrderDialog');
 const headerCartCount=document.getElementById('restaurantHeaderCartCount');
 const orderSubtotal=document.getElementById('foodOrderSubtotal');
 const orderServiceAmount=document.getElementById('foodOrderServiceAmount');
@@ -36,6 +37,17 @@ const taxPercent=Number(document.body.dataset.taxPercent);
 const themeToggle=document.querySelector('[data-theme-toggle]');
 const themeToggleLabel=themeToggle?.querySelector('[data-theme-toggle-label]');
 const restaurantThemeStorageKey='maxone.restaurant.theme';
+document.querySelectorAll('[data-open-restaurant-order]').forEach(button=>{
+  button.addEventListener('click',()=>{
+    if(orderDialog instanceof HTMLDialogElement&&!orderDialog.open)orderDialog.showModal();
+  });
+});
+document.querySelector('[data-close-restaurant-order]')?.addEventListener('click',()=>{
+  if(orderDialog instanceof HTMLDialogElement&&orderDialog.open)orderDialog.close();
+});
+orderDialog?.addEventListener('click',event=>{
+  if(event.target===orderDialog&&orderDialog instanceof HTMLDialogElement)orderDialog.close();
+});
 const setRestaurantTheme=theme=>{
   const isDark=theme==='dark';
   document.body.dataset.theme=isDark?'dark':'light';

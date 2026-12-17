@@ -171,9 +171,9 @@ $csrfToken = csrf();
           </div>
         </div>
       <?php endif; ?>
-      <a class="restaurant-header-cart" href="#order" aria-label="Buka keranjang pesanan">
+      <button class="restaurant-header-cart" type="button" data-open-restaurant-order aria-label="Buka keranjang pesanan">
         <span>KERANJANG</span><strong id="restaurantHeaderCartCount" aria-live="polite">0</strong>
-      </a>
+      </button>
       <?php if ($guest !== null): ?>
         <a href="guest-profile.php">PROFIL</a>
       <?php else: ?>
@@ -349,9 +349,12 @@ $csrfToken = csrf();
     </section>
     <?php endif; ?>
 
+  </main>
+  <dialog class="restaurant-order-dialog" id="restaurantOrderDialog" aria-labelledby="restaurantOrderTitle">
+    <button class="restaurant-order-dialog-close" type="button" data-close-restaurant-order aria-label="Tutup pesanan">×</button>
     <section class="restaurant-order-section section-shell" id="order">
       <div class="restaurant-section-heading">
-        <div><span class="restaurant-eyebrow">YOUR ORDER</span><h2>Pesanan <em>kamu.</em></h2></div>
+        <div><span class="restaurant-eyebrow">YOUR ORDER</span><h2 id="restaurantOrderTitle">Pesanan <em>kamu.</em></h2></div>
         <p>Periksa jumlah, catatan, dan total sebelum melanjutkan pembayaran.</p>
       </div>
       <form class="restaurant-order-card" id="foodForm" translate="no">
@@ -419,13 +422,13 @@ $csrfToken = csrf();
         </div>
       </form>
     </section>
-  </main>
+  </dialog>
   <?php include __DIR__ . '/includes/restaurant-pending-payment-panel.php'; ?>
-  <a class="restaurant-cart-bar" id="restaurantCartBar" href="#order" hidden translate="no">
+  <button class="restaurant-cart-bar" id="restaurantCartBar" type="button" data-open-restaurant-order hidden translate="no">
     <span><strong id="restaurantCartBarCount">0 item</strong><small>Lihat pesanan</small></span>
     <strong id="restaurantCartBarTotal">Rp 0</strong>
     <span class="restaurant-cart-bar-arrow" aria-hidden="true">→</span>
-  </a>
+  </button>
   <footer class="restaurant-footer"><span><?=h($settings['hotel_name'])?> · Restaurant &amp; Dining</span><a href="index.php">Kembali ke website hotel</a></footer>
   <?php if ($guest === null): ?>
     <div id="google_translate_element" class="google-translate-widget" aria-hidden="true"></div>
