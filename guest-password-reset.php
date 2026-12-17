@@ -27,12 +27,27 @@ try {
 $error = $resetStorageAvailable ? '' : guest_auth_translate('password_reset_setup_required');
 $success = '';
 $otpRequested = $resetStorageAvailable && ($_SESSION['password_reset_requested'] ?? false) === true;
+$otpVerified = false;
+$passwordResetVerifiedAt = filter_var($_SESSION['password_reset_otp_verified_at'] ?? null, FILTER_VALIDATE_INT);
+if ($otpRequested
+    && $passwordResetVerifiedAt !== false
+    && $passwordResetVerifiedAt !== null
+    && $passwordResetVerifiedAt <= time()
+    && time() - $passwordResetVerifiedAt <= 600) {
+    $otpVerified = true;
+} elseif (array_key_exists('password_reset_otp_verified_at', $_SESSION)) {
+    unset($_SESSION['password_reset_otp_verified_at']);
+    if ($otpRequested) {
+        $error = guest_auth_translate('password_reset_invalid');
+    }
+}
 $resendWaitSeconds = 0;
 if (!$resetStorageAvailable) {
     unset(
         $_SESSION['password_reset_guest_id'],
         $_SESSION['password_reset_requested'],
-        $_SESSION['password_reset_last_request_at']
+        $_SESSION['password_reset_last_request_at'],
+        $_SESSION['password_reset_otp_verified_at']
     );
 }
 
@@ -47,6 +62,8 @@ if (!$resetStorageAvailable) {
     $action = guest_auth_post_string('action');
 
     if ($action === 'request_otp') {
+        unset($_SESSION['password_reset_otp_verified_at']);
+        $otpVerified = false;
         $_SESSION['password_reset_last_request_at'] = time();
         $email = $signedIn ? (string)$currentUser['email'] : strtolower(trim(guest_auth_post_string('email')));
         $guestId = null;
@@ -84,6 +101,8 @@ if (!$resetStorageAvailable) {
             }
         }
     } elseif ($action === 'resend_otp') {
+        unset($_SESSION['password_reset_otp_verified_at']);
+        $otpVerified = false;
         $_SESSION['password_reset_last_request_at'] = time();
         $guestId = filter_var($_SESSION['password_reset_guest_id'] ?? null, FILTER_VALIDATE_INT);
         $otpRequested = ($_SESSION['password_reset_requested'] ?? false) === true;
@@ -112,30 +131,47 @@ if (!$resetStorageAvailable) {
                 }
             }
         }
+    } elseif ($action === 'verify_otp') {
+        unset($_SESSION['password_reset_otp_verified_at']);
+        $otpVerified = false;
+        $guestId = filter_var($_SESSION['password_reset_guest_id'] ?? null, FILTER_VALIDATE_INT);
+        if (!$otpRequested || $guestId === false || $guestId === null || $guestId < 1) {
+            $error = guest_auth_translate('password_reset_invalid');
+        } else {
+            $result = guest_auth_verify_email_action_otp(
+                $pdo,
+                (int)$guestId,
+                'password_reset',
+                trim(guest_auth_post_string('code'))
+            );
+            if ($result === 'verified') {
+                $_SESSION['password_reset_otp_verified_at'] = time();
+                $otpVerified = true;
+                $success = guest_auth_translate('password_reset_otp_verified');
+            } else {
+                $error = guest_auth_translate('password_reset_invalid');
+            }
+        }
     } elseif ($action === 'reset_password') {
         $guestId = filter_var($_SESSION['password_reset_guest_id'] ?? null, FILTER_VALIDATE_INT);
         $newPassword = guest_auth_post_string('new_password');
         $passwordConfirmation = guest_auth_post_string('password_confirmation');
-        if (!$otpRequested || $guestId === false || $guestId === null || $guestId < 1) {
+        if (!$otpRequested || !$otpVerified || $guestId === false || $guestId === null || $guestId < 1) {
             $error = guest_auth_translate('password_reset_invalid');
         } elseif (guest_auth_text_length($newPassword) < 8 || strlen($newPassword) > 72) {
             $error = guest_auth_translate('error_password');
         } elseif (!hash_equals($newPassword, $passwordConfirmation)) {
             $error = guest_auth_translate('error_password_confirm');
         } else {
-            $result = guest_auth_complete_password_reset(
-                $pdo,
-                (int)$guestId,
-                trim(guest_auth_post_string('code')),
-                $newPassword
-            );
-            if ($result === 'verified') {
+            if (guest_auth_update_password($pdo, (int)$guestId, $newPassword)) {
                 unset(
                     $_SESSION['password_reset_guest_id'],
                     $_SESSION['password_reset_requested'],
-                    $_SESSION['password_reset_last_request_at']
+                    $_SESSION['password_reset_last_request_at'],
+                    $_SESSION['password_reset_otp_verified_at']
                 );
                 $otpRequested = false;
+                $otpVerified = false;
                 $success = guest_auth_translate('password_reset_success');
             } else {
                 $error = guest_auth_translate('password_reset_invalid');
@@ -183,13 +219,29 @@ include __DIR__ . '/includes/guest-page-header.php';
       <?php endif; ?>
       <button class="button guest-password-reset-submit" type="submit" <?php if (!$resetStorageAvailable): ?>disabled aria-describedby="passwordResetSetupError"<?php endif; ?>><?=h(guest_auth_translate('password_reset_request'))?></button>
     </form>
+  <?php elseif (!$otpVerified): ?>
+    <form class="guest-account-form" method="post" action="guest-password-reset.php">
+      <input type="hidden" name="csrf" value="<?=h(csrf())?>">
+      <input type="hidden" name="action" value="verify_otp">
+      <label for="guestResetCode"><?=h(guest_auth_translate('password_reset_code'))?>
+        <input id="guestResetCode" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+      </label>
+      <button class="button" type="submit"><?=h(guest_auth_translate('password_reset_verify_otp'))?></button>
+    </form>
+    <form class="guest-account-form guest-email-otp-resend-form" method="post" action="guest-password-reset.php">
+      <input type="hidden" name="csrf" value="<?=h(csrf())?>">
+      <input type="hidden" name="action" value="resend_otp">
+      <button class="button guest-email-otp-resend-button" type="submit" data-email-otp-resend
+        data-wait-seconds="<?=(int)$resendWaitSeconds?>"
+        data-wait-template="<?=h(guest_auth_translate('verification_resend_wait'))?>"
+        data-resend-label="<?=h(guest_auth_translate('password_reset_resend'))?>"
+        <?php if ($resendWaitSeconds > 0): ?>disabled<?php endif; ?>
+      ><?=h(guest_auth_translate('password_reset_resend'))?></button>
+    </form>
   <?php elseif ($resetStorageAvailable): ?>
     <form class="guest-account-form" method="post" action="guest-password-reset.php">
       <input type="hidden" name="csrf" value="<?=h(csrf())?>">
       <input type="hidden" name="action" value="reset_password">
-      <label for="guestResetCode"><?=h(guest_auth_translate('password_reset_code'))?>
-        <input id="guestResetCode" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
-      </label>
       <label for="guestNewPassword"><?=h(guest_auth_translate('password_rule'))?>
         <input id="guestNewPassword" type="password" name="new_password" minlength="8" maxlength="72" autocomplete="new-password" required>
       </label>

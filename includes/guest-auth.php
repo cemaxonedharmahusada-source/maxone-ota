@@ -33,6 +33,8 @@ function guest_auth_translate(string $key): string
         'password_reset_send_failed' => ['OTP belum dapat dikirim. Periksa konfigurasi email atau coba kirim ulang setelah hitung mundur selesai.', 'The OTP could not be sent. Check the email configuration or try resending after the countdown.', '验证码无法发送，请检查邮件配置或在倒计时结束后重试。'],
         'password_reset_setup_required' => ['Fitur lupa kata sandi belum siap. Administrator perlu menerapkan migrasi database guest email action OTP.', 'Password reset is not configured yet. An administrator must apply the guest email action OTP database migration.', '密码重置尚未配置。管理员需要应用 guest email action OTP 数据库迁移。'],
         'password_reset_code' => ['Kode OTP 6 digit', '6-digit OTP', '6 位验证码'],
+        'password_reset_verify_otp' => ['Verifikasi OTP', 'Verify OTP', '验证验证码'],
+        'password_reset_otp_verified' => ['OTP terverifikasi. Silakan buat kata sandi baru.', 'OTP verified. Please set a new password.', '验证码已验证，请设置新密码。'],
         'password_reset_submit' => ['Simpan kata sandi baru', 'Save new password', '保存新密码'],
         'password_reset_success' => ['Kata sandi berhasil diubah. Silakan masuk dengan kata sandi baru.', 'Your password has been changed. Sign in with your new password.', '密码已更改，请使用新密码登录。'],
         'password_reset_invalid' => ['Kode OTP tidak cocok, kedaluwarsa, atau batas percobaan tercapai. Minta OTP baru bila perlu.', 'The OTP is incorrect, expired, or has reached its attempt limit. Request a new OTP if needed.', '验证码不正确、已过期或已达到尝试上限。如有需要，请重新申请验证码。'],
