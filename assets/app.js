@@ -3483,6 +3483,7 @@ document.querySelectorAll('.modal').forEach(m=>{
     else{
       m.classList.remove('open');
       m.setAttribute('aria-hidden','true');
+      if(m.id==='roomModal')document.documentElement.classList.remove('room-modal-scroll-locked');
     }
   };
   m.querySelector('.modal-close')?.addEventListener('click',close);
@@ -3621,6 +3622,7 @@ const openRoomPreview=room=>{
   roomModalTrack.replaceChildren(slides);
   roomModalTrack.scrollTo({left:0,behavior:'auto'});
   roomModal.classList.add('open');
+  document.documentElement.classList.add('room-modal-scroll-locked');
   roomModal.setAttribute('aria-hidden','false');
   requestAnimationFrame(updateRoomModalCarousel);
   roomModal.querySelector('.modal-close').focus();
@@ -3639,6 +3641,7 @@ document.querySelectorAll('[data-room-open]').forEach(card=>card.addEventListene
 }));
 document.getElementById('roomBookingLink')?.addEventListener('click',()=>{
   roomModal.classList.remove('open');
+  document.documentElement.classList.remove('room-modal-scroll-locked');
   roomModal.setAttribute('aria-hidden','true');
 });
 document.addEventListener('keydown',event=>{
@@ -3670,6 +3673,7 @@ document.addEventListener('keydown',event=>{
   if(event.key==='Escape')document.querySelectorAll('.modal.open').forEach(m=>{
     m.classList.remove('open');
     m.setAttribute('aria-hidden','true');
+    if(m.id==='roomModal')document.documentElement.classList.remove('room-modal-scroll-locked');
   });
 });
 document.getElementById('transportForm')?.addEventListener('submit',e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.currentTarget));sendWA(`${t('transport_message')}\n${t('form_name')}: ${d.name}\n${t('date_label')}: ${d.datetime}\n${t('route_label')}: ${d.route}\n${t('passengers_label')}: ${d.pax}\n${t('notes_label')}: ${d.notes||'-'}`,'628113309958');});
