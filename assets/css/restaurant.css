@@ -1959,3 +1959,75 @@ body.restaurant-page {
     margin-bottom: 14px;
   }
 }
+
+.restaurant-page[data-theme=dark] .restaurant-page-header nav > a:not(.restaurant-header-pdf) {
+  border-color: #405269;
+  background: #24394f;
+  color: #e6edf4;
+}
+
+.restaurant-page[data-theme=dark] .restaurant-page-header nav > a:not(.restaurant-header-pdf):hover {
+  background: #30485f;
+  color: #fff;
+}
+
+.restaurant-page[data-theme=dark] .restaurant-page-header .restaurant-header-cart {
+  border-color: #46586d;
+  background: #24394f;
+  color: #f0f3f6;
+}
+
+.restaurant-page[data-theme=dark] .restaurant-page-header .restaurant-header-cart strong {
+  background: #d5e326;
+  color: #10243d;
+}
+
+.restaurant-page[data-theme=dark] .restaurant-page-header .restaurant-language-picker button[aria-pressed=true] {
+  background: #d5e326;
+  color: #10243d;
+}
+
+.restaurant-page[data-theme=dark] .restaurant-category-tabs button[aria-pressed=true],
+.restaurant-page[data-theme=dark] .restaurant-view-switch button[aria-pressed=true],
+.restaurant-page[data-theme=dark] .restaurant-menu-subgroups button[aria-pressed=true] {
+  border-color: #d5e326;
+  background: #d5e326;
+  color: #10243d;
+}
+
+.restaurant-page[data-theme=dark] .restaurant-order-dialog .restaurant-order-summary-heading button,
+.restaurant-page[data-theme=dark] .restaurant-order-dialog .restaurant-promo-controls button {
+  border-color: #46586d;
+  background: #263b51;
+  color: #e6edf4;
+}
+
+.restaurant-page[data-theme=dark] .restaurant-order-dialog .restaurant-order-summary-heading button:hover,
+.restaurant-page[data-theme=dark] .restaurant-order-dialog .restaurant-promo-controls button:hover {
+  border-color: #d5e326;
+  background: #30485f;
+  color: #fff;
+}
+
+.restaurant-page[data-theme=dark] .restaurant-order-dialog .restaurant-order-item-remove {
+  border-color: rgba(255, 145, 145, .3);
+  background: rgba(169, 54, 54, .16);
+  color: #ffaaaa;
+}
+
+.restaurant-page[data-theme=dark] .restaurant-order-dialog .restaurant-order-item-remove:hover {
+  border-color: rgba(255, 145, 145, .55);
+  background: rgba(169, 54, 54, .28);
+}
+
+.restaurant-page[data-theme=dark] .restaurant-order-dialog .restaurant-claimed-voucher {
+  border-color: rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .07);
+  color: #e6edf4;
+}
+
+.restaurant-page[data-theme=dark] .restaurant-order-dialog .restaurant-payment-notice.is-unavailable {
+  border-color: rgba(245, 190, 110, .28);
+  background: rgba(245, 190, 110, .1);
+  color: #f0d7b1;
+}
