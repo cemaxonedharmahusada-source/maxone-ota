@@ -4,7 +4,7 @@
 .landing-vouchers-heading h2{margin:0;color:#262626;font:700 clamp(19px,2.4vw,25px)/1.25 Poppins,sans-serif}
 .landing-vouchers-heading p{margin:5px 0 0;color:#262626;font-size:13px}
 .landing-voucher-carousel{position:relative}
-.voucher-carousel-next,.voucher-carousel-previous{position:absolute;top:50%;z-index:2;display:grid;width:42px;height:42px;place-items:center;transform:translateY(-50%);border:0;border-radius:50%;background:#fff;color:#2978ff;box-shadow:0 5px 18px rgba(0,0,0,.15);font:400 29px/1 'Inter',sans-serif;cursor:pointer;transition:transform .2s ease,background .2s ease}
+.voucher-carousel-next,.voucher-carousel-previous{position:absolute;top:50%;z-index:2;display:grid;width:42px;height:42px;place-items:center;transform:translateY(-50%);border:0;border-radius:50%;background:#fff;color:#2978ff;box-shadow:0 5px 18px rgba(0,0,0,.15);font:400 29px/1 'Inter',sans-serif;cursor:pointer;transition:transform 0.26s ease,background 0.26s ease}
 .voucher-carousel-next[hidden],.voucher-carousel-previous[hidden]{display:none}
 .voucher-carousel-next{right:-13px}
 .voucher-carousel-previous{left:-13px}

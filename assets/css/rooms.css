@@ -89,8 +89,8 @@
 .room-modal-note{margin-top:13px;color:rgba(255,255,255,.55);font-size:10px}
 @media(max-width:650px){.room-card-title{font-size:18px}.room-card-description{font-size:9px}.room-modal .room-modal-box{height:auto;max-height:90vh;grid-template-columns:1fr;gap:0;overflow-y:auto;padding:9px}.room-modal-visual{height:min(34vh,260px);min-height:180px}.room-modal-content{padding:24px 19px 20px}.room-modal-tag{margin-top:15px}.room-modal-content p{font-size:12px}.room-modal-close{top:17px;right:17px}}
 
-.room-modal.open{animation:room-modal-backdrop .28s ease both}
-.room-modal .room-modal-box{width:min(1020px,100%);height:min(640px,88vh);grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:0;padding:12px;background:#1f1f1f;border-color:rgba(255,255,255,.28);animation:room-modal-enter .55s cubic-bezier(.2,.8,.2,1) both}
+.room-modal.open{animation:room-modal-backdrop 0.364s ease both}
+.room-modal .room-modal-box{width:min(1020px,100%);height:min(640px,88vh);grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:0;padding:12px;background:#1f1f1f;border-color:rgba(255,255,255,.28);animation:room-modal-enter 0.715s cubic-bezier(.2,.8,.2,1) both}
 .room-modal-visual{z-index:1}
 .room-modal-carousel,.room-modal-track{position:absolute;inset:0;width:100%;height:100%}
 .room-modal-track{display:flex;overflow-x:auto;overflow-y:hidden;scroll-behavior:smooth;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:none}
@@ -99,7 +99,7 @@
 .room-modal-visual .room-modal-slide img{width:100%;height:100%;object-fit:cover}
 .room-modal-image-shade{z-index:1;inset:55% 0 0;background:rgba(0,0,0,.36)}
 .room-modal-photo-controls{position:absolute;z-index:2;right:15px;bottom:15px;left:15px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.room-photo-control{display:grid;width:40px;height:40px;flex:0 0 40px;place-items:center;border:1px solid rgba(255,255,255,.48);border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:17px;cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:background .2s ease,transform .2s ease,opacity .2s ease}
+.room-photo-control{display:grid;width:40px;height:40px;flex:0 0 40px;place-items:center;border:1px solid rgba(255,255,255,.48);border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:17px;cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:background 0.26s ease,transform 0.26s ease,opacity 0.26s ease}
 .room-photo-control:hover:not(:disabled){transform:scale(1.06);background:rgba(255,255,255,.28)}
 .room-photo-control:disabled{opacity:.42;cursor:default}
 .room-photo-control[hidden]{display:none}

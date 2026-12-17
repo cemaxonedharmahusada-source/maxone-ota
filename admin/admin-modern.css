@@ -154,7 +154,7 @@
   font-size: 0.78rem;
   font-weight: 600;
   text-decoration: none;
-  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  transition: background-color 0.234s ease, border-color 0.234s ease, color 0.234s ease;
 }
 
 .admin-topbar-link:hover,
@@ -561,7 +561,7 @@
   color: var(--bs-heading-color);
   text-align: center;
   text-decoration: none;
-  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  transition: transform 0.234s ease, border-color 0.234s ease, box-shadow 0.234s ease;
 }
 
 .admin-module-card:hover {
@@ -848,7 +848,7 @@
   color: var(--bs-secondary-color);
   cursor: pointer;
   line-height: 1.2;
-  transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+  transition: background-color 0.234s ease, color 0.234s ease, box-shadow 0.234s ease;
 }
 
 .doku-mode-toggle label small {

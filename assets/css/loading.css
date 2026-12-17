@@ -1,16 +1,16 @@
-.page-loader{display:none;position:fixed;inset:0;z-index:10000;overflow:hidden;opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0);transition:opacity .42s cubic-bezier(.22,.75,.25,1),transform .42s cubic-bezier(.22,.75,.25,1),visibility .42s ease}
-.page-loader:before{position:absolute;z-index:20;top:0;left:0;width:25%;height:3px;content:"";background:#d6d6d6;animation:page-loader-progress 1.4s ease-in-out infinite}
+.page-loader{display:none;position:fixed;inset:0;z-index:10000;overflow:hidden;opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0);transition:opacity 0.546s cubic-bezier(.22,.75,.25,1),transform 0.546s cubic-bezier(.22,.75,.25,1),visibility 0.546s ease}
+.page-loader:before{position:absolute;z-index:20;top:0;left:0;width:25%;height:3px;content:"";background:#d6d6d6;animation:page-loader-progress 1.82s ease-in-out infinite}
 html.has-page-loader{overflow:hidden}
 html.has-page-loader .page-loader{display:block}
 .page-loader--hidden{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-5px)}
 .page-skeleton{position:relative;display:block;overflow:hidden;border-radius:8px;background:#e5e5e5}
-.page-skeleton:after{position:absolute;inset:0;content:"";transform:translateX(-100%);background:linear-gradient(100deg,transparent 15%,rgba(255,255,255,.72) 50%,transparent 85%);animation:page-skeleton-shimmer 1.55s cubic-bezier(.4,0,.2,1) infinite}
+.page-skeleton:after{position:absolute;inset:0;content:"";transform:translateX(-100%);background:linear-gradient(100deg,transparent 15%,rgba(255,255,255,.72) 50%,transparent 85%);animation:page-skeleton-shimmer 2.015s cubic-bezier(.4,0,.2,1) infinite}
 @keyframes page-loader-progress{from{transform:translateX(-100%)}to{transform:translateX(400%)}}
 @keyframes page-skeleton-shimmer{to{transform:translateX(100%)}}
 @keyframes page-loader-enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 
 .page-loader--landing{background:#f4f4f4;color:#e5e5e5}
-.page-loader--landing .loader-landing-header,.page-loader--landing .loader-landing-copy,.page-loader--landing .loader-landing-booking,.page-loader--landing .loader-landing-section{animation:page-loader-enter .55s cubic-bezier(.2,.7,.25,1) both}
+.page-loader--landing .loader-landing-header,.page-loader--landing .loader-landing-copy,.page-loader--landing .loader-landing-booking,.page-loader--landing .loader-landing-section{animation:page-loader-enter 0.715s cubic-bezier(.2,.7,.25,1) both}
 .page-loader--landing .loader-landing-copy{animation-delay:.06s}
 .page-loader--landing .loader-landing-booking{animation-delay:.12s}
 .page-loader--landing .loader-landing-section{animation-delay:.18s}

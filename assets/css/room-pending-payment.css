@@ -149,7 +149,7 @@
 }
 
 .room-pending-payment-banner.is-visible {
-  animation: roomPendingPaymentSlideIn .38s cubic-bezier(.2, .8, .25, 1) both;
+  animation: roomPendingPaymentSlideIn 0.494s cubic-bezier(.2, .8, .25, 1) both;
 }
 
 .room-pending-payment-toast {

@@ -440,7 +440,7 @@
   background: transparent;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  transition: background 0.22s ease, box-shadow 0.22s ease;
+  transition: background 0.286s ease, box-shadow 0.286s ease;
 }
 
 #nearby .nearby-category-button + .nearby-category-button::before {

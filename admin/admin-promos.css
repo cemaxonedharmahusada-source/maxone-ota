@@ -32,7 +32,7 @@
 .promo-form-field-code input{text-transform:uppercase;font-weight:700;letter-spacing:.06em}
 .promo-discount-combo{display:flex;align-items:stretch;gap:8px;max-width:480px}
 .promo-discount-toggle{display:flex;flex:0 0 auto;align-items:center;gap:3px;padding:3px;border:1px solid #dfe7e8;border-radius:10px;background:#f4f7f7}
-.promo-discount-toggle button{display:grid;min-width:42px;height:36px;place-items:center;padding:0 9px;border:0;border-radius:7px;background:transparent;color:#657577;font-size:.82rem;font-weight:700;cursor:pointer;transition:background .16s ease,color .16s ease,box-shadow .16s ease}
+.promo-discount-toggle button{display:grid;min-width:42px;height:36px;place-items:center;padding:0 9px;border:0;border-radius:7px;background:transparent;color:#657577;font-size:.82rem;font-weight:700;cursor:pointer;transition:background 0.208s ease,color 0.208s ease,box-shadow 0.208s ease}
 .promo-discount-toggle button[aria-pressed="true"]{background:#1e6e72;color:#fff;box-shadow:0 2px 6px rgba(30,110,114,.2)}
 .promo-discount-toggle button:focus-visible{outline:2px solid #65a5a3;outline-offset:2px}
 .promo-discount-combo>.form-control{flex:1;min-width:0}

@@ -26,7 +26,7 @@
 }
 
 .restaurant-pending-payment.is-visible {
-  animation: restaurantPendingPaymentIn .3s ease-out both;
+  animation: restaurantPendingPaymentIn 0.39s ease-out both;
 }
 
 .restaurant-pending-payment-head,

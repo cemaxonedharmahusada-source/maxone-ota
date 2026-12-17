@@ -64,7 +64,7 @@ a{color:inherit;text-decoration:none}
 .restaurant-menu-subgroups button[aria-pressed=true]{border-color:var(--restaurant-teal);background:var(--restaurant-teal);color:#fff}
 .restaurant-menu-result-count{min-height:15px;margin:0 0 12px;color:var(--restaurant-muted);font-size:9px}
 .restaurant-menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.restaurant-menu-card{min-width:0;overflow:hidden;border:1px solid rgba(255,255,255,.84);border-radius:20px;background:rgba(255,255,255,.72);box-shadow:var(--restaurant-shadow);backdrop-filter:blur(16px);transition:transform .2s ease,box-shadow .2s ease}
+.restaurant-menu-card{min-width:0;overflow:hidden;border:1px solid rgba(255,255,255,.84);border-radius:20px;background:rgba(255,255,255,.72);box-shadow:var(--restaurant-shadow);backdrop-filter:blur(16px);transition:transform 0.26s ease,box-shadow 0.26s ease}
 .restaurant-menu-card:hover{transform:translateY(-3px);box-shadow:0 24px 58px rgba(30,75,68,.15)}
 .restaurant-menu-photo{position:relative;display:grid;aspect-ratio:1.55;place-items:center;overflow:hidden;background:linear-gradient(135deg,#d9eae4,#eef4f0);color:#75a49a;font-size:10px;font-weight:800;letter-spacing:.18em;text-align:center}
 .restaurant-menu-photo img{width:100%;height:100%;object-fit:cover}
@@ -470,7 +470,7 @@ body.restaurant-page{min-width:0;background:#fff;color:#161616;font-family:Inter
 .restaurant-page .restaurant-menu-pdf-link{margin:0 0 8px;color:#333;font-size:10px}
 .restaurant-page .restaurant-menu-result-count{min-height:14px;margin:0 0 8px;color:#666;font-size:9px}
 .restaurant-page .restaurant-menu-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.restaurant-page .restaurant-menu-card{display:grid;grid-template-columns:66px minmax(0,1fr);align-items:center;gap:8px;min-width:0;min-height:102px;padding:7px;border:0;border-radius:12px;background:#cbd4db;box-shadow:none;backdrop-filter:none;transition:background .15s ease}
+.restaurant-page .restaurant-menu-card{display:grid;grid-template-columns:66px minmax(0,1fr);align-items:center;gap:8px;min-width:0;min-height:102px;padding:7px;border:0;border-radius:12px;background:#cbd4db;box-shadow:none;backdrop-filter:none;transition:background 0.195s ease}
 .restaurant-page .restaurant-menu-card:hover{transform:none;background:#bdc9d1;box-shadow:none}
 .restaurant-page .restaurant-menu-photo{width:66px;height:84px;aspect-ratio:auto;border-radius:8px;background:#b7c3cb;color:#252525;font-size:8px;letter-spacing:0}
 .restaurant-page .restaurant-menu-photo img{width:100%;height:100%;object-fit:cover}
@@ -655,7 +655,7 @@ body.restaurant-page{
   font-size:9px;
   font-weight:700;
   cursor:pointer;
-  transition:background .16s ease,color .16s ease,box-shadow .16s ease;
+  transition:background 0.208s ease,color 0.208s ease,box-shadow 0.208s ease;
 }
 .restaurant-page .restaurant-category-tabs button:hover,.restaurant-page .restaurant-view-switch button:hover{
   background:rgba(255,255,255,.55);
@@ -768,7 +768,7 @@ body.restaurant-page{
   cursor:pointer;
   backdrop-filter:blur(14px);
   -webkit-backdrop-filter:blur(14px);
-  transition:background .18s ease,transform .18s ease;
+  transition:background 0.234s ease,transform 0.234s ease;
 }
 .restaurant-theme-toggle:hover{transform:translateY(-1px);background:rgba(255,255,255,.78)}
 .restaurant-theme-toggle svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
