@@ -606,7 +606,20 @@ include __DIR__ . '/layout-header.php';
 </section>
 <section class="content room-type-page">
 <?php else:?>
-<section class="content-header"><div class="admin-page-heading"><div><span class="admin-kicker">KONTEN WEBSITE</span><h1>Kelola <?=h($typeLabels[$type])?></h1><p><?=count($rows)?> item tersimpan. Perubahan akan tampil pada website.</p></div><a class="btn btn-primary" href="#contentForm" <?=$type==='restaurant_menu_items'?'data-menu-open':''?>><i class="fas fa-plus mr-2"></i><?=$edit?'Edit item':($type==='restaurant_menu_items'?'Tambah menu':'Tambah item')?></a></div></section><section class="content">
+<section class="content-header">
+  <div class="admin-page-heading">
+    <div><span class="admin-kicker">KONTEN WEBSITE</span><h1>Kelola <?=h($typeLabels[$type])?></h1><p><?=count($rows)?> item tersimpan. Perubahan akan tampil pada website.</p></div>
+    <?php if($type==='restaurant_menu_items'):?>
+    <div class="admin-menu-header-actions">
+      <button class="btn btn-light admin-menu-fee-toggle" type="button" id="restaurantFeeSettingsToggle" aria-controls="restaurantFeeSettingsCard" aria-expanded="false"><i class="fas fa-sliders-h mr-2" aria-hidden="true"></i>Tax &amp; Service</button>
+      <a class="btn btn-primary" href="#contentForm" data-menu-open><i class="fas fa-plus mr-2"></i><?=$edit?'Edit item':'Tambah menu'?></a>
+    </div>
+    <?php else:?>
+    <a class="btn btn-primary" href="#contentForm"><i class="fas fa-plus mr-2"></i><?=$edit?'Edit item':'Tambah item'?></a>
+    <?php endif;?>
+  </div>
+</section>
+<section class="content">
 <?php endif;?>
 <?php if($msg):?><div class="alert alert-<?=h($msgClass)?>" role="<?=$msgClass==='danger'?'alert':'status'?>" aria-live="<?=$msgClass==='danger'?'assertive':'polite'?>"><?=h($msg)?></div><?php endif;?>
 <?php if($type==='restaurant_menu_items'):?>
@@ -615,10 +628,13 @@ include __DIR__ . '/layout-header.php';
 <?php elseif($restaurantFeeSettingsError):?>
 <div class="alert alert-warning" role="alert">Persentase tersimpan tidak valid. Masukkan nilai yang benar lalu simpan untuk memperbaikinya.</div>
 <?php endif;?>
-<section class="card admin-table-card admin-menu-subgroup-card">
+<section class="card admin-table-card admin-menu-subgroup-card admin-menu-fee-card" id="restaurantFeeSettingsCard" hidden>
   <div class="card-header">
-    <h3 class="card-title">Tax &amp; service pesanan restoran</h3>
-    <span class="text-muted">Persentase dihitung setelah diskon voucher; tax dihitung dari subtotal setelah diskon ditambah service.</span>
+    <div>
+      <h3 class="card-title">Tax &amp; service pesanan restoran</h3>
+      <span class="text-muted">Persentase dihitung setelah diskon voucher; tax dihitung dari subtotal setelah diskon ditambah service.</span>
+    </div>
+    <button class="admin-menu-fee-close" type="button" data-fee-settings-close aria-label="Tutup pengaturan Tax dan Service" title="Tutup"><i class="fas fa-times" aria-hidden="true"></i></button>
   </div>
   <div class="card-body">
     <form method="post" class="admin-menu-subgroup-form">
@@ -1222,6 +1238,26 @@ promoFormDisclosure?.addEventListener('toggle',syncPromoFormSummary);
 syncPromoFormSummary();
 const menuFormDisclosure=document.getElementById('contentForm');
 const menuFormSummaryAction=document.querySelector('.admin-menu-form-summary-action');
+const restaurantFeeSettingsToggle=document.getElementById('restaurantFeeSettingsToggle');
+const restaurantFeeSettingsCard=document.getElementById('restaurantFeeSettingsCard');
+const restaurantFeeSettingsClose=restaurantFeeSettingsCard?.querySelector('[data-fee-settings-close]');
+const setRestaurantFeeSettingsOpen=(isOpen)=>{
+  if(!restaurantFeeSettingsToggle||!restaurantFeeSettingsCard)return;
+  restaurantFeeSettingsCard.hidden=!isOpen;
+  restaurantFeeSettingsToggle.hidden=isOpen;
+  restaurantFeeSettingsToggle.setAttribute('aria-expanded',String(isOpen));
+  if(isOpen){
+    const firstInput=restaurantFeeSettingsCard.querySelector('input:not(:disabled)');
+    (firstInput||restaurantFeeSettingsClose)?.focus();
+  }
+};
+restaurantFeeSettingsToggle?.addEventListener('click',()=>{
+  setRestaurantFeeSettingsOpen(true);
+});
+restaurantFeeSettingsClose?.addEventListener('click',()=>{
+  setRestaurantFeeSettingsOpen(false);
+  restaurantFeeSettingsToggle?.focus();
+});
 const syncMenuFormSummary=()=>{
   if(menuFormDisclosure instanceof HTMLDetailsElement&&menuFormSummaryAction){
     menuFormSummaryAction.textContent=menuFormDisclosure.open

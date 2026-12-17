@@ -2633,6 +2633,45 @@ video.banner-current-preview {
   margin-bottom: 1.25rem;
 }
 
+.admin-menu-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.admin-menu-fee-toggle {
+  white-space: nowrap;
+}
+
+.admin-menu-fee-card[hidden] {
+  display: none;
+}
+
+.admin-menu-fee-card .card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.admin-menu-fee-close {
+  display: inline-grid;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 0;
+  border-radius: 0.5rem;
+  color: #64748b;
+  background: #eef2f6;
+  cursor: pointer;
+}
+
+.admin-menu-fee-close:hover {
+  color: #1f2937;
+  background: #e2e8f0;
+}
+
 .admin-menu-subgroup-form {
   display: grid;
   grid-template-columns: minmax(150px, 0.8fr) minmax(200px, 1.4fr) minmax(130px, 0.6fr) auto;
@@ -2659,5 +2698,9 @@ video.banner-current-preview {
 @media (max-width: 767.98px) {
   .admin-menu-subgroup-form {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-menu-header-actions {
+    flex-wrap: wrap;
   }
 }
