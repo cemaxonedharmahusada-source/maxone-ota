@@ -653,9 +653,20 @@ navToggle?.addEventListener('click',()=>nav.classList.toggle('open'));
 nav?.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>nav.classList.remove('open')));
 const themeToggle=document.getElementById('themeToggle');
 const themeRoot=document.documentElement;
+const syncHeroThemeVideos=()=>{
+  document.querySelectorAll('.hero-bg-theme-media[data-hero-theme]').forEach(media=>{
+    if(media.tagName!=='VIDEO')return;
+    if(media.dataset.heroTheme===themeRoot.dataset.theme){
+      if(media.paused)media.play().catch(error=>console.warn('Hero theme video playback failed.',error));
+    }else{
+      media.pause();
+    }
+  });
+};
 const applyTheme=theme=>{
   const dark=theme==='dark';
   themeRoot.dataset.theme=dark?'dark':'light';
+  syncHeroThemeVideos();
   themeToggle?.setAttribute('aria-pressed',String(dark));
   themeToggle?.setAttribute('aria-label',t(dark?'theme_enable_light':'theme_enable_dark'));
   document.getElementById('themeIcon').textContent=dark?'☀':'☾';

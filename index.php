@@ -180,7 +180,16 @@ $hotel = [
 if($settings){$hotel['name']=$settings['hotel_name'];$hotel['logo']=$settings['logo']??'';$hotel['hero_image']=$settings['hero_image']??'';$hotel['about_image']=$settings['about_image']??'';$hotel['tagline_id']=$settings['tagline']?:$hotel['tagline_id'];$hotel['tagline_en']=($settings['tagline_en']??'')?:$hotel['tagline_id'];$hotel['tagline_zh']=($settings['tagline_zh']??'')?:$hotel['tagline_id'];$hotel['city']=$settings['city'];$hotel['phone']=$settings['phone'];$hotel['landline']=$settings['landline']??$hotel['landline'];$hotel['address']=$settings['address'];$hotel['maps_query']=$settings['maps_query'];$hotel['email']=$settings['email']?:$hotel['email'];}
 $directionsOrigin=trim((string)($hotel['maps_query']??''));
 if($directionsOrigin==='')$directionsOrigin=trim(($hotel['name']?:'MAXONE Hotel Dharmahusada').', '.($hotel['address']?:'Surabaya'));
-$heroMediaIsMp4=preg_match('~\.mp4(?:[?#].*)?$~i',(string)$hotel['hero_image'])===1;
+$heroLightImage=trim((string)($settings['hero_image']??''));
+$heroDarkImage=trim((string)($settings['hero_image_dark']??''));
+if($heroLightImage===''||$heroDarkImage===''){
+  $sharedHeroImage=$heroLightImage!==''?$heroLightImage:$heroDarkImage;
+  $heroLightImage=$sharedHeroImage;
+  $heroDarkImage=$sharedHeroImage;
+}
+$heroHasCustomMedia=$heroLightImage!=='';
+$heroHasThemeSpecificMedia=$heroLightImage!==''&&$heroDarkImage!==''&&$heroLightImage!==$heroDarkImage;
+$heroMediaIsMp4=preg_match('~\.mp4(?:[?#].*)?$~i',(string)$heroLightImage)===1;
 $hotel['about_image']=trim((string)$hotel['about_image'])?:$galleryGroupCovers['room'];
 $hotel['tagline']=$hotel['tagline_'.$lang]??$hotel['tagline']??'';
 $wa = preg_replace('/[^0-9]/', '', $hotel['phone']);
@@ -286,7 +295,23 @@ $titleSuffix=['id'=>'Reservasi Resmi','en'=>'Official Booking','zh'=>'官方预�
 <?php $restaurantPendingPanelOnIndex=true; include __DIR__.'/includes/restaurant-pending-payment-panel.php'; unset($restaurantPendingPanelOnIndex);?>
 <main>
 <section class="hero" id="home">
-  <div class="hero-bg<?=$hotel['hero_image'] ? ' hero-bg-custom' : ''?>"><?php if($hotel['hero_image']):?><?php if($heroMediaIsMp4):?><video class="hero-bg-video" src="<?=e($hotel['hero_image'])?>" autoplay muted loop playsinline preload="auto" aria-hidden="true" onerror="this.closest('.hero-bg').classList.remove('hero-bg-custom');this.remove();"></video><?php else:?><img src="<?=e($hotel['hero_image'])?>" alt=""><?php endif;?><?php endif;?></div><div class="hero-shade"></div>
+  <div class="hero-bg<?=$heroHasCustomMedia ? ' hero-bg-custom' : ''?>">
+    <?php if($heroHasThemeSpecificMedia): ?>
+      <?php foreach(['light'=>$heroLightImage,'dark'=>$heroDarkImage] as $heroTheme=>$heroMedia): ?>
+        <?php if(preg_match('~\.mp4(?:[?#].*)?$~i',(string)$heroMedia)===1): ?>
+          <video class="hero-bg-video hero-bg-theme-media" data-hero-theme="<?=e($heroTheme)?>" src="<?=e($heroMedia)?>" muted loop playsinline preload="none" aria-hidden="true" onerror="this.closest('.hero-bg').classList.remove('hero-bg-custom');this.remove();"></video>
+        <?php else: ?>
+          <img class="hero-bg-theme-media" data-hero-theme="<?=e($heroTheme)?>" src="<?=e($heroMedia)?>" alt="">
+        <?php endif; ?>
+      <?php endforeach; ?>
+    <?php elseif($heroHasCustomMedia): ?>
+      <?php if($heroMediaIsMp4): ?>
+        <video class="hero-bg-video" src="<?=e($heroLightImage)?>" autoplay muted loop playsinline preload="auto" aria-hidden="true" onerror="this.closest('.hero-bg').classList.remove('hero-bg-custom');this.remove();"></video>
+      <?php else: ?>
+        <img src="<?=e($heroLightImage)?>" alt="">
+      <?php endif; ?>
+    <?php endif; ?>
+  </div><div class="hero-shade"></div>
   <div class="hero-content wrap">
     <?php if ($heroTitleImage !== ''): ?>
       <h1 class="hero-title-image" translate="no"><img src="<?=e($heroTitleImage)?>" alt="<?=e($heroTitleImageAlt)?>"></h1>

@@ -112,6 +112,7 @@ function settings_image_label($column)
     'logo' => 'Logo hotel',
     'restaurant_logo' => 'Logo restoran',
     'hero_image' => 'Banner',
+    'hero_image_dark' => 'Banner tema gelap',
     'about_image' => 'Foto About Hotel',
     'hero_title_image_id' => 'Judul utama Indonesia',
     'hero_title_image_en' => 'Judul utama Inggris',
@@ -220,6 +221,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     'logo' => (string)($s['logo'] ?? ''),
     'restaurant_logo' => (string)($s['restaurant_logo'] ?? ''),
     'hero_image' => (string)($s['hero_image'] ?? ''),
+    'hero_image_dark' => (string)($s['hero_image_dark'] ?? ''),
     'about_image' => (string)($s['about_image'] ?? ''),
     'hero_title_image_id' => (string)($s['hero_title_image_id'] ?? ''),
     'hero_title_image_en' => (string)($s['hero_title_image_en'] ?? ''),
@@ -345,6 +347,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       'logo_file' => ['column' => 'logo', 'label' => 'logo', 'allow_video' => false],
       'restaurant_logo_file' => ['column' => 'restaurant_logo', 'label' => 'logo restoran', 'allow_video' => false],
       'banner_file' => ['column' => 'hero_image', 'label' => 'banner', 'allow_video' => true],
+      'banner_dark_file' => ['column' => 'hero_image_dark', 'label' => 'banner tema gelap', 'allow_video' => true],
       'about_image_file' => ['column' => 'about_image', 'label' => 'foto About Hotel', 'allow_video' => false],
       'hero_title_image_id_file' => ['column' => 'hero_title_image_id', 'label' => 'judul utama Indonesia', 'allow_video' => false],
       'hero_title_image_en_file' => ['column' => 'hero_title_image_en', 'label' => 'judul utama Inggris', 'allow_video' => false],
@@ -369,7 +372,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     $q = $pdo->prepare(
-      'UPDATE settings SET hotel_name=?, tagline=?, tagline_en=?, tagline_zh=?, city=?, phone=?, landline=?, email=?, address=?, maps_query=?, logo=?, restaurant_logo=?, hero_image=?, about_image=?, hero_designer_credit_enabled=?, hero_title_image_id=?, hero_title_image_en=?, hero_title_image_zh=?, menu_pdf=?, special_greetings_options_json=?, visitor_athlete=?, visitor_business=?, visitor_government=?, visitor_health=?, breakfast_rate=?, transport_rate=?, transport_hiace_rate=? WHERE id=?'
+      'UPDATE settings SET hotel_name=?, tagline=?, tagline_en=?, tagline_zh=?, city=?, phone=?, landline=?, email=?, address=?, maps_query=?, logo=?, restaurant_logo=?, hero_image=?, hero_image_dark=?, about_image=?, hero_designer_credit_enabled=?, hero_title_image_id=?, hero_title_image_en=?, hero_title_image_zh=?, menu_pdf=?, special_greetings_options_json=?, visitor_athlete=?, visitor_business=?, visitor_government=?, visitor_health=?, breakfast_rate=?, transport_rate=?, transport_hiace_rate=? WHERE id=?'
     );
     $q->execute([
       $settingValues['hotel_name'],
@@ -385,6 +388,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $newImages['logo'],
       $newImages['restaurant_logo'],
       $newImages['hero_image'],
+      $newImages['hero_image_dark'],
       $newImages['about_image'],
       $heroDesignerCreditToSave,
       $newImages['hero_title_image_id'],
@@ -483,23 +487,34 @@ include __DIR__ . '/layout-header.php';
                 </div>
               </div>
               <div class="form-group admin-form-wide">
-                <label for="bannerImageFile">Media banner utama</label>
+                <label for="bannerImageFile">Banner hero tema terang</label>
                 <input type="file" id="bannerImageFile" name="banner_file" class="form-control-file" accept="image/jpeg,image/png,image/webp,video/mp4,.mp4">
-                <small class="form-text text-muted">JPG, PNG, atau WEBP maksimal 5 MB; video MP4 maksimal 30 MB. Crop gambar menggunakan rasio 16:7; unggah ulang banner lama untuk menerapkan rasio baru.</small>
+                <small class="form-text text-muted">JPG, PNG, atau WEBP maksimal 5 MB; video MP4 maksimal 30 MB. Crop gambar menggunakan rasio 16:7.</small>
+                <?php if (!empty($s['hero_image'])): ?>
+                  <p class="mt-2 mb-1">Banner tema terang saat ini:</p>
+                  <?php if (settings_media_is_mp4($s['hero_image'])): ?>
+                    <video class="current-image-preview banner-current-preview" src="<?=h(settings_image_src($s['hero_image']))?>" controls muted playsinline preload="metadata"></video>
+                  <?php else: ?>
+                    <img class="current-image-preview banner-current-preview" src="<?=h(settings_image_src($s['hero_image']))?>" alt="Banner tema terang saat ini">
+                  <?php endif; ?>
+                <?php endif; ?>
+                <label for="bannerDarkImageFile" class="mt-3">Banner hero tema gelap</label>
+                <input type="file" id="bannerDarkImageFile" name="banner_dark_file" class="form-control-file" accept="image/jpeg,image/png,image/webp,video/mp4,.mp4">
+                <small class="form-text text-muted">Jika hanya satu banner diisi, banner tersebut digunakan untuk tema terang dan gelap.</small>
+                <?php if (!empty($s['hero_image_dark'])): ?>
+                  <p class="mt-2 mb-1">Banner tema gelap saat ini:</p>
+                  <?php if (settings_media_is_mp4($s['hero_image_dark'])): ?>
+                    <video class="current-image-preview banner-current-preview" src="<?=h(settings_image_src($s['hero_image_dark']))?>" controls muted playsinline preload="metadata"></video>
+                  <?php else: ?>
+                    <img class="current-image-preview banner-current-preview" src="<?=h(settings_image_src($s['hero_image_dark']))?>" alt="Banner tema gelap saat ini">
+                  <?php endif; ?>
+                <?php endif; ?>
                 <div class="admin-image-crop-stage admin-image-crop-stage--banner mt-2" id="bannerCropStage" hidden>
                   <img id="bannerCropPreview" class="banner-crop-preview" alt="Pratinjau crop banner" style="display:none">
                   <video id="bannerVideoPreview" class="banner-crop-preview" controls muted playsinline preload="metadata" style="display:none"></video>
                 </div>
                 <button type="button" class="btn btn-secondary btn-sm mt-2" id="bannerCropBtn" style="display:none">Crop banner</button>
-                <small id="bannerCropStatus" class="form-text text-muted"></small>
-                <?php if (!empty($s['hero_image'])): ?>
-                  <p class="mt-2 mb-1">Banner saat ini:</p>
-                  <?php if (settings_media_is_mp4($s['hero_image'])): ?>
-                    <video class="current-image-preview banner-current-preview" src="<?=h(settings_image_src($s['hero_image']))?>" controls muted playsinline preload="metadata"></video>
-                  <?php else: ?>
-                    <img class="current-image-preview banner-current-preview" src="<?=h(settings_image_src($s['hero_image']))?>" alt="Banner saat ini">
-                  <?php endif; ?>
-                <?php endif; ?>
+                <small id="bannerCropStatus" class="form-text text-muted">Pratinjau dan crop berlaku untuk banner yang terakhir dipilih.</small>
               </div>
               <div class="form-group admin-form-wide">
                 <label for="aboutHotelImage">Foto About Hotel</label>
@@ -848,7 +863,10 @@ for(const languageSuffix of ['Id','En','Zh']){
   });
   heroTitleImageEditors.push(editor);
 }
-const bannerInput = document.getElementById('bannerImageFile');
+const bannerInputs = [
+  document.getElementById('bannerImageFile'),
+  document.getElementById('bannerDarkImageFile'),
+].filter(Boolean);
 const bannerCropStage = document.getElementById('bannerCropStage');
 const bannerPreview = document.getElementById('bannerCropPreview');
 const bannerVideoPreview = document.getElementById('bannerVideoPreview');
@@ -856,7 +874,9 @@ const bannerCropBtn = document.getElementById('bannerCropBtn');
 const bannerCropStatus = document.getElementById('bannerCropStatus');
 let bannerCropper;
 let bannerPreviewUrl = '';
-bannerInput.addEventListener('change', () => {
+let activeBannerInput = null;
+bannerInputs.forEach(bannerInput => bannerInput.addEventListener('change', () => {
+  activeBannerInput = bannerInput;
   if (bannerCropper) {
     bannerCropper.destroy();
     bannerCropper = null;
@@ -903,13 +923,13 @@ bannerInput.addEventListener('change', () => {
     }
     bannerCropper = new Cropper(bannerPreview, { viewMode: 1, autoCropArea: 0.9, aspectRatio: 16 / 7 });
   };
-});
+}));
 bannerCropBtn.addEventListener('click', () => {
-  if (!bannerCropper) {
+  if (!bannerCropper || !activeBannerInput) {
     bannerCropStatus.textContent = 'Cropper belum siap atau tidak dapat dimuat.';
     return;
   }
-  bannerCropper.getCroppedCanvas({ width: 1600, height: 900 }).toBlob(blob => {
+  bannerCropper.getCroppedCanvas({ width: 1600, height: 700 }).toBlob(blob => {
     if (!blob) {
       bannerCropStatus.textContent = 'Gagal membuat hasil crop. Silakan coba lagi.';
       return;
@@ -917,7 +937,7 @@ bannerCropBtn.addEventListener('click', () => {
     const croppedFile = new File([blob], 'banner-cropped.jpg', { type: 'image/jpeg' });
     const transfer = new DataTransfer();
     transfer.items.add(croppedFile);
-    bannerInput.files = transfer.files;
+    activeBannerInput.files = transfer.files;
     bannerCropper.destroy();
     bannerCropper = null;
     if (bannerPreviewUrl) URL.revokeObjectURL(bannerPreviewUrl);
