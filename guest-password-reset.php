@@ -167,8 +167,7 @@ include __DIR__ . '/includes/guest-page-header.php';
   <h1 id="guestPasswordResetTitle"><?=h(guest_auth_translate('password_reset_heading'))?></h1>
   <p class="guest-account-intro"><?=h(guest_auth_translate('password_reset_intro'))?></p>
   <?php if ($success !== ''): ?><p class="guest-account-message guest-account-success" role="status"><?=h($success)?></p><?php endif; ?>
-  <?php if ($error !== ''): ?><p class="guest-account-message" role="alert"><?=h($error)?></p><?php endif; ?>
-  <?php if ($resetStorageAvailable): ?>
+  <?php if ($error !== ''): ?><p class="guest-account-message" role="alert" <?php if (!$resetStorageAvailable): ?>id="passwordResetSetupError"<?php endif; ?>><?=h($error)?></p><?php endif; ?>
   <?php if (!$otpRequested): ?>
     <form class="guest-account-form" method="post" action="guest-password-reset.php">
       <input type="hidden" name="csrf" value="<?=h(csrf())?>">
@@ -182,9 +181,9 @@ include __DIR__ . '/includes/guest-page-header.php';
           <input id="guestEmail" type="email" name="email" value="<?=h($email)?>" maxlength="254" autocomplete="email" required>
         </label>
       <?php endif; ?>
-      <button class="button" type="submit"><?=h(guest_auth_translate('password_reset_request'))?></button>
+      <button class="button guest-password-reset-submit" type="submit" <?php if (!$resetStorageAvailable): ?>disabled aria-describedby="passwordResetSetupError"<?php endif; ?>><?=h(guest_auth_translate('password_reset_request'))?></button>
     </form>
-  <?php else: ?>
+  <?php elseif ($resetStorageAvailable): ?>
     <form class="guest-account-form" method="post" action="guest-password-reset.php">
       <input type="hidden" name="csrf" value="<?=h(csrf())?>">
       <input type="hidden" name="action" value="reset_password">
@@ -209,7 +208,6 @@ include __DIR__ . '/includes/guest-page-header.php';
         <?php if ($resendWaitSeconds > 0): ?>disabled<?php endif; ?>
       ><?=h(guest_auth_translate('password_reset_resend'))?></button>
     </form>
-  <?php endif; ?>
   <?php endif; ?>
   <p class="guest-account-links"><a href="<?=$signedIn ? 'guest-profile.php' : 'guest-login.php'?>"><?=h($signedIn ? guest_auth_translate('profile_heading') : guest_auth_translate('login_link'))?></a></p>
 </section>

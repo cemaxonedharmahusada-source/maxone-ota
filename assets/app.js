@@ -3389,7 +3389,7 @@ document.querySelectorAll('[data-voucher-copy]').forEach(button=>{
   });
 });
 guestAuthContent?.addEventListener('click',event=>{
-  const link=event.target.closest('.guest-account-links a');
+  const link=event.target.closest('.guest-account-links a,.guest-account-forgot');
   if(!link)return;
   event.preventDefault();
   const href=link.getAttribute('href')||'';
