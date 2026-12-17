@@ -552,15 +552,33 @@ include __DIR__ . '/includes/guest-page-header.php';
         <?php else: ?>
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><circle cx="12" cy="9" r="3.1"/><path d="M5.8 18.7c.8-2.8 3-4.2 6.2-4.2s5.4 1.4 6.2 4.2"/></svg>
         <?php endif; ?>
+        <?php if ($user['email_verified_at'] !== null): ?>
+          <span class="guest-profile-avatar-verification" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="m6 12.5 4 4L18 8.5"/></svg>
+          </span>
+        <?php endif; ?>
       </div>
       <div class="guest-profile-summary-details">
         <h2><?=h($user['full_name'])?></h2>
-        <p><?=h($user['email'])?></p>
-        <p><?=h(guest_auth_translate('profile_email_verification'))?>: <?=h($user['email_verified_at'] !== null ? guest_auth_translate('verification_status_verified') : guest_auth_translate('verification_status_unverified'))?></p>
-        <p><?=h($user['phone'])?></p>
+        <p class="guest-profile-summary-contact">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4.5 7 7.5 6 7.5-6"/></svg>
+          <span><?=h($user['email'])?></span>
+        </p>
+        <p class="guest-profile-summary-verification">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.5 19 6v5.3c0 4.3-2.8 7.4-7 9.2-4.2-1.8-7-4.9-7-9.2V6l7-2.5Z"/><path d="m8.8 11.8 2 2 4.5-4.5"/></svg>
+          <span><?=h(guest_auth_translate('profile_email_verification'))?>:</span>
+          <strong class="guest-profile-verification-status<?=$user['email_verified_at'] !== null ? ' is-verified' : ' is-unverified'?>"><?=h($user['email_verified_at'] !== null ? guest_auth_translate('verification_status_verified') : guest_auth_translate('verification_status_unverified'))?></strong>
+        </p>
+        <p class="guest-profile-summary-contact">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6.3 3.7 2.6-.4 1.7 4.1-2 1.5a15 15 0 0 0 6.5 6.5l1.5-2 4.1 1.7-.4 2.6a2 2 0 0 1-2.2 1.7A16.7 16.7 0 0 1 4.6 5.9a2 2 0 0 1 1.7-2.2Z"/></svg>
+          <span><?=h($user['phone'])?></span>
+        </p>
         <?php if (trim((string)($user['address'] ?? '')) !== ''): ?><p><?=h($user['address'])?></p><?php endif; ?>
       </div>
-      <button class="button guest-profile-edit-button" type="button" data-profile-edit-open><?=h(guest_auth_translate('edit_profile'))?></button>
+      <button class="button guest-profile-edit-button" type="button" data-profile-edit-open>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14.5 5.5 4 4M4 20l4.2-1 10.9-10.9a2 2 0 0 0-2.8-2.8L5.4 16.2 4 20Z"/></svg>
+        <?=h(guest_auth_translate('edit_profile'))?>
+      </button>
     </section>
   <form id="guestProfileEditForm" class="guest-account-form guest-profile-form" method="post" enctype="multipart/form-data" action="guest-profile.php<?=$guestProfileDrawer ? '?drawer=1' : ''?>#guest-profile" data-avatar-size-error="<?=h(guest_auth_translate('avatar_size_error'))?>" data-avatar-invalid-error="<?=h(guest_auth_translate('avatar_invalid_error'))?>" data-avatar-crop-error="<?=h(guest_auth_translate('avatar_crop_required'))?>" data-crop-library-error="<?=h(guest_auth_translate('avatar_crop_library_error'))?>" data-avatar-ready-message="<?=h(guest_auth_translate('avatar_crop_ready'))?>"<?=$profileEditOpen ? '' : ' hidden'?>>
     <input type="hidden" name="csrf" value="<?=h(csrf())?>">
@@ -609,7 +627,7 @@ include __DIR__ . '/includes/guest-page-header.php';
   <div class="guest-profile-password-actions">
     <button class="guest-profile-change-password" type="button" data-profile-password-change-open
       <?php if ($profilePasswordOtpPending || $profilePasswordVerified): ?>hidden<?php endif; ?>
-    ><?=h(guest_auth_translate('change_password'))?></button>
+    ><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg><?=h(guest_auth_translate('change_password'))?></button>
   </div>
   <section id="guestProfilePasswordChangeFlow" class="guest-profile-password-change-flow"
     data-sending-otp="<?=h(guest_auth_translate('password_change_sending_otp'))?>"
@@ -703,6 +721,15 @@ include __DIR__ . '/includes/guest-page-header.php';
       </div>
     </div>
   </dialog>
+  <div class="guest-profile-actions">
+    <form class="guest-logout-form" method="post" action="guest-logout.php"<?=$guestNavigationTarget?>>
+      <input type="hidden" name="csrf" value="<?=h(csrf())?>">
+      <button class="guest-logout-button" type="submit">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l4 4-4 4M14 12H4"/></svg>
+        <?=h(guest_auth_translate('logout'))?>
+      </button>
+    </form>
+  </div>
   </div>
   <section id="guest-vouchers" class="guest-profile-section" aria-labelledby="guest-vouchers-tab" role="tabpanel" tabindex="0">
     <h2 id="guestVouchersTitle"><?=h(guest_auth_translate('vouchers_tab'))?></h2>
@@ -821,12 +848,6 @@ include __DIR__ . '/includes/guest-page-header.php';
       </div>
     <?php endif; ?>
   </section>
-  <div class="guest-profile-actions">
-    <form class="guest-logout-form" method="post" action="guest-logout.php"<?=$guestNavigationTarget?>>
-      <input type="hidden" name="csrf" value="<?=h(csrf())?>">
-      <button class="guest-logout-button" type="submit"><?=h(guest_auth_translate('logout'))?></button>
-    </form>
-  </div>
 </section>
 <script>
   const guestProfileSummary=document.getElementById('guestProfileSummary');
