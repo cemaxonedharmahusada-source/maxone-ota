@@ -295,7 +295,7 @@ $titleSuffix=['id'=>'Reservasi Resmi','en'=>'Official Booking','zh'=>'官方预�
 <?php $restaurantPendingPanelOnIndex=true; include __DIR__.'/includes/restaurant-pending-payment-panel.php'; unset($restaurantPendingPanelOnIndex);?>
 <main>
 <section class="hero" id="home">
-  <div class="hero-bg<?=$heroHasCustomMedia ? ' hero-bg-custom' : ''?>">
+  <div class="hero-bg<?=$heroHasCustomMedia ? ' hero-bg-custom' : ''?><?=$heroHasThemeSpecificMedia ? '' : ' hero-bg-theme-shared'?>">
     <?php if($heroHasThemeSpecificMedia): ?>
       <?php foreach(['light'=>$heroLightImage,'dark'=>$heroDarkImage] as $heroTheme=>$heroMedia): ?>
         <?php if(preg_match('~\.mp4(?:[?#].*)?$~i',(string)$heroMedia)===1): ?>

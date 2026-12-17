@@ -82,6 +82,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand-blue);box-shado
 .hero-bg{inset:0;transform:none;will-change:auto}
 .hero-bg img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center 48%}
 .hero-bg video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.hero-bg.hero-bg-theme-shared::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,rgba(13,30,67,.26),rgba(8,21,49,.16) 58%,rgba(5,16,39,.32));opacity:0;transition:opacity .3s ease-in-out}
+:root[data-theme="dark"] .hero-bg.hero-bg-theme-shared::after{opacity:1}
+.hero-bg.hero-bg-theme-shared img,
+.hero-bg.hero-bg-theme-shared video{transition:filter .3s ease-in-out}
+:root[data-theme="dark"] .hero-bg.hero-bg-theme-shared img,
+:root[data-theme="dark"] .hero-bg.hero-bg-theme-shared video{filter:brightness(.78) saturate(.9) contrast(1.04)}
 .hero-bg .hero-bg-theme-media{display:block!important;opacity:0;transition:opacity 0.3s ease-in-out}
 :root:not([data-theme="dark"]) .hero-bg .hero-bg-theme-media[data-hero-theme="light"],
 :root[data-theme="dark"] .hero-bg .hero-bg-theme-media[data-hero-theme="dark"]{opacity:1}
