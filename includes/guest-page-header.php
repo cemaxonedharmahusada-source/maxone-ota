@@ -4,6 +4,7 @@ $guestBodyClass = isset($guestBodyClass) && is_string($guestBodyClass) ? $guestB
 $guestProfileDrawer = !empty($guestProfileDrawer);
 $guestProfilePage = !empty($guestProfilePage);
 $guestUseAvatarCropper = !empty($guestUseAvatarCropper);
+$guestHideBrand = !empty($guestHideBrand);
 ?>
 <!doctype html>
 <html lang="<?=h(guest_auth_language())?>">
@@ -30,7 +31,7 @@ $guestUseAvatarCropper = !empty($guestUseAvatarCropper);
     <header class="guest-account-topbar">
       <?php if ($guestProfilePage): ?>
         <a class="guest-account-back guest-account-back-top" href="index.php"><span aria-hidden="true">←</span> <?=h(guest_auth_translate('back_site'))?></a>
-      <?php else: ?>
+      <?php elseif (!$guestHideBrand): ?>
         <a class="guest-account-brand" href="index.php">MAXONE <span>Hotel Dharmahusada</span></a>
       <?php endif; ?>
       <div class="guest-account-topbar-actions">

@@ -785,45 +785,60 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand-blue);box-shado
 :root[data-theme="dark"] .booking-guest-choice-continue{border-color:rgba(255,255,255,.28);background:#292929;color:#e0e7e9}
 :root[data-theme="dark"] .booking-guest-choice-continue:hover{border-color:#e6e6e6;color:#e6e6e6}
 .guest-auth-dialog{
-  width:min(520px,100%);
+  width:min(450px,calc(100vw - 32px));
   max-height:min(90vh,820px);
+  max-height:min(90dvh,820px);
   display:flex;
   flex-direction:column;
   overflow:hidden;
   padding:0;
-  border:1px solid rgba(255,255,255,.62);
-  border-radius:24px;
-  background:rgba(236,248,249,.78);
-  box-shadow:0 28px 90px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.7);
-  backdrop-filter:blur(30px) saturate(155%);
-  -webkit-backdrop-filter:blur(30px) saturate(155%);
+  border:1px solid #e8ebef;
+  border-radius:18px;
+  background:#fff;
+  box-shadow:0 24px 70px rgba(0,0,0,.28);
+  color:#142438;
 }
-.guest-auth-toolbar{position:sticky;top:0;z-index:2;display:flex;flex:0 0 auto;justify-content:flex-end;padding:10px 12px 0;background:inherit}
-.guest-auth-content{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 24px 22px}
+.guest-auth-toolbar{position:absolute;top:14px;right:14px;z-index:2;display:flex;justify-content:flex-end}
+.guest-auth-content{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:30px}
 .guest-auth-dialog .guest-account-card{
-  padding:6px 8px 8px;
+  padding:0;
   border:0;
   border-radius:0;
   background:transparent;
   box-shadow:none;
 }
-.guest-auth-dialog .modal-close{position:relative;top:auto;right:auto;float:none;margin:0}
-.guest-auth-dialog .guest-account-card h1{font-size:clamp(26px,5vw,34px)}
-.guest-auth-dialog .guest-account-intro{max-width:42ch}
+.guest-auth-dialog .modal-close{position:static;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:#f1f3f6;color:#415064;font-size:21px;line-height:1}
+.guest-auth-dialog .modal-close:hover{background:#e8ebef;transform:none}
+.guest-auth-dialog .guest-account-card h1{margin:0 0 6px;color:#142438;font-size:32px;line-height:1.15;letter-spacing:-.04em}
+.guest-auth-dialog .guest-account-intro{max-width:42ch;margin:0 0 22px;color:#687385;font-size:12px;line-height:1.6}
+.guest-auth-dialog .guest-account-form{gap:14px}
+.guest-auth-dialog .guest-account-form label,.guest-auth-dialog .guest-account-form .guest-phone-field{gap:6px;color:#29384b;font-size:11px;font-weight:600}
+.guest-auth-dialog .guest-account-form input,.guest-auth-dialog .guest-account-form textarea,.guest-auth-dialog .guest-account-form select,.guest-auth-dialog .guest-phone-country-toggle{min-height:42px;padding:10px 12px;border:1px solid #d9dee6;border-radius:8px;background:#fff;color:#263449;font-size:12px}
+.guest-auth-dialog .guest-account-form textarea{min-height:76px}
+.guest-auth-dialog .guest-account-form input:focus,.guest-auth-dialog .guest-account-form textarea:focus,.guest-auth-dialog .guest-account-form select:focus{border-color:#10243d;box-shadow:0 0 0 3px rgba(16,36,61,.1)}
+.guest-auth-dialog .guest-account-forgot{justify-self:end;margin-top:-5px;color:#263449;font-size:11px;text-decoration:underline;text-underline-offset:2px}
+.guest-auth-dialog .guest-account-form .button{min-height:42px;margin-top:0;border-radius:9px;font-size:12px}
+.guest-auth-dialog .guest-account-switch{margin:18px 0 0;padding-top:16px;border-top:1px solid #e8ebef;color:#566273;font-size:11px}
+.guest-auth-dialog .guest-account-links a,.guest-auth-dialog .guest-account-card a{color:#10243d}
+.guest-auth-dialog .guest-account-message{margin:0 0 14px}
 .guest-auth-content[aria-busy="true"]{min-height:120px;display:grid;place-items:center}
-:root[data-theme="dark"] .guest-auth-dialog{
-  border-color:rgba(16,36,61,.3);
-  background:rgba(17,17,17,.88);
-  box-shadow:0 28px 90px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.14);
-}
-:root[data-theme="dark"] .guest-auth-dialog .modal-close{color:#e6e6e6}
+:root[data-theme="dark"] .guest-auth-dialog{border-color:#3a4655;background:#1f2936;box-shadow:0 24px 70px rgba(0,0,0,.5);color:#e8edf4}
+:root[data-theme="dark"] .guest-auth-dialog .guest-account-card{border:0;background:transparent;box-shadow:none}
+:root[data-theme="dark"] .guest-auth-dialog .guest-account-card h1,:root[data-theme="dark"] .guest-auth-dialog .guest-account-form label,:root[data-theme="dark"] .guest-auth-dialog .guest-account-form .guest-phone-field{color:#f1f4f8}
+:root[data-theme="dark"] .guest-auth-dialog .guest-account-intro,:root[data-theme="dark"] .guest-auth-dialog .guest-account-switch{color:#c3ccd8}
+:root[data-theme="dark"] .guest-auth-dialog .guest-account-form input,:root[data-theme="dark"] .guest-auth-dialog .guest-account-form textarea,:root[data-theme="dark"] .guest-auth-dialog .guest-account-form select,:root[data-theme="dark"] .guest-auth-dialog .guest-phone-country-toggle{border-color:#536174;background:#253142;color:#f1f4f8}
+:root[data-theme="dark"] .guest-auth-dialog .guest-account-forgot,:root[data-theme="dark"] .guest-auth-dialog .guest-account-links a,:root[data-theme="dark"] .guest-auth-dialog .guest-account-card a{color:#e8edf4}
+:root[data-theme="dark"] .guest-auth-dialog .guest-account-switch{border-color:#465366}
+:root[data-theme="dark"] .guest-auth-dialog .modal-close{background:#344255;color:#e8edf4}
 @media(max-width:650px){
   .topbar nav .guest-nav-link{display:block}
   .guest-auth-dialog{max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px)}
   .booking-guest-choice-dialog{padding:28px 22px}
-  .guest-auth-content{padding:0 14px 18px}
-  .guest-auth-dialog .guest-account-card{padding:6px 4px 4px}
+  .guest-auth-content{padding:26px 22px 22px}
+  .guest-auth-dialog .guest-account-card h1{font-size:29px}
 }
+.guest-auth-page .guest-account-topbar{justify-content:flex-end}
+.guest-auth-page .guest-account-main{align-items:center}
 .booking-integration-result{
   margin-top:14px;
   padding:12px;

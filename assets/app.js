@@ -3535,7 +3535,7 @@ document.querySelectorAll('.modal').forEach(m=>{
     }
   };
   m.querySelector('.modal-close')?.addEventListener('click',close);
-  m.addEventListener('click',event=>{if(event.target===m)close();});
+  if(m!==guestAuthModal)m.addEventListener('click',event=>{if(event.target===m)close();});
 });
 document.querySelectorAll('.landing-voucher-carousel,.landing-promo-banner-carousel').forEach(carousel=>{
   const track=carousel.querySelector('.landing-voucher-track,.landing-promo-banner-track');

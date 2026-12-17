@@ -174,10 +174,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $guestUseEmailOtpResend = $stage === 'otp';
 $guestPageTitle = guest_auth_translate('title_register');
+$guestBodyClass = 'guest-auth-page';
+$guestHideBrand = true;
 include __DIR__ . '/includes/guest-page-header.php';
 ?>
 <section class="guest-account-card" aria-labelledby="guestRegisterTitle" <?php if ($stage === 'verified'): ?>data-guest-email-verified<?php endif; ?>>
   <h1 id="guestRegisterTitle"><?=h(guest_auth_translate('register_heading'))?></h1>
+  <?php if ($stage === 'form'): ?><p class="guest-account-intro"><?=h(guest_auth_translate('register_intro'))?></p><?php endif; ?>
   <?php if ($success !== ''): ?><p class="guest-account-message guest-account-success" role="status"><?=h($success)?></p><?php endif; ?>
   <?php if ($error !== ''): ?><p class="guest-account-message" role="alert"><?=h($error)?></p><?php endif; ?>
   <?php if ($stage === 'verified'): ?>
@@ -246,6 +249,6 @@ include __DIR__ . '/includes/guest-page-header.php';
     <button class="button" type="submit"><?=h(guest_auth_translate('register_submit'))?></button>
   </form>
   <?php endif; ?>
-  <p class="guest-account-links"><?=h(guest_auth_translate('existing_question'))?> <a href="guest-login.php"><?=h(guest_auth_translate('login_link'))?></a></p>
+  <p class="guest-account-links guest-account-switch"><?=h(guest_auth_translate('existing_question'))?> <a href="guest-login.php"><?=h(guest_auth_translate('login_link'))?></a></p>
 </section>
 <?php include __DIR__ . '/includes/guest-page-footer.php'; ?>
