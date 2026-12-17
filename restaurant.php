@@ -132,6 +132,7 @@ $csrfToken = csrf();
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10243d">
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
   <meta name="csrf-token" content="<?=h($csrfToken)?>">
   <title>Restaurant &amp; Dining | <?=h($settings['hotel_name'])?></title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
