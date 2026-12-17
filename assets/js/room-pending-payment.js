@@ -4,6 +4,8 @@
 
   const payButton = banner.querySelector('[data-room-pending-pay]');
   const cancelButton = banner.querySelector('[data-room-pending-cancel]');
+  const closeButton = banner.querySelector('[data-room-pending-close]');
+  const detailsLink = banner.querySelector('[data-room-pending-details]');
   const agreement = banner.querySelector('[data-room-pending-agreement]');
   const countdown = banner.querySelector('[data-room-pending-countdown]');
   const message = banner.querySelector('[data-room-pending-message]');
@@ -77,6 +79,7 @@
     agreement.checked = false;
     updatePayButton();
     cancelButton.disabled = false;
+    detailsLink.href = `room-payment-status.php?invoice=${encodeURIComponent(data.invoice)}`;
     banner.querySelector('[data-room-pending-room]').textContent = data.room_name;
     banner.querySelector('[data-room-pending-invoice]').textContent = data.invoice;
     showMessage('');
@@ -125,6 +128,7 @@
     updatePayButton();
     cancelButton.disabled = value;
   };
+  closeButton.addEventListener('click', closeBanner);
   agreement.addEventListener('change', updatePayButton);
   payButton.addEventListener('click', async () => {
     if (!booking || busy || !agreement.checked) return;
