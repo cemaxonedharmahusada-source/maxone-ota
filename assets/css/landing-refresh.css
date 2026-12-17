@@ -301,7 +301,7 @@
 @media (max-width: 650px) {
   .hero {
     height: auto;
-    min-height: clamp(460px, 62vh, 540px);
+    min-height: clamp(400px, 54vh, 470px);
     aspect-ratio: auto;
   }
 
@@ -316,7 +316,7 @@
   }
 
   .hero-title-image {
-    width: min(260px, 64vw, 100%);
+    width: min(220px, 56vw, 100%);
     transform: translateY(-36px);
   }
 
