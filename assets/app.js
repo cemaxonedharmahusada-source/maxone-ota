@@ -3252,7 +3252,7 @@ const showGuestAuth=async(view,trigger=null)=>{
   const formPage=view==='register'
     ?'guest-register.php'
     :view==='password-reset'
-      ?'guest-password-reset.php'
+      ?'guest-password-reset.php?start=1'
       :'guest-login.php';
   try{
     const response=await fetch(formPage,{credentials:'same-origin',headers:{Accept:'text/html'}});

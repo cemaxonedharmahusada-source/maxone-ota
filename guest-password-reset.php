@@ -14,6 +14,13 @@ function guest_password_reset_is_missing_otp_table(PDOException $exception): boo
 $currentUser = guest_auth_current_user($pdo);
 $signedIn = $currentUser !== null;
 $email = $signedIn ? (string)$currentUser['email'] : '';
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && ($_GET['start'] ?? '') === '1') {
+    unset(
+        $_SESSION['password_reset_guest_id'],
+        $_SESSION['password_reset_requested'],
+        $_SESSION['password_reset_otp_verified_at']
+    );
+}
 $resetStorageAvailable = true;
 try {
     $pdo->query('SELECT 1 FROM guest_email_action_otps LIMIT 0');
