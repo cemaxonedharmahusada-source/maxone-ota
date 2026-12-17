@@ -64,15 +64,15 @@ include __DIR__ . '/includes/guest-page-header.php';
   <h1 id="guestLoginTitle"><?=h(guest_auth_translate('login_heading'))?></h1>
   <p class="guest-account-intro"><?=h(guest_auth_translate('login_intro'))?></p>
   <?php if ($error !== ''): ?><p class="guest-account-message" role="alert"><?=h($error)?></p><?php endif; ?>
-  <form class="guest-account-form" method="post" action="guest-login.php">
+  <form class="guest-account-form" method="post" action="guest-login.php" autocomplete="off">
     <input type="hidden" name="csrf" value="<?=h(csrf())?>">
     <label for="guestEmail"><?=h(guest_auth_translate('email'))?>
-      <input id="guestEmail" type="email" name="email" value="<?=h($email)?>" maxlength="254" autocomplete="username" required>
+      <input id="guestEmail" type="email" name="email" maxlength="254" autocomplete="off" required>
     </label>
     <div class="guest-password-field">
       <label for="guestPassword"><?=h(guest_auth_translate('password'))?></label>
       <span class="guest-password-control">
-        <input id="guestPassword" type="password" name="password" maxlength="72" autocomplete="current-password" required>
+        <input id="guestPassword" type="password" name="password" maxlength="72" autocomplete="new-password" required>
         <button class="guest-password-toggle" type="button" data-password-toggle aria-controls="guestPassword" aria-pressed="false" data-show-label="<?=h(guest_auth_translate('show_password'))?>" data-hide-label="<?=h(guest_auth_translate('hide_password'))?>" aria-label="<?=h(guest_auth_translate('show_password'))?>"><?=h(guest_auth_translate('show_password'))?></button>
       </span>
     </div>
