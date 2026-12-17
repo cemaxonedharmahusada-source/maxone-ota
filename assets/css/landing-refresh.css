@@ -152,6 +152,111 @@
   border-radius: 20px;
 }
 
+#services {
+  padding-top: 72px;
+  padding-bottom: 76px;
+}
+
+#services .section-heading {
+  margin-bottom: 32px;
+}
+
+#services .service-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+}
+
+#services .service-card {
+  display: flex;
+  min-width: 0;
+  min-height: 330px;
+  aspect-ratio: auto;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 14px 28px 10px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+#services .service-card + .service-card {
+  border-left: 1px solid rgba(var(--brand-blue-rgb), 0.15);
+}
+
+#services .service-art {
+  display: flex;
+  width: 100%;
+  height: 62px;
+  flex: 0 0 62px;
+  align-items: center;
+  justify-content: center;
+  margin: 0 0 14px;
+}
+
+#services .service-card .service-icon {
+  width: 54px;
+  height: 54px;
+}
+
+#services .service-card > div:last-child {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+#services .service-card .tag {
+  align-self: center;
+  margin: 0 0 14px;
+  padding: 6px 10px;
+  border: 1px solid rgba(var(--brand-blue-rgb), 0.2);
+  border-radius: 999px;
+  background: transparent;
+}
+
+#services .service-card h3 {
+  text-align: center;
+}
+
+#services .service-card .dining-brand-heading {
+  display: flex;
+  min-height: 54px;
+  align-items: center;
+  justify-content: center;
+  margin: 0 0 12px;
+}
+
+#services .service-card .dining-brand-logo {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 42px;
+  object-fit: contain;
+  object-position: center;
+}
+
+#services .service-card p {
+  min-height: 4.4em;
+  margin: 0 0 18px;
+  font-size: 13px !important;
+  line-height: 1.65;
+}
+
+#services .service-card .button {
+  width: 100%;
+  min-height: 44px;
+  gap: 8px;
+  margin-top: auto;
+  padding: 10px 12px;
+  border-radius: 999px;
+  white-space: normal;
+}
+
 :root[data-theme="dark"] .booking-panel.glass-light:not(.is-sticky) {
   border-color: rgba(255, 255, 255, 0.14);
   background: rgba(24, 37, 54, 0.94);
@@ -174,6 +279,22 @@
   .hero-title-elegant {
     max-width: 58%;
     font-size: clamp(56px, 7vw, 76px) !important;
+  }
+}
+
+@media (max-width: 1050px) {
+  #services .service-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  #services .service-card:nth-child(odd) {
+    border-left: 0;
+  }
+
+  #services .service-card:nth-child(n + 3) {
+    border-top: 1px solid rgba(var(--brand-blue-rgb), 0.15);
+    padding-top: 22px;
   }
 }
 
@@ -211,5 +332,92 @@
 
   .topbar nav.open {
     background: rgba(16, 43, 75, 0.97);
+  }
+
+  #services {
+    padding-top: 56px;
+    padding-bottom: 60px;
+  }
+
+  #services .section-heading {
+    margin-bottom: 22px;
+  }
+
+  #services .service-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #services .service-card {
+    display: grid;
+    min-height: 0;
+    grid-template-columns: 52px minmax(0, 1fr);
+    align-items: start;
+    column-gap: 14px;
+    padding: 18px 4px;
+    border: 0;
+    border-bottom: 1px solid rgba(var(--brand-blue-rgb), 0.15);
+  }
+
+  #services .service-card:last-child {
+    border-bottom: 0;
+  }
+
+  #services .service-card + .service-card {
+    border-left: 0;
+  }
+
+  #services .service-card:nth-child(n + 3) {
+    border-top: 0;
+    padding-top: 18px;
+  }
+
+  #services .service-art {
+    width: 52px;
+    height: 52px;
+    grid-column: 1;
+    grid-row: 1;
+    flex-basis: 52px;
+    margin: 2px 0 0;
+  }
+
+  #services .service-card .service-icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  #services .service-card > div:last-child {
+    grid-column: 2;
+  }
+
+  #services .service-card .tag {
+    align-self: flex-start;
+    margin-bottom: 10px;
+  }
+
+  #services .service-card h3 {
+    text-align: left;
+  }
+
+  #services .service-card .dining-brand-heading {
+    min-height: 40px;
+    justify-content: flex-start;
+    margin-bottom: 8px;
+  }
+
+  #services .service-card .dining-brand-logo {
+    height: 34px;
+    object-position: left center;
+  }
+
+  #services .service-card p {
+    min-height: 0;
+    margin-bottom: 12px;
+    font-size: 13px !important;
+  }
+
+  #services .service-card .button {
+    align-self: flex-start;
+    width: min(100%, 300px);
+    min-height: 42px;
   }
 }
