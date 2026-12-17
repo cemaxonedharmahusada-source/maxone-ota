@@ -658,69 +658,69 @@ $titleSuffix=['id'=>'Reservasi Resmi','en'=>'Official Booking','zh'=>'官方预�
           <h2 id="landingVouchersTitle" data-i18n="voucher_carousel_title">Voucher spesial untuk reservasi</h2>
           <p data-i18n="voucher_carousel_description">Klaim voucher di sini, lalu gunakan saat reservasi. Voucher tersimpan di akun Anda.</p>
         </div>
-        <div class="landing-vouchers-heading-actions">
-          <div class="landing-vouchers-controls">
-            <button class="voucher-carousel-previous" type="button" aria-label="Lihat voucher sebelumnya" data-i18n-aria="voucher_carousel_previous" aria-controls="landingVoucherTrack" data-carousel-previous disabled>‹</button>
-            <button class="voucher-carousel-next" type="button" aria-label="Lihat voucher berikutnya" data-i18n-aria="voucher_carousel_next" aria-controls="landingVoucherTrack" data-carousel-next disabled>›</button>
-          </div>
-        </div>
       </div>
-      <div class="landing-voucher-track" id="landingVoucherTrack" tabindex="0" aria-label="Voucher yang dapat diklaim" data-i18n-aria="voucher_carousel_label">
-        <?php foreach($landingVouchers as $voucher):
-          $voucherDiscount=$voucher['discount_type']==='percent'
-            ?(int)$voucher['discount_value'].'%'
-            :'Rp '.number_format((int)$voucher['discount_value'],0,',','.');
-          $voucherClaimed=$guestAccount!==null&&$voucher['claim_id']!==null;
-        ?>
-        <article class="landing-voucher-card<?=$voucherClaimed?' is-claimed':''?><?=$voucher['audience']==='new_users'?' landing-voucher-card-new-user':''?>">
-          <?php if($voucher['audience']==='new_users'): ?>
-            <span class="landing-voucher-category" data-i18n="voucher_new_user_badge">Khusus pengguna baru</span>
-          <?php endif; ?>
-          <div class="landing-voucher-card-main">
-            <span class="landing-voucher-icon<?=$voucher['discount_type']==='percent'?'':' landing-voucher-icon-fixed'?>" aria-hidden="true"><?=$voucher['discount_type']==='percent'?'%':'Rp'?></span>
-            <div>
-              <h3><span data-i18n="voucher_card_discount">Diskon</span> <?=$voucherDiscount?></h3>
-              <p class="landing-voucher-purpose" data-i18n="voucher_card_booking">untuk reservasi kamar</p>
+      <div class="landing-voucher-content">
+        <div class="landing-vouchers-controls">
+          <button class="voucher-carousel-previous" type="button" aria-label="Lihat voucher sebelumnya" data-i18n-aria="voucher_carousel_previous" aria-controls="landingVoucherTrack" data-carousel-previous disabled>‹</button>
+          <button class="voucher-carousel-next" type="button" aria-label="Lihat voucher berikutnya" data-i18n-aria="voucher_carousel_next" aria-controls="landingVoucherTrack" data-carousel-next disabled>›</button>
+        </div>
+        <div class="landing-voucher-track" id="landingVoucherTrack" tabindex="0" aria-label="Voucher yang dapat diklaim" data-i18n-aria="voucher_carousel_label">
+          <?php foreach($landingVouchers as $voucher):
+            $voucherDiscount=$voucher['discount_type']==='percent'
+              ?(int)$voucher['discount_value'].'%'
+              :'Rp '.number_format((int)$voucher['discount_value'],0,',','.');
+            $voucherClaimed=$guestAccount!==null&&$voucher['claim_id']!==null;
+          ?>
+          <article class="landing-voucher-card<?=$voucherClaimed?' is-claimed':''?><?=$voucher['audience']==='new_users'?' landing-voucher-card-new-user':''?>">
+            <?php if($voucher['audience']==='new_users'): ?>
+              <span class="landing-voucher-category" data-i18n="voucher_new_user_badge">Khusus pengguna baru</span>
+            <?php endif; ?>
+            <div class="landing-voucher-card-main">
+              <span class="landing-voucher-icon<?=$voucher['discount_type']==='percent'?'':' landing-voucher-icon-fixed'?>" aria-hidden="true"><?=$voucher['discount_type']==='percent'?'%':'Rp'?></span>
+              <div>
+                <h3><span data-i18n="voucher_card_discount">Diskon</span> <?=$voucherDiscount?></h3>
+                <p class="landing-voucher-purpose" data-i18n="voucher_card_booking">untuk reservasi kamar</p>
+              </div>
             </div>
-          </div>
-          <p class="landing-voucher-card-terms">
-            <?php if((int)$voucher['minimum_transaction_amount']>0): ?>
-              Min. transaksi Rp <?=number_format((int)$voucher['minimum_transaction_amount'],0,',','.')?>
-            <?php else: ?>
-              <span data-i18n="voucher_card_no_minimum">Tanpa minimum transaksi</span>
-            <?php endif; ?>
-            <?php if($voucher['discount_type']==='percent'&&$voucher['maximum_discount_amount']!==null): ?>
-              · maks. Rp <?=number_format((int)$voucher['maximum_discount_amount'],0,',','.')?>
-            <?php endif; ?>
-            <?php if($voucher['valid_until']!==null): ?>
-              · <span data-i18n="voucher_card_until">s.d.</span> <?=e($voucher['valid_until'])?>
-            <?php endif; ?>
-          </p>
-          <div class="landing-voucher-card-footer">
-            <?php if($guestAccount!==null): ?>
-              <?php if($voucherClaimed): ?>
+            <p class="landing-voucher-card-terms">
+              <?php if((int)$voucher['minimum_transaction_amount']>0): ?>
+                Min. transaksi Rp <?=number_format((int)$voucher['minimum_transaction_amount'],0,',','.')?>
+              <?php else: ?>
+                <span data-i18n="voucher_card_no_minimum">Tanpa minimum transaksi</span>
+              <?php endif; ?>
+              <?php if($voucher['discount_type']==='percent'&&$voucher['maximum_discount_amount']!==null): ?>
+                · maks. Rp <?=number_format((int)$voucher['maximum_discount_amount'],0,',','.')?>
+              <?php endif; ?>
+              <?php if($voucher['valid_until']!==null): ?>
+                · <span data-i18n="voucher_card_until">s.d.</span> <?=e($voucher['valid_until'])?>
+              <?php endif; ?>
+            </p>
+            <div class="landing-voucher-card-footer">
+              <?php if($guestAccount!==null): ?>
+                <?php if($voucherClaimed): ?>
+                  <div class="landing-voucher-code-details">
+                    <strong class="landing-voucher-code"><?=e($voucher['code'])?></strong>
+                  </div>
+                  <span class="landing-voucher-claimed" data-i18n="voucher_card_claimed">Voucher diklaim</span>
+                <?php else: ?>
+                  <form method="post" action="api/claim-voucher.php" data-voucher-claim>
+                    <input type="hidden" name="csrf" value="<?=e(csrf())?>">
+                    <input type="hidden" name="promo_code" value="<?=e($voucher['code'])?>">
+                    <button type="submit" class="landing-voucher-claim" data-i18n="voucher_card_claim">Klaim voucher</button>
+                  </form>
+                <?php endif; ?>
+              <?php else: ?>
                 <div class="landing-voucher-code-details">
                   <strong class="landing-voucher-code"><?=e($voucher['code'])?></strong>
+                  <span class="landing-voucher-login-note" data-i18n="voucher_card_login_note">Salin kode, lalu masuk atau daftar untuk klaim.</span>
+                  <small class="landing-voucher-copy-status" role="status" aria-live="polite" data-voucher-copy-status></small>
                 </div>
-                <span class="landing-voucher-claimed" data-i18n="voucher_card_claimed">Voucher diklaim</span>
-              <?php else: ?>
-                <form method="post" action="api/claim-voucher.php" data-voucher-claim>
-                  <input type="hidden" name="csrf" value="<?=e(csrf())?>">
-                  <input type="hidden" name="promo_code" value="<?=e($voucher['code'])?>">
-                  <button type="submit" class="landing-voucher-claim" data-i18n="voucher_card_claim">Klaim voucher</button>
-                </form>
+                <button class="landing-voucher-claim" type="button" data-voucher-copy data-voucher-code="<?=e($voucher['code'])?>" data-i18n="voucher_card_copy">COPY</button>
               <?php endif; ?>
-            <?php else: ?>
-              <div class="landing-voucher-code-details">
-                <strong class="landing-voucher-code"><?=e($voucher['code'])?></strong>
-                <span class="landing-voucher-login-note" data-i18n="voucher_card_login_note">Salin kode, lalu masuk atau daftar untuk klaim.</span>
-                <small class="landing-voucher-copy-status" role="status" aria-live="polite" data-voucher-copy-status></small>
-              </div>
-              <button class="landing-voucher-claim" type="button" data-voucher-copy data-voucher-code="<?=e($voucher['code'])?>" data-i18n="voucher_card_copy">COPY</button>
-            <?php endif; ?>
-          </div>
-        </article>
-        <?php endforeach; ?>
+            </div>
+          </article>
+          <?php endforeach; ?>
+        </div>
       </div>
     </div>
   </div>

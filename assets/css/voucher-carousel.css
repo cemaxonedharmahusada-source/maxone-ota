@@ -120,14 +120,15 @@ body{transition:none}
 }
 
 .landing-vouchers-section .landing-voucher-carousel {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+  display: grid;
+  grid-template-columns: minmax(220px, .8fr) minmax(0, 1.8fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 48px);
 }
 
 .landing-vouchers-section .landing-vouchers-heading {
-  align-items: center;
-  margin-bottom: 4px;
+  display: block;
+  margin: 0;
   text-align: left;
 }
 
@@ -145,22 +146,20 @@ body{transition:none}
   line-height: 1.55;
 }
 
-.landing-vouchers-heading-actions {
-  display: flex;
-  flex: 0 0 auto;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 10px;
-}
-
 .landing-vouchers-controls {
   display: flex;
+  justify-content: flex-end;
   align-items: center;
   gap: 8px;
+  margin-bottom: 4px;
 }
 
-.landing-vouchers-heading-actions .voucher-carousel-next,
-.landing-vouchers-heading-actions .voucher-carousel-previous {
+.landing-vouchers-section .landing-voucher-content {
+  min-width: 0;
+}
+
+.landing-vouchers-controls .voucher-carousel-next,
+.landing-vouchers-controls .voucher-carousel-previous {
   position: static;
   width: 30px;
   height: 30px;
@@ -172,20 +171,22 @@ body{transition:none}
   font-size: 21px;
 }
 
-.landing-vouchers-heading-actions .voucher-carousel-next:hover:not(:disabled),
-.landing-vouchers-heading-actions .voucher-carousel-previous:hover:not(:disabled) {
+.landing-vouchers-controls .voucher-carousel-next:hover:not(:disabled),
+.landing-vouchers-controls .voucher-carousel-previous:hover:not(:disabled) {
   transform: none;
   background: #f3f6f9;
 }
 
 .landing-vouchers-section .landing-voucher-track {
+  min-width: 0;
   gap: 16px;
   padding: 10px 3px 17px;
 }
 
 .landing-vouchers-section .landing-voucher-card {
-  flex-basis: clamp(240px, 24vw, 270px);
-  min-height: 145px;
+  flex-basis: clamp(260px, 24vw, 270px);
+  min-height: 0;
+  aspect-ratio: 16 / 9;
   border: 1px solid #dfe4ea;
   border-radius: 16px;
   background: #fff;
@@ -199,7 +200,7 @@ body{transition:none}
 
 .landing-vouchers-section .landing-voucher-card:before,
 .landing-vouchers-section .landing-voucher-card:after {
-  top: calc(100% - 55px);
+  top: calc(100% - 56px);
   width: 16px;
   height: 16px;
   border-radius: 50%;
@@ -388,22 +389,24 @@ body{transition:none}
   color: #10243d;
 }
 
+@media (max-width: 1000px) {
+  .landing-vouchers-section .landing-voucher-carousel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+
+  .landing-vouchers-section .landing-voucher-card {
+    flex-basis: 260px;
+  }
+}
+
 @media (max-width: 700px) {
   .landing-vouchers-section {
     padding: 28px 0 34px;
   }
 
   .landing-vouchers-section .landing-vouchers-heading {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .landing-vouchers-heading-actions {
-    width: 100%;
-    flex-direction: row;
-    align-items: center;
-    justify-content: flex-end;
+    margin-bottom: 0;
   }
 
   .landing-vouchers-section .landing-voucher-track {
@@ -413,7 +416,6 @@ body{transition:none}
 
   .landing-vouchers-section .landing-voucher-card {
     flex-basis: min(320px, calc(100vw - 42px));
-    min-height: 140px;
   }
 
   .landing-vouchers-section .landing-voucher-card-terms {
