@@ -655,12 +655,10 @@ $titleSuffix=['id'=>'Reservasi Resmi','en'=>'Official Booking','zh'=>'官方预�
     <div class="landing-voucher-carousel">
       <div class="landing-vouchers-heading">
         <div>
-          <span class="eyebrow dark" data-i18n="voucher_carousel_eyebrow">PENAWARAN KHUSUS</span>
           <h2 id="landingVouchersTitle" data-i18n="voucher_carousel_title">Voucher spesial untuk reservasi</h2>
           <p data-i18n="voucher_carousel_description">Klaim voucher di sini, lalu gunakan saat reservasi. Voucher tersimpan di akun Anda.</p>
         </div>
         <div class="landing-vouchers-heading-actions">
-          <a class="landing-vouchers-all" href="<?=$guestAccount?'guest-profile.php#guest-vouchers':'guest-login.php'?>" data-i18n="voucher_carousel_all"<?=$guestProfileTriggerAttributes?>>Lihat Semua Voucher</a>
           <div class="landing-vouchers-controls">
             <button class="voucher-carousel-previous" type="button" aria-label="Lihat voucher sebelumnya" data-i18n-aria="voucher_carousel_previous" aria-controls="landingVoucherTrack" data-carousel-previous disabled>‹</button>
             <button class="voucher-carousel-next" type="button" aria-label="Lihat voucher berikutnya" data-i18n-aria="voucher_carousel_next" aria-controls="landingVoucherTrack" data-carousel-next disabled>›</button>
