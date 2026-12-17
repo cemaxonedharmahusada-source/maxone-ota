@@ -765,7 +765,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand-blue);box-shado
   .nav-profile-avatar{width:24px;height:24px;flex-basis:24px}
   .nav-profile-greeting{max-width:90px;font-size:9px}
 }
-.guest-auth-modal{z-index:40}
+.guest-auth-modal{z-index:40;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:20px;background:rgba(0,0,0,.68);color:inherit}
+.guest-auth-modal::backdrop{background:transparent}
 .booking-guest-choice-modal{z-index:39}
 .booking-guest-choice-dialog{
   position:relative;

@@ -3199,7 +3199,7 @@ const submitRoomCheckout=async()=>{
 bookingPaymentSubmit?.addEventListener('click',()=>void submitRoomCheckout());
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{const m=document.getElementById(b.dataset.open);m.classList.add('open');m.setAttribute('aria-hidden','false');}));
 const guestAuthModal=document.getElementById('guestAuthModal');
-const guestAuthDialog=document.getElementById('guestAuthDialog');
+const guestAuthDialog=guestAuthModal;
 const guestAuthContent=document.getElementById('guestAuthContent');
 let guestAuthRequest=0;
 let guestAuthReturnFocus=null;
@@ -3251,6 +3251,7 @@ const showGuestAuth=async(view,trigger=null)=>{
     guestAuthReturnFocus=trigger?.closest('#mainNav')?navToggle:trigger||document.activeElement;
     guestAuthPreviousOverflow=document.body.style.overflow;
     document.body.style.overflow='hidden';
+    guestAuthModal.showModal();
     guestAuthModal.classList.add('open');
     guestAuthModal.setAttribute('aria-hidden','false');
   }
@@ -3290,6 +3291,7 @@ const closeGuestAuthModal=restoreFocus=>{
   guestAuthRequest++;
   guestAuthModal.classList.remove('open');
   guestAuthModal.setAttribute('aria-hidden','true');
+  if(guestAuthModal.open)guestAuthModal.close();
   document.body.style.overflow=guestAuthPreviousOverflow;
   document.querySelectorAll('[data-guest-auth-trigger]').forEach(link=>link.setAttribute('aria-expanded','false'));
   if(restoreFocus)pendingBookingData=null;
