@@ -653,13 +653,29 @@ navToggle?.addEventListener('click',()=>nav.classList.toggle('open'));
 nav?.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>nav.classList.remove('open')));
 const themeToggle=document.getElementById('themeToggle');
 const themeRoot=document.documentElement;
+const heroVideoPauseTimers=new WeakMap();
+const heroMediaTransitionDuration=media=>{
+  const duration=getComputedStyle(media).transitionDuration.split(',')[0].trim();
+  const value=parseFloat(duration);
+  return Number.isFinite(value)?value*(duration.endsWith('ms')?1:1000):0;
+};
 const syncHeroThemeVideos=()=>{
   document.querySelectorAll('.hero-bg-theme-media[data-hero-theme]').forEach(media=>{
     if(media.tagName!=='VIDEO')return;
+    const pendingPause=heroVideoPauseTimers.get(media);
     if(media.dataset.heroTheme===themeRoot.dataset.theme){
+      if(pendingPause!==undefined){
+        window.clearTimeout(pendingPause);
+        heroVideoPauseTimers.delete(media);
+      }
       if(media.paused)media.play().catch(error=>console.warn('Hero theme video playback failed.',error));
     }else{
-      media.pause();
+      if(pendingPause!==undefined)window.clearTimeout(pendingPause);
+      const pauseTimer=window.setTimeout(()=>{
+        if(media.dataset.heroTheme!==themeRoot.dataset.theme)media.pause();
+        heroVideoPauseTimers.delete(media);
+      },heroMediaTransitionDuration(media));
+      heroVideoPauseTimers.set(media,pauseTimer);
     }
   });
 };
