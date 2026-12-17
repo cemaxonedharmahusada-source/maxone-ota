@@ -114,3 +114,348 @@ body{transition:none}
 :root[data-theme="dark"] .voucher-carousel-next,:root[data-theme="dark"] .voucher-carousel-previous{background:#1f1f1f;color:#e6e6e6;box-shadow:0 5px 18px rgba(0,0,0,.3)}
 @media(max-width:600px){.landing-vouchers-section{padding:20px 0 30px}.landing-vouchers-heading{align-items:center}.landing-vouchers-heading p{max-width:290px;font-size:12px}.voucher-carousel-next{right:0;width:38px;height:38px}.voucher-carousel-previous{left:0;width:38px;height:38px}.landing-voucher-track{margin-right:-18px;padding-right:18px}.landing-voucher-card{flex-basis:min(320px,calc(100vw - 42px))}.landing-promo-banner-section{padding-bottom:28px}.landing-promo-banner-section--after-empty-vouchers{padding-top:24px}.landing-promo-banner-track{border-radius:10px}.landing-promo-banner-slide{border-radius:10px}}
 @media(prefers-reduced-motion:reduce){.landing-voucher-track,.landing-promo-banner-track{scroll-behavior:auto}.voucher-carousel-next,.voucher-carousel-previous{transition:none}}
+
+.landing-vouchers-section {
+  padding: 38px 0 42px;
+}
+
+.landing-vouchers-section .landing-voucher-carousel {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.landing-vouchers-section .landing-vouchers-heading {
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.landing-vouchers-section .landing-vouchers-heading .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+  color: #64707b;
+  font-size: 9px;
+  letter-spacing: .14em;
+}
+
+.landing-vouchers-section .landing-vouchers-heading .eyebrow::before {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #b7d84f;
+  content: "";
+}
+
+.landing-vouchers-section .landing-vouchers-heading h2 {
+  color: #10243d;
+  font-size: clamp(22px, 2.4vw, 27px);
+  line-height: 1.2;
+}
+
+.landing-vouchers-section .landing-vouchers-heading p {
+  max-width: 620px;
+  margin-top: 7px;
+  color: #64707b;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.landing-vouchers-heading-actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.landing-vouchers-all {
+  order: 2;
+  color: #10243d;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.landing-vouchers-all:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.landing-vouchers-controls {
+  order: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.landing-vouchers-heading-actions .voucher-carousel-next,
+.landing-vouchers-heading-actions .voucher-carousel-previous {
+  position: static;
+  width: 30px;
+  height: 30px;
+  transform: none;
+  border: 1px solid #e1e6eb;
+  background: #fff;
+  color: #526175;
+  box-shadow: none;
+  font-size: 21px;
+}
+
+.landing-vouchers-heading-actions .voucher-carousel-next:hover:not(:disabled),
+.landing-vouchers-heading-actions .voucher-carousel-previous:hover:not(:disabled) {
+  transform: none;
+  background: #f3f6f9;
+}
+
+.landing-vouchers-section .landing-voucher-track {
+  gap: 16px;
+  padding: 10px 3px 17px;
+}
+
+.landing-vouchers-section .landing-voucher-card {
+  flex-basis: clamp(240px, 24vw, 270px);
+  min-height: 166px;
+  border-color: #e6e9ed;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(16, 36, 61, .08);
+}
+
+.landing-vouchers-section .landing-voucher-card:first-child {
+  border-color: #d7e9a5;
+  background: #f7fce9;
+}
+
+.landing-vouchers-section .landing-voucher-card:before,
+.landing-vouchers-section .landing-voucher-card:after {
+  top: calc(100% - 51px);
+  width: 16px;
+  height: 16px;
+}
+
+.landing-vouchers-section .landing-voucher-category {
+  top: 13px;
+  right: 12px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #eaf3ce;
+  color: #5b7622;
+  font-size: 9px;
+}
+
+.landing-vouchers-section .landing-voucher-card-main {
+  align-items: flex-start;
+  gap: 12px;
+  padding: 19px 16px 13px;
+}
+
+.landing-vouchers-section .landing-voucher-icon {
+  flex-basis: 38px;
+  width: 38px;
+  height: 38px;
+  background: #f0f3f6;
+  color: #26394d;
+  font-size: 16px;
+}
+
+.landing-vouchers-section .landing-voucher-card:first-child .landing-voucher-icon {
+  background: #c8e66c;
+  color: #30420f;
+}
+
+.landing-vouchers-section .landing-voucher-icon-fixed {
+  font-size: 10px;
+}
+
+.landing-vouchers-section .landing-voucher-card h3 {
+  color: #1d2735;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.landing-vouchers-section .landing-voucher-card-main p {
+  margin-top: 7px;
+  color: #596575;
+  font-size: 11px !important;
+  line-height: 1.5 !important;
+}
+
+.landing-vouchers-section .landing-voucher-card-main .landing-voucher-purpose {
+  margin: 3px 0 0;
+  color: #34445a;
+  font-size: 12px !important;
+  font-weight: 500;
+  line-height: 1.4 !important;
+}
+
+.landing-vouchers-section .landing-voucher-card-terms {
+  margin: 0;
+  padding: 0 16px 10px;
+  color: #66717e;
+  font-size: 10px !important;
+  line-height: 1.45 !important;
+}
+
+.landing-vouchers-section .landing-voucher-card-footer {
+  min-height: 54px;
+  gap: 10px;
+  padding: 9px 14px 11px;
+  border-top: 1px dashed #e2e6eb;
+}
+
+.landing-vouchers-section .landing-voucher-card-footer form {
+  width: 100%;
+}
+
+.landing-vouchers-section .landing-voucher-card-footer form .landing-voucher-claim {
+  width: 100%;
+}
+
+.landing-vouchers-section .landing-voucher-code {
+  color: #34445a;
+  font-size: 10px;
+}
+
+.landing-vouchers-section .landing-voucher-login-note {
+  color: #66717e;
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.landing-vouchers-section .landing-voucher-claim {
+  min-height: 38px;
+  padding: 9px 13px;
+  border: 1px solid #d7dee7;
+  border-radius: 9px;
+  background: #fff;
+  color: #24354d;
+  font-size: 11px;
+}
+
+.landing-vouchers-section .landing-voucher-claim:hover {
+  border-color: #10243d;
+  background: #f5f7fa;
+  color: #10243d;
+}
+
+.landing-vouchers-section .landing-voucher-card:first-child .landing-voucher-claim {
+  border-color: #10243d;
+  background: #10243d;
+  color: #fff;
+}
+
+.landing-vouchers-section .landing-voucher-card:first-child .landing-voucher-claim:hover {
+  background: #1b385c;
+  color: #fff;
+}
+
+:root[data-theme="dark"] .landing-vouchers-section .landing-vouchers-heading h2,
+:root[data-theme="dark"] .landing-vouchers-section .landing-vouchers-all {
+  color: #e6e6e6;
+}
+
+:root[data-theme="dark"] .landing-vouchers-section .landing-vouchers-heading p {
+  color: #b7c1cc;
+}
+
+:root[data-theme="dark"] .landing-vouchers-section .landing-voucher-card:first-child {
+  border-color: #4a5e2c;
+  background: #26331f;
+}
+
+:root[data-theme="dark"] .landing-vouchers-section .landing-voucher-card:first-child .landing-voucher-icon {
+  background: #50672a;
+  color: #eff8d7;
+}
+
+:root[data-theme="dark"] .landing-vouchers-section .landing-voucher-category {
+  background: #3a4b24;
+  color: #d5e89c;
+}
+
+:root[data-theme="dark"] .landing-vouchers-section .landing-voucher-card h3 {
+  color: #e6e6e6;
+}
+
+:root[data-theme="dark"] .landing-vouchers-section .landing-voucher-card-main p,
+:root[data-theme="dark"] .landing-vouchers-section .landing-voucher-login-note {
+  color: #b7c1cc;
+}
+
+:root[data-theme="dark"] .landing-vouchers-section .landing-voucher-card-main .landing-voucher-purpose {
+  color: #d3dbe4;
+}
+
+:root[data-theme="dark"] .landing-vouchers-section .landing-voucher-card-terms {
+  color: #b7c1cc;
+}
+
+:root[data-theme="dark"] .landing-vouchers-section .landing-voucher-card-footer {
+  border-color: #4b4b4b;
+}
+
+:root[data-theme="dark"] .landing-vouchers-section .landing-voucher-card:first-child .landing-voucher-card-footer {
+  border-color: #4a5e2c;
+}
+
+:root[data-theme="dark"] .landing-vouchers-section .landing-voucher-claim {
+  border-color: #536176;
+  background: #1f1f1f;
+  color: #e6e6e6;
+}
+
+:root[data-theme="dark"] .landing-vouchers-section .landing-voucher-card:first-child .landing-voucher-claim {
+  border-color: #d5e326;
+  background: #d5e326;
+  color: #10243d;
+}
+
+@media (max-width: 700px) {
+  .landing-vouchers-section {
+    padding: 28px 0 34px;
+  }
+
+  .landing-vouchers-section .landing-vouchers-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .landing-vouchers-heading-actions {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .landing-vouchers-section .landing-voucher-track {
+    margin-right: -18px;
+    padding: 8px 18px 16px 2px;
+  }
+
+  .landing-vouchers-section .landing-voucher-card {
+    flex-basis: min(320px, calc(100vw - 42px));
+    min-height: 160px;
+  }
+
+  .landing-vouchers-section .landing-voucher-card-terms {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+}
+
+@media (max-width: 380px) {
+  .landing-vouchers-section .landing-vouchers-heading h2 {
+    font-size: 21px;
+  }
+
+  .landing-vouchers-section .landing-vouchers-heading p {
+    font-size: 11px;
+  }
+
+  .landing-vouchers-section .landing-voucher-card {
+    flex-basis: min(300px, calc(100vw - 42px));
+  }
+}

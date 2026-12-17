@@ -652,14 +652,21 @@ $titleSuffix=['id'=>'Reservasi Resmi','en'=>'Official Booking','zh'=>'官方预�
 <?php if($claimableVoucherCount>0):?>
 <section class="landing-vouchers-section" aria-labelledby="landingVouchersTitle">
   <div class="wrap">
-    <div class="landing-vouchers-heading">
-      <div>
-        <span class="eyebrow dark" data-i18n="voucher_carousel_eyebrow">PENAWARAN KHUSUS</span>
-        <h2 id="landingVouchersTitle" data-i18n="voucher_carousel_title">Voucher spesial untuk reservasi</h2>
-        <p data-i18n="voucher_carousel_description">Klaim voucher di sini, lalu gunakan saat reservasi. Voucher tersimpan di akun Anda.</p>
-      </div>
-    </div>
     <div class="landing-voucher-carousel">
+      <div class="landing-vouchers-heading">
+        <div>
+          <span class="eyebrow dark" data-i18n="voucher_carousel_eyebrow">PENAWARAN KHUSUS</span>
+          <h2 id="landingVouchersTitle" data-i18n="voucher_carousel_title">Voucher spesial untuk reservasi</h2>
+          <p data-i18n="voucher_carousel_description">Klaim voucher di sini, lalu gunakan saat reservasi. Voucher tersimpan di akun Anda.</p>
+        </div>
+        <div class="landing-vouchers-heading-actions">
+          <a class="landing-vouchers-all" href="<?=$guestAccount?'guest-profile.php#guest-vouchers':'guest-login.php'?>" data-i18n="voucher_carousel_all"<?=$guestProfileTriggerAttributes?>>Lihat Semua Voucher</a>
+          <div class="landing-vouchers-controls">
+            <button class="voucher-carousel-previous" type="button" aria-label="Lihat voucher sebelumnya" data-i18n-aria="voucher_carousel_previous" aria-controls="landingVoucherTrack" data-carousel-previous disabled>‹</button>
+            <button class="voucher-carousel-next" type="button" aria-label="Lihat voucher berikutnya" data-i18n-aria="voucher_carousel_next" aria-controls="landingVoucherTrack" data-carousel-next disabled>›</button>
+          </div>
+        </div>
+      </div>
       <div class="landing-voucher-track" id="landingVoucherTrack" tabindex="0" aria-label="Voucher yang dapat diklaim" data-i18n-aria="voucher_carousel_label">
         <?php foreach($landingVouchers as $voucher):
           $voucherDiscount=$voucher['discount_type']==='percent'
@@ -667,29 +674,30 @@ $titleSuffix=['id'=>'Reservasi Resmi','en'=>'Official Booking','zh'=>'官方预�
             :'Rp '.number_format((int)$voucher['discount_value'],0,',','.');
           $voucherClaimed=$guestAccount!==null&&$voucher['claim_id']!==null;
         ?>
-        <article class="landing-voucher-card<?=$voucherClaimed?' is-claimed':''?>">
+        <article class="landing-voucher-card<?=$voucherClaimed?' is-claimed':''?><?=$voucher['audience']==='new_users'?' landing-voucher-card-new-user':''?>">
           <?php if($voucher['audience']==='new_users'): ?>
             <span class="landing-voucher-category" data-i18n="voucher_new_user_badge">Khusus pengguna baru</span>
           <?php endif; ?>
           <div class="landing-voucher-card-main">
             <span class="landing-voucher-icon<?=$voucher['discount_type']==='percent'?'':' landing-voucher-icon-fixed'?>" aria-hidden="true"><?=$voucher['discount_type']==='percent'?'%':'Rp'?></span>
             <div>
-              <h3><span data-i18n="voucher_card_discount">Diskon</span> <?=$voucherDiscount?> <span data-i18n="voucher_card_booking">untuk reservasi kamar</span></h3>
-              <p>
-                <?php if((int)$voucher['minimum_transaction_amount']>0): ?>
-                  Min. transaksi Rp <?=number_format((int)$voucher['minimum_transaction_amount'],0,',','.')?>
-                <?php else: ?>
-                  <span data-i18n="voucher_card_no_minimum">Tanpa minimum transaksi</span>
-                <?php endif; ?>
-                <?php if($voucher['discount_type']==='percent'&&$voucher['maximum_discount_amount']!==null): ?>
-                  · maks. Rp <?=number_format((int)$voucher['maximum_discount_amount'],0,',','.')?>
-                <?php endif; ?>
-                <?php if($voucher['valid_until']!==null): ?>
-                  · <span data-i18n="voucher_card_until">s.d.</span> <?=e($voucher['valid_until'])?>
-                <?php endif; ?>
-              </p>
+              <h3><span data-i18n="voucher_card_discount">Diskon</span> <?=$voucherDiscount?></h3>
+              <p class="landing-voucher-purpose" data-i18n="voucher_card_booking">untuk reservasi kamar</p>
             </div>
           </div>
+          <p class="landing-voucher-card-terms">
+            <?php if((int)$voucher['minimum_transaction_amount']>0): ?>
+              Min. transaksi Rp <?=number_format((int)$voucher['minimum_transaction_amount'],0,',','.')?>
+            <?php else: ?>
+              <span data-i18n="voucher_card_no_minimum">Tanpa minimum transaksi</span>
+            <?php endif; ?>
+            <?php if($voucher['discount_type']==='percent'&&$voucher['maximum_discount_amount']!==null): ?>
+              · maks. Rp <?=number_format((int)$voucher['maximum_discount_amount'],0,',','.')?>
+            <?php endif; ?>
+            <?php if($voucher['valid_until']!==null): ?>
+              · <span data-i18n="voucher_card_until">s.d.</span> <?=e($voucher['valid_until'])?>
+            <?php endif; ?>
+          </p>
           <div class="landing-voucher-card-footer">
             <?php if($guestAccount!==null): ?>
               <?php if($voucherClaimed): ?>
@@ -716,8 +724,6 @@ $titleSuffix=['id'=>'Reservasi Resmi','en'=>'Official Booking','zh'=>'官方预�
         </article>
         <?php endforeach; ?>
       </div>
-      <button class="voucher-carousel-previous" type="button" aria-label="Lihat voucher sebelumnya" data-i18n-aria="voucher_carousel_previous" aria-controls="landingVoucherTrack" data-carousel-previous disabled>‹</button>
-      <button class="voucher-carousel-next" type="button" aria-label="Lihat voucher berikutnya" data-i18n-aria="voucher_carousel_next" aria-controls="landingVoucherTrack" data-carousel-next disabled>›</button>
     </div>
   </div>
 </section>
