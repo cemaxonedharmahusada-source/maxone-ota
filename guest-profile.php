@@ -532,7 +532,6 @@ include __DIR__ . '/includes/guest-page-header.php';
 <section class="guest-account-card guest-account-shell-wide" aria-labelledby="guestProfileTitle">
   <div class="guest-profile-heading">
     <div>
-      <p class="guest-account-kicker"><?=h(guest_auth_translate('kicker'))?></p>
       <h1 id="guestProfileTitle"><?=h(guest_auth_translate('profile_heading'))?></h1>
     </div>
   </div>
