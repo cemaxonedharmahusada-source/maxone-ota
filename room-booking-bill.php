@@ -80,7 +80,7 @@ $checkinDisplay = (new DateTimeImmutable($booking['checkin']))->format('d/m/Y');
 $checkoutDisplay = (new DateTimeImmutable($booking['checkout']))->format('d/m/Y');
 $paymentDateDisplay = (new DateTimeImmutable((string)($booking['paid_at'] ?: $booking['created_at'])))->format('d/m/Y H:i');
 $guestPageTitle = 'Bill reservasi';
-$guestBodyClass = 'room-document-page';
+$guestBodyClass = 'room-document-page room-voucher-page';
 include __DIR__ . '/includes/guest-page-header.php';
 ?>
 <section class="guest-account-card guest-account-shell-wide room-document" aria-labelledby="roomBillTitle">
@@ -111,11 +111,11 @@ include __DIR__ . '/includes/guest-page-header.php';
   </div>
   <?php if ($isPaid && (int)$booking['transport_addon'] === 1 && $hasTransportPickupDetails): ?>
     <section class="room-transport-whatsapp-notice" aria-labelledby="roomTransportNoticeTitle" role="status">
-      <span class="room-transport-notice-kicker">PEMBAYARAN BERHASIL</span>
+      <span class="room-transport-notice-kicker"><span class="room-transport-notice-check" aria-hidden="true">✓</span> PEMBAYARAN BERHASIL</span>
       <h2 id="roomTransportNoticeTitle">Lanjutkan konfirmasi penjemputan melalui WhatsApp</h2>
       <p>Permintaan penjemputan belum dikirim. Tekan tombol di bawah untuk meneruskan detail penjemputan ke reservasi hotel.</p>
       <?php if ($transportWhatsAppUrl !== null): ?>
-        <a class="button" href="<?=h($transportWhatsAppUrl)?>" target="_blank" rel="noopener">Lanjutkan ke WhatsApp Reservasi <span aria-hidden="true">↗</span></a>
+        <a class="button" href="<?=h($transportWhatsAppUrl)?>" target="_blank" rel="noopener"><span class="room-transport-whatsapp-icon" aria-hidden="true">↗</span> Kirim Detail Penjemputan</a>
       <?php else: ?>
         <p>Nomor WhatsApp reservasi hotel belum tersedia. Silakan hubungi hotel melalui kontak pada kop invoice.</p>
       <?php endif; ?>
@@ -161,6 +161,15 @@ include __DIR__ . '/includes/guest-page-header.php';
         <?php endif; ?>
         <?php if ($booking['special_requests']): ?><div><dt>Permintaan khusus</dt><dd><?=nl2br(h($booking['special_requests']))?></dd></div><?php endif; ?>
       </dl>
+    </section>
+    <section class="room-document-checkin" aria-labelledby="roomCheckinQrTitle">
+      <div class="room-document-checkin-code" id="roomBookingCheckinQr" data-qr-value="MAXONE-ROOM:<?=h($booking['invoice_number'])?>" role="img" aria-label="Kode QR reservasi"></div>
+      <div class="room-document-checkin-copy">
+        <p class="room-document-checkin-kicker">CHECK-IN</p>
+        <h2 id="roomCheckinQrTitle">Scan QR Code untuk check-in</h2>
+        <p>Tunjukkan kode ini kepada petugas hotel saat kedatangan Anda.</p>
+        <strong>Terima kasih telah memesan di <?=h($hotelIdentity['hotel_name'])?>.</strong>
+      </div>
     </section>
     <section class="room-document-section" aria-labelledby="roomPaymentDetailsTitle">
       <h2 class="room-document-section-title" id="roomPaymentDetailsTitle">Rincian pembayaran</h2>
@@ -251,4 +260,23 @@ include __DIR__ . '/includes/guest-page-header.php';
     <?php if ($guest !== null): ?><a href="guest-profile.php#guest-bookings">Kembali ke Profil Anda &gt; Booking</a><?php else: ?><a href="index.php#booking">Kembali ke website</a><?php endif; ?>
   </div>
 </section>
+<?php if ($isPaid): ?>
+<script src="assets/js/qrcode.min.js?v=<?=filemtime(__DIR__ . '/assets/js/qrcode.min.js')?>"></script>
+<script>
+(() => {
+  const qrTarget = document.getElementById('roomBookingCheckinQr');
+  if (!qrTarget) {
+    throw new Error('Check-in QR target is missing from the booking voucher.');
+  }
+  new QRCode(qrTarget, {
+    text: qrTarget.dataset.qrValue,
+    width: 104,
+    height: 104,
+    colorDark: '#10243d',
+    colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.M
+  });
+})();
+</script>
+<?php endif; ?>
 <?php include __DIR__ . '/includes/guest-page-footer.php'; ?>

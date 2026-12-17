@@ -529,3 +529,421 @@ body.guest-profile-drawer-page .guest-profile-section {
     height: 46px;
   }
 }
+
+body.room-voucher-page {
+  background: #f3f5f8;
+}
+
+body.room-voucher-page .guest-account-topbar {
+  background: #10243d;
+}
+
+body.room-voucher-page .guest-account-main {
+  align-items: flex-start;
+  padding: 28px 16px 48px;
+}
+
+.room-voucher-page .guest-account-shell {
+  width: min(560px, 100%);
+}
+
+.room-voucher-page .room-document {
+  width: min(560px, 100%);
+  padding: 24px;
+  border: 1px solid #e3e8ef;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 18px 48px rgba(17, 31, 49, .1);
+  color: #172438;
+}
+
+.room-voucher-page .room-document-heading {
+  display: block;
+  margin-bottom: 17px;
+}
+
+.room-voucher-page .room-document-heading-copy {
+  gap: 14px;
+}
+
+.room-voucher-page .room-document-brand {
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 13px;
+  border-bottom: 1px dashed #dfe4eb;
+}
+
+.room-voucher-page .room-document-logo {
+  max-width: 125px;
+  max-height: 54px;
+}
+
+.room-voucher-page .room-document-hotel-name {
+  color: #172438;
+  font-size: 11px !important;
+}
+
+.room-voucher-page .room-document-hotel-contact {
+  font-size: 9px !important;
+}
+
+.room-voucher-page .room-document-title {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.room-voucher-page .room-document-kicker {
+  margin-bottom: 4px;
+  font-size: 8px !important;
+}
+
+.room-voucher-page .room-document-title h1 {
+  color: #101d30;
+  font-size: clamp(24px, 4vw, 30px) !important;
+}
+
+.room-voucher-page .room-document-subtitle {
+  margin-top: 5px;
+  font-size: 10px !important;
+}
+
+.room-voucher-page .room-document-paid {
+  display: inline-flex;
+  margin-top: 10px;
+  padding: 5px 8px;
+  font-size: 8px;
+}
+
+.room-voucher-page .room-transport-whatsapp-notice {
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 16px;
+  border-left-width: 4px;
+  border-radius: 11px;
+  box-shadow: 0 8px 20px rgba(39, 129, 79, .09);
+}
+
+.room-voucher-page .room-transport-notice-kicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 8px;
+}
+
+.room-voucher-page .room-transport-notice-check {
+  display: inline-grid;
+  width: 15px;
+  height: 15px;
+  place-items: center;
+  border-radius: 50%;
+  background: #d7eee1;
+  font-size: 10px;
+}
+
+.room-voucher-page .room-transport-whatsapp-notice h2 {
+  font-size: clamp(17px, 3vw, 21px) !important;
+}
+
+.room-voucher-page .room-transport-whatsapp-notice p {
+  font-size: 10px !important;
+}
+
+.room-voucher-page .room-transport-whatsapp-notice .button {
+  min-height: 38px;
+  gap: 7px;
+  padding: 9px 13px;
+  border-radius: 8px;
+  color: #fff !important;
+  font-size: 10px !important;
+}
+
+.room-voucher-page .room-transport-whatsapp-icon {
+  display: inline-grid;
+  width: 17px;
+  height: 17px;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  line-height: 1;
+}
+
+.room-voucher-page .room-document-reference {
+  gap: 10px;
+  margin-bottom: 18px;
+  padding: 11px 12px;
+  border-color: #e4e9ef;
+  border-radius: 9px;
+  background: #f8fafc;
+}
+
+.room-voucher-page .room-document-reference span {
+  font-size: 8px;
+}
+
+.room-voucher-page .room-document-reference strong {
+  color: #172438;
+  font-size: 10px;
+}
+
+.room-voucher-page .room-document-section {
+  margin-top: 17px;
+}
+
+.room-voucher-page .room-document-section-title {
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-color: #e4e9ef;
+  color: #172438;
+  font-size: 12px !important;
+}
+
+.room-voucher-page .room-document-details {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+.room-voucher-page .room-document-details > div {
+  gap: 4px;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid #e7ebf0;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.room-voucher-page .room-document-details dt {
+  color: #687486;
+  font-size: 8px !important;
+}
+
+.room-voucher-page .room-document-details dt::before {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: #10243d;
+  content: "";
+  vertical-align: 1px;
+}
+
+.room-voucher-page .room-document-details dd {
+  color: #172438;
+  font-size: 10px !important;
+  line-height: 1.4;
+}
+
+.room-voucher-page .room-document-total dd {
+  font-size: 19px !important;
+}
+
+.room-voucher-page .room-document-guest-details > div:nth-child(2) {
+  grid-column: auto;
+}
+
+.room-voucher-page .room-document-guest-details > div:nth-child(3) {
+  grid-column: 1 / -1;
+}
+
+.room-voucher-page .room-document-checkin {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  align-items: center;
+  gap: 15px;
+  margin-top: 16px;
+  padding: 13px;
+  border: 1px dashed #d7dee7;
+  border-radius: 10px;
+  background: #fafbfd;
+}
+
+.room-voucher-page .room-document-checkin-code {
+  display: grid;
+  width: 104px;
+  height: 104px;
+  place-items: center;
+  padding: 4px;
+  border: 1px solid #edf0f4;
+  border-radius: 7px;
+  background: #fff;
+}
+
+.room-voucher-page .room-document-checkin-code img,
+.room-voucher-page .room-document-checkin-code canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.room-voucher-page .room-document-checkin-kicker {
+  margin: 0 0 4px;
+  color: #10243d;
+  font-size: 8px !important;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+.room-voucher-page .room-document-checkin-copy h2 {
+  margin: 0 0 5px;
+  color: #172438;
+  font: 800 13px/1.3 Poppins, sans-serif;
+  font-size: 13px !important;
+}
+
+.room-voucher-page .room-document-checkin-copy p {
+  margin: 0;
+  color: #687486;
+  font-size: 9px !important;
+  line-height: 1.45;
+}
+
+.room-voucher-page .room-document-checkin-copy strong {
+  display: block;
+  margin-top: 6px;
+  color: #172438;
+  font-size: 9px !important;
+  line-height: 1.45;
+}
+
+.room-voucher-page .room-document-table-wrap {
+  margin: 13px 0;
+}
+
+.room-voucher-page .room-document-table {
+  font-size: 9px !important;
+}
+
+.room-voucher-page .room-document-table th,
+.room-voucher-page .room-document-table td {
+  padding: 8px;
+  font-size: 9px !important;
+}
+
+:root[data-theme="dark"] body.room-voucher-page {
+  background: #111827;
+}
+
+:root[data-theme="dark"] .room-voucher-page .room-document {
+  border-color: #3a4655;
+  background: #1f2936;
+  color: #e8edf4;
+}
+
+:root[data-theme="dark"] .room-voucher-page .room-document-hotel-name,
+:root[data-theme="dark"] .room-voucher-page .room-document-title h1,
+:root[data-theme="dark"] .room-voucher-page .room-document-reference strong,
+:root[data-theme="dark"] .room-voucher-page .room-document-section-title,
+:root[data-theme="dark"] .room-voucher-page .room-document-details dd,
+:root[data-theme="dark"] .room-voucher-page .room-document-checkin-copy h2,
+:root[data-theme="dark"] .room-voucher-page .room-document-checkin-copy strong {
+  color: #f1f4f8;
+}
+
+:root[data-theme="dark"] .room-voucher-page .room-document-brand,
+:root[data-theme="dark"] .room-voucher-page .room-document-section-title {
+  border-color: #465366;
+}
+
+:root[data-theme="dark"] .room-voucher-page .room-document-reference,
+:root[data-theme="dark"] .room-voucher-page .room-document-details > div,
+:root[data-theme="dark"] .room-voucher-page .room-document-checkin {
+  border-color: #465366;
+  background: #253142;
+}
+
+:root[data-theme="dark"] .room-voucher-page .room-document-checkin-code {
+  border-color: #fff;
+  background: #fff;
+}
+
+:root[data-theme="dark"] .room-voucher-page .room-document-details dt,
+:root[data-theme="dark"] .room-voucher-page .room-document-checkin-copy p {
+  color: #c3ccd8;
+}
+
+@media (max-width: 520px) {
+  body.room-voucher-page .guest-account-main {
+    padding: 20px 12px 32px;
+  }
+
+  .room-voucher-page .room-document {
+    padding: 19px 15px;
+    border-radius: 12px;
+  }
+
+  .room-voucher-page .room-document-brand {
+    gap: 10px;
+  }
+
+  .room-voucher-page .room-document-logo {
+    max-width: 92px;
+    max-height: 44px;
+  }
+
+  .room-voucher-page .room-document-title h1 {
+    font-size: 24px !important;
+  }
+
+  .room-voucher-page .room-transport-whatsapp-notice h2 {
+    font-size: 17px !important;
+  }
+
+  .room-voucher-page .room-document-checkin {
+    grid-template-columns: 78px minmax(0, 1fr);
+    gap: 11px;
+    padding: 10px;
+  }
+
+  .room-voucher-page .room-document-checkin-code {
+    width: 78px;
+    height: 78px;
+    padding: 3px;
+  }
+
+  .room-voucher-page .room-document-checkin-code img,
+  .room-voucher-page .room-document-checkin-code canvas {
+    width: 70px !important;
+    height: 70px !important;
+  }
+}
+
+@media print {
+  body.room-voucher-page .room-document {
+    width: 100%;
+    max-width: 180mm;
+    margin: 0 auto;
+    padding: 8mm;
+    border: 0;
+    border-radius: 0;
+    background: #fff !important;
+    box-shadow: none;
+    color: #111 !important;
+  }
+
+  body.room-voucher-page .room-document h1,
+  body.room-voucher-page .room-document-section-title,
+  body.room-voucher-page .room-document-hotel-name,
+  body.room-voucher-page .room-document-reference strong,
+  body.room-voucher-page .room-document-details dd,
+  body.room-voucher-page .room-document-checkin-copy h2,
+  body.room-voucher-page .room-document-checkin-copy strong,
+  body.room-voucher-page .room-document-table {
+    color: #111 !important;
+  }
+
+  body.room-voucher-page .room-transport-whatsapp-notice {
+    display: grid !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body.room-voucher-page .room-transport-whatsapp-notice .button {
+    display: none !important;
+  }
+
+  body.room-voucher-page .room-document-checkin {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
