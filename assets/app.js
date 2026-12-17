@@ -25,7 +25,6 @@ const translations={
   voucher_card_claimed:['Voucher diklaim','Voucher claimed','已领取'],
   voucher_card_login_note:['Salin kode, lalu masuk atau daftar untuk klaim.','Copy the code, then sign in or register to claim.','复制代码，然后登录或注册以领取。'],
   voucher_card_copy:['COPY','COPY','复制'],
-  voucher_copy_copied:['Kode disalin. Masuk atau daftar untuk klaim.','Code copied. Sign in or register to claim.','代码已复制。请登录或注册以领取。'],
   voucher_copy_failed:['Kode gagal disalin. Silakan coba lagi.','Could not copy the code. Please try again.','无法复制代码，请重试。'],
   voucher_claim_eyebrow:['VOUCHER','VOUCHER','优惠券'],
   voucher_claim_success_title:['Voucher berhasil diklaim!','Voucher claimed!','优惠券领取成功！'],
@@ -3393,8 +3392,6 @@ document.querySelectorAll('[data-voucher-copy]').forEach(button=>{
     button.disabled=true;
     try{
       await copyVoucherCode(button.dataset.voucherCode||'');
-      if(status)status.textContent=t('voucher_copy_copied');
-      window.showAppToast?.(t('voucher_copy_copied'));
     }catch(error){
       console.error('Unable to copy the voucher code.',error);
       if(status)status.textContent=t('voucher_copy_failed');
