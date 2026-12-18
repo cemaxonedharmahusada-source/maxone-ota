@@ -208,7 +208,12 @@ include __DIR__ . '/includes/guest-page-header.php';
 ?>
 <section class="guest-account-card" aria-labelledby="guestPasswordResetTitle">
   <h1 id="guestPasswordResetTitle"><?=h(guest_auth_translate('password_reset_heading'))?></h1>
-  <p class="guest-account-intro"><?=h(guest_auth_translate('password_reset_intro'))?></p>
+  <?php
+  $introKey = $otpVerified
+      ? 'password_reset_new_password_intro'
+      : ($otpRequested ? 'password_reset_code_intro' : 'password_reset_intro');
+  ?>
+  <p class="guest-account-intro"><?=h(guest_auth_translate($introKey))?></p>
   <?php if ($success !== ''): ?><p class="guest-account-message guest-account-success" role="status"><?=h($success)?></p><?php endif; ?>
   <?php if ($error !== ''): ?><p class="guest-account-message" role="alert" <?php if (!$resetStorageAvailable): ?>id="passwordResetSetupError"<?php endif; ?>><?=h($error)?></p><?php endif; ?>
   <?php if (!$otpRequested): ?>

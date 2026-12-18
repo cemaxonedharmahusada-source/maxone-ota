@@ -43,6 +43,14 @@ $pdo->exec(
         (6,'expired-password@example.com','2026-01-01 00:00:00','" . password_hash('oldpassword', PASSWORD_DEFAULT) . "')"
 );
 
+$_SESSION['site_lang'] = 'id';
+guest_email_action_otp_assert(
+    strpos(guest_auth_translate('password_reset_intro'), 'email akun') !== false
+        && strpos(guest_auth_translate('password_reset_code_intro'), 'kode 6 digit') !== false
+        && strpos(guest_auth_translate('password_reset_new_password_intro'), 'buat kata sandi baru') !== false,
+    'Password reset instructions must match the email, OTP, and new-password steps.'
+);
+
 $code = guest_auth_create_email_action_otp($pdo, 1, 'password_reset');
 guest_email_action_otp_assert(
     is_string($code) && preg_match('/^[0-9]{6}$/D', $code) === 1,
