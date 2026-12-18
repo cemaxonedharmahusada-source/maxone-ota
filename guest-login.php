@@ -3,10 +3,12 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/includes/guest-auth.php';
+require_once __DIR__ . '/includes/room-booking-access.php';
 guest_auth_no_store();
 
+$loginReturnPath = maxone_room_booking_login_return_path($_GET['return'] ?? $_POST['return'] ?? null);
 if (guest_auth_current_user($pdo) !== null) {
-    header('Location: index.php');
+    header('Location: ' . $loginReturnPath);
     exit;
 }
 
@@ -47,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     unset($_SESSION['pending_email']);
                     $_SESSION['guest_id'] = (int) $account['id'];
                     $_SESSION['guest_success_notice'] = guest_auth_translate('login_success');
-                    header('Location: index.php');
+                    header('Location: ' . $loginReturnPath);
                     exit;
                 }
             }
@@ -71,6 +73,7 @@ include __DIR__ . '/includes/guest-page-header.php';
   <p class="guest-account-intro"><?=h(guest_auth_translate('login_intro'))?></p>
   <form class="guest-account-form" method="post" action="guest-login.php" autocomplete="off">
     <input type="hidden" name="csrf" value="<?=h(csrf())?>">
+    <input type="hidden" name="return" value="<?=h($loginReturnPath)?>">
     <label for="guestEmail"><?=h(guest_auth_translate('email'))?>
       <input id="guestEmail" type="email" name="email" maxlength="254" autocomplete="off" required>
     </label>

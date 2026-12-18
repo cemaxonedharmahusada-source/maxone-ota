@@ -20,6 +20,21 @@ room_booking_access_test_assert(
     'Generated anonymous booking links should validate.'
 );
 room_booking_access_test_assert(
+    maxone_room_booking_bill_login_url($invoice)
+        === 'guest-login.php?return=room-booking-bill.php%3Finvoice%3D' . $invoice,
+    'Account booking voucher links should return to the voucher after login.'
+);
+room_booking_access_test_assert(
+    maxone_room_booking_login_return_path('room-booking-bill.php?invoice=' . $invoice)
+        === 'room-booking-bill.php?invoice=' . $invoice,
+    'The login return path should allow a valid internal voucher URL.'
+);
+room_booking_access_test_assert(
+    maxone_room_booking_login_return_path('https://malicious.example/')
+        === 'index.php',
+    'The login return path should reject external redirects.'
+);
+room_booking_access_test_assert(
     !maxone_room_booking_access_matches($booking, str_repeat('0', 64)),
     'A different access token should not validate.'
 );

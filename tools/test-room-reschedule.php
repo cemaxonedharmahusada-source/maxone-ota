@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+if (!defined('DOKU_PUBLIC_BASE_URL')) {
+    define('DOKU_PUBLIC_BASE_URL', 'https://booking.example.test');
+}
 require_once dirname(__DIR__) . '/includes/room-booking.php';
 require_once dirname(__DIR__) . '/includes/room-booking-email.php';
 
@@ -43,6 +46,22 @@ room_reschedule_assert(
 
 $timezone = new DateTimeZone('Asia/Jakarta');
 $today = new DateTimeImmutable('2027-04-01', $timezone);
+$invoice = 'ROOM270401AABBCCDDEEFF';
+room_reschedule_assert(
+    maxone_room_booking_email_bill_url([
+        'invoice_number' => $invoice,
+        'guest_account_id' => 42,
+    ], null) === 'https://booking.example.test/guest-login.php?return=room-booking-bill.php%3Finvoice%3D' . $invoice,
+    'Voucher links for account bookings should go through login and return to the voucher.'
+);
+room_reschedule_assert(
+    maxone_room_booking_email_bill_url([
+        'invoice_number' => $invoice,
+        'guest_account_id' => null,
+    ], str_repeat('a', 64)) === 'https://booking.example.test/room-booking-bill.php?invoice='
+        . $invoice . '&access=' . str_repeat('a', 64),
+    'Voucher links for guest bookings should retain their private access token.'
+);
 $dates = maxone_room_booking_reschedule_dates('2027-04-10', '2027-04-12', $today);
 room_reschedule_assert(
     $dates['checkin']->format('Y-m-d') === '2027-04-10'

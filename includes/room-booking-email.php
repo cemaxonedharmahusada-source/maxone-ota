@@ -67,6 +67,16 @@ function maxone_room_booking_email_details(PDO $pdo, string $invoice): ?array
     return maxone_room_booking_document_details($pdo, $invoice);
 }
 
+function maxone_room_booking_email_bill_url(array $booking, ?string $accessToken): string
+{
+    $invoice = (string) ($booking['invoice_number'] ?? '');
+    $relativeUrl = ($booking['guest_account_id'] ?? null) !== null
+        ? maxone_room_booking_bill_login_url($invoice)
+        : maxone_room_booking_bill_url($invoice, $accessToken);
+
+    return maxone_room_booking_absolute_url($relativeUrl);
+}
+
 function maxone_room_booking_email_escape(string $value): string
 {
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -356,9 +366,7 @@ function maxone_room_booking_send_reservation_email(
         $statusUrl = maxone_room_booking_absolute_url(
             maxone_room_booking_status_url($invoice, $accessToken)
         );
-        $billUrl = $isConfirmed
-            ? maxone_room_booking_absolute_url(maxone_room_booking_bill_url($invoice, $accessToken))
-            : null;
+        $billUrl = $isConfirmed ? maxone_room_booking_email_bill_url($booking, $accessToken) : null;
         $actionUrl = $billUrl ?? (($paymentUrl !== null && $paymentUrl !== '') ? $paymentUrl : $statusUrl);
         $actionLabel = $isConfirmed
             ? 'Buka voucher reservasi'
@@ -465,9 +473,7 @@ function maxone_room_booking_send_confirmation_email(PDO $pdo, string $invoice):
         $statusUrl = maxone_room_booking_absolute_url(
             maxone_room_booking_status_url($invoice, $accessToken)
         );
-        $billUrl = $isConfirmed
-            ? maxone_room_booking_absolute_url(maxone_room_booking_bill_url($invoice, $accessToken))
-            : null;
+        $billUrl = $isConfirmed ? maxone_room_booking_email_bill_url($booking, $accessToken) : null;
         $attachmentFilename = 'Voucher-Reservasi-' . $invoice . '.pdf';
         $attachments = $isConfirmed
             ? [[
@@ -576,9 +582,7 @@ function maxone_room_booking_send_reschedule_email(
     $accessToken = $booking['guest_account_id'] === null
         ? maxone_room_booking_access_token($invoice, $pdo)
         : null;
-    $billUrl = maxone_room_booking_absolute_url(
-        maxone_room_booking_bill_url($invoice, $accessToken)
-    );
+    $billUrl = maxone_room_booking_email_bill_url($booking, $accessToken);
     $inlineImages = maxone_room_booking_email_inline_images();
     $previousCheckinDisplay = (new DateTimeImmutable($previousCheckin))->format('d/m/Y');
     $previousCheckoutDisplay = (new DateTimeImmutable($previousCheckout))->format('d/m/Y');

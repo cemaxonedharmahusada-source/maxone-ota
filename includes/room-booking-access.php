@@ -36,6 +36,25 @@ function maxone_room_booking_bill_url(string $invoice, ?string $token): string
     return $token === null ? $url : $url . '&access=' . rawurlencode($token);
 }
 
+function maxone_room_booking_bill_login_url(string $invoice): string
+{
+    if (preg_match('/^ROOM[0-9]{6}[0-9A-F]{12}$/D', $invoice) !== 1) {
+        throw new InvalidArgumentException('Room booking invoice number is invalid.');
+    }
+
+    return 'guest-login.php?return=' . rawurlencode(maxone_room_booking_bill_url($invoice, null));
+}
+
+function maxone_room_booking_login_return_path($returnPath): string
+{
+    if (!is_string($returnPath)
+        || preg_match('~^room-booking-bill\.php\?invoice=ROOM[0-9]{6}[0-9A-F]{12}$~D', $returnPath) !== 1) {
+        return 'index.php';
+    }
+
+    return $returnPath;
+}
+
 function maxone_public_site_base_url(string $baseUrl): string
 {
     $baseUrl = rtrim(trim($baseUrl), '/');
