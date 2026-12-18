@@ -1637,7 +1637,7 @@ video.banner-current-preview {
 
 .room-reservations-filter {
   display: grid;
-  grid-template-columns: minmax(220px, 1.5fr) minmax(175px, 1fr) minmax(175px, 1fr) auto;
+  grid-template-columns: minmax(220px, 1.5fr) repeat(3, minmax(150px, 1fr)) auto;
   align-items: center;
   gap: 0.65rem;
   margin: 0;

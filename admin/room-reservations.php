@@ -199,6 +199,13 @@ if ($selectedPaymentStatus !== '' && !array_key_exists($selectedPaymentStatus, $
 }
 $rawSearchTerm = $_GET['q'] ?? '';
 $searchTerm = is_string($rawSearchTerm) ? mb_substr(trim($rawSearchTerm), 0, 100) : '';
+$rawHistoryPeriod = $_GET['period'] ?? '90_days';
+$selectedHistoryPeriod = is_string($rawHistoryPeriod) && in_array($rawHistoryPeriod, ['90_days', 'all'], true)
+    ? $rawHistoryPeriod
+    : '90_days';
+if ($searchTerm !== '') {
+    $selectedHistoryPeriod = 'all';
+}
 $pageSize = 50;
 $requestedPage = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT);
 $currentPage = $requestedPage !== false && $requestedPage !== null && $requestedPage > 0
@@ -207,6 +214,9 @@ $currentPage = $requestedPage !== false && $requestedPage !== null && $requested
 
 $conditions = [];
 $params = [];
+if ($selectedHistoryPeriod === '90_days') {
+    $conditions[] = 'b.created_at >= DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 90 DAY)';
+}
 if ($selectedBookingStatus !== '') {
     $conditions[] = 'b.booking_status=?';
     $params[] = $selectedBookingStatus;
@@ -318,6 +328,13 @@ include __DIR__ . '/layout-header.php';
           <input class="form-control" type="search" id="reservationSearch" name="q" value="<?=h($searchTerm)?>" maxlength="100" placeholder="Cari invoice, nama, email, atau telepon..." autocomplete="off">
         </div>
         <div>
+          <label class="sr-only" for="reservationPeriod">Rentang riwayat</label>
+          <select class="form-control" id="reservationPeriod" name="period">
+            <option value="90_days" <?=$selectedHistoryPeriod==='90_days'?'selected':''?>>90 hari terakhir</option>
+            <option value="all" <?=$selectedHistoryPeriod==='all'?'selected':''?>>Semua riwayat</option>
+          </select>
+        </div>
+        <div>
           <label class="sr-only" for="bookingStatus">Status reservasi</label>
           <select class="form-control" id="bookingStatus" name="booking_status">
             <option value="">Semua status reservasi</option>
@@ -342,12 +359,12 @@ include __DIR__ . '/layout-header.php';
       <?php if ($reservations === []): ?>
         <div class="room-reservations-empty" role="status">
           <span><i class="fas fa-inbox" aria-hidden="true"></i></span>
-          <strong><?=($searchTerm !== '' || $selectedBookingStatus !== '' || $selectedPaymentStatus !== '')
+          <strong><?=($searchTerm !== '' || $selectedBookingStatus !== '' || $selectedPaymentStatus !== '' || $selectedHistoryPeriod === 'all')
             ? 'Tidak ada reservasi yang cocok'
-            : 'Belum ada reservasi kamar'?></strong>
-          <p><?=($searchTerm !== '' || $selectedBookingStatus !== '' || $selectedPaymentStatus !== '')
+            : 'Belum ada reservasi dalam 90 hari terakhir'?></strong>
+          <p><?=($searchTerm !== '' || $selectedBookingStatus !== '' || $selectedPaymentStatus !== '' || $selectedHistoryPeriod === 'all')
             ? 'Coba ubah kata pencarian atau filter status.'
-            : 'Reservasi kamar yang masuk akan tampil di sini.'?></p>
+            : 'Pilih Semua riwayat untuk melihat reservasi yang lebih lama.'?></p>
         </div>
       <?php else: ?>
         <?php
@@ -355,6 +372,7 @@ include __DIR__ . '/layout-header.php';
         $lastResult = min($offset + count($reservations), $matchingCount);
         $pageQuery = [
             'q' => $searchTerm,
+            'period' => $selectedHistoryPeriod,
             'booking_status' => $selectedBookingStatus,
             'payment_status' => $selectedPaymentStatus,
         ];
