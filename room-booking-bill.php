@@ -45,7 +45,7 @@ if (!is_array($booking)
 }
 $accessToken = $booking['guest_account_id'] === null ? (string)$_GET['access'] : null;
 $hotelStatement = $pdo->query(
-    'SELECT hotel_name, city, address, phone, landline, email, logo FROM settings WHERE id = 1'
+    'SELECT hotel_name, city, address, phone, landline, email FROM settings WHERE id = 1'
 );
 $hotelIdentity = $hotelStatement->fetch();
 if (!is_array($hotelIdentity)) {
@@ -87,9 +87,7 @@ include __DIR__ . '/includes/guest-page-header.php';
   <div class="room-document-heading">
     <div class="room-document-heading-copy">
       <div class="room-document-brand">
-        <?php if (trim((string)$hotelIdentity['logo']) !== ''): ?>
-          <img class="room-document-logo" src="<?=h($hotelIdentity['logo'])?>" alt="<?=h($hotelIdentity['hotel_name'])?>">
-        <?php endif; ?>
+        <img class="room-document-logo" src="assets/images/maxone-invoice-email-logo.png" alt="<?=h($hotelIdentity['hotel_name'])?>">
         <div>
           <p class="room-document-hotel-name"><?=h($hotelIdentity['hotel_name'])?></p>
           <?php if (trim((string)$hotelIdentity['address']) !== ''): ?><p class="room-document-hotel-contact"><?=nl2br(h($hotelIdentity['address']))?></p><?php endif; ?>
@@ -161,15 +159,6 @@ include __DIR__ . '/includes/guest-page-header.php';
         <?php endif; ?>
         <?php if ($booking['special_requests']): ?><div><dt>Permintaan khusus</dt><dd><?=nl2br(h($booking['special_requests']))?></dd></div><?php endif; ?>
       </dl>
-    </section>
-    <section class="room-document-checkin" aria-labelledby="roomCheckinQrTitle">
-      <div class="room-document-checkin-code" id="roomBookingCheckinQr" data-qr-value="MAXONE-ROOM:<?=h($booking['invoice_number'])?>" role="img" aria-label="Kode QR reservasi"></div>
-      <div class="room-document-checkin-copy">
-        <p class="room-document-checkin-kicker">CHECK-IN</p>
-        <h2 id="roomCheckinQrTitle">Scan QR Code untuk check-in</h2>
-        <p>Tunjukkan kode ini kepada petugas hotel saat kedatangan Anda.</p>
-        <strong>Terima kasih telah memesan di <?=h($hotelIdentity['hotel_name'])?>.</strong>
-      </div>
     </section>
     <section class="room-document-section" aria-labelledby="roomPaymentDetailsTitle">
       <h2 class="room-document-section-title" id="roomPaymentDetailsTitle">Rincian pembayaran</h2>
@@ -260,23 +249,4 @@ include __DIR__ . '/includes/guest-page-header.php';
     <?php if ($guest !== null): ?><a href="guest-profile.php#guest-bookings">Kembali ke Profil Anda &gt; Booking</a><?php else: ?><a href="index.php#booking">Kembali ke website</a><?php endif; ?>
   </div>
 </section>
-<?php if ($isPaid): ?>
-<script src="assets/js/qrcode.min.js?v=<?=filemtime(__DIR__ . '/assets/js/qrcode.min.js')?>"></script>
-<script>
-(() => {
-  const qrTarget = document.getElementById('roomBookingCheckinQr');
-  if (!qrTarget) {
-    throw new Error('Check-in QR target is missing from the booking voucher.');
-  }
-  new QRCode(qrTarget, {
-    text: qrTarget.dataset.qrValue,
-    width: 104,
-    height: 104,
-    colorDark: '#10243d',
-    colorLight: '#ffffff',
-    correctLevel: QRCode.CorrectLevel.M
-  });
-})();
-</script>
-<?php endif; ?>
 <?php include __DIR__ . '/includes/guest-page-footer.php'; ?>
