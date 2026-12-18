@@ -74,7 +74,7 @@ try {
 
     $roomTypeQuery = $pdo->prepare(
         'SELECT id FROM promos
-         WHERE is_available = 1 AND price_per_night > 0
+         WHERE is_available = 1
          ORDER BY sort_order, id'
     );
     $roomTypeQuery->execute();

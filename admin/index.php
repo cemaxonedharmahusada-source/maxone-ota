@@ -25,12 +25,16 @@ foreach ($sections as $table => &$section) {
     }
 }
 unset($section);
+$activeRoomTypeCount = (int)$pdo->query(
+    'SELECT COUNT(*) FROM promos WHERE is_available=1'
+)->fetchColumn();
 ?>
 <?php
 $adminPageTitle = 'Menu utama';
 include __DIR__ . '/layout-header.php';
 $adminModules = [
     ['label' => 'Tipe Kamar', 'icon' => 'fa-bed', 'url' => 'manage.php?type=promos', 'permission_code' => 'room_types.manage', 'summary' => number_format($sections['promos']['count']) . ' tipe kamar'],
+    ['label' => 'Allotment & Harga', 'icon' => 'fa-calendar-alt', 'icon_family' => 'far', 'url' => 'room-allotment.php', 'permission_code' => 'room_inventory.manage', 'summary' => number_format($activeRoomTypeCount) . ' tipe kamar aktif'],
     ['label' => 'Galeri', 'icon' => 'fa-images', 'url' => 'manage.php?type=gallery', 'permission_code' => 'gallery.manage', 'summary' => $sections['gallery']['image_count'] . ' gambar dari ' . $sections['gallery']['count'] . ' album'],
     ['label' => 'Menu Restoran', 'icon' => 'fa-utensils', 'url' => 'manage.php?type=restaurant_menu_items', 'permission_code' => 'restaurant_menu.manage', 'summary' => $sections['restaurant_menu_items']['available_count'] . ' menu tersedia'],
     ['label' => 'Pesanan Restoran', 'icon' => 'fa-receipt', 'url' => 'restaurant-orders.php', 'permission_code' => 'restaurant_orders.manage'],
@@ -46,14 +50,14 @@ $adminModules[] = [
     'summary' => 'Kelola modul',
 ];
 if ($canReviewRoomBookings) {
-    array_splice($adminModules, 1, 0, [[
+    array_splice($adminModules, 2, 0, [[
         'label' => 'Tinjauan Booking Kamar',
         'icon' => 'fa-clipboard-check',
         'url' => 'room-manual-review.php',
         'permission_code' => 'room_booking.manual_review',
     ]]);
 }
-array_splice($adminModules, $canReviewRoomBookings ? 2 : 1, 0, [[
+array_splice($adminModules, $canReviewRoomBookings ? 3 : 2, 0, [[
     'label' => 'Reservasi Masuk',
     'icon' => 'fa-calendar-check',
     'url' => 'room-reservations.php',

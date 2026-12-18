@@ -93,6 +93,10 @@ if (in_array('sqlite', PDO::getAvailableDrivers(), true)) {
         CREATE TABLE room_images (
             id INTEGER PRIMARY KEY, room_type_id INTEGER, image TEXT, sort_order INTEGER
         );
+        CREATE TABLE room_inventory_overrides (
+            room_type_id INTEGER, stay_date TEXT, units_total INTEGER, price INTEGER, stop_sell INTEGER,
+            UNIQUE(room_type_id, stay_date)
+        );
         CREATE TABLE settings (
             id INTEGER PRIMARY KEY, transport_rate INTEGER,
             transport_hiace_rate INTEGER, extra_bed_rate INTEGER,
@@ -112,7 +116,12 @@ if (in_array('sqlite', PDO::getAvailableDrivers(), true)) {
         INSERT INTO room_bookings VALUES (
             42, 1, "2027-04-10", "2027-04-12", 1,
             "confirmed", "paid", "2027-04-02 00:00:00", NULL
-        );'
+        );
+        INSERT INTO room_inventory_overrides
+            (room_type_id, stay_date, units_total, price, stop_sell)
+        VALUES
+            (1, "2027-04-10", 3, 150000, 0),
+            (1, "2027-04-12", NULL, NULL, 1);'
     );
     $greetingOptions = [
         'cake' => ['name' => 'Cake', 'description' => 'Celebration cake', 'price' => 30000, 'active' => true, 'sort_order' => 30],
@@ -181,8 +190,20 @@ if (in_array('sqlite', PDO::getAvailableDrivers(), true)) {
             && $greetingsQuote['special_greetings'][0]['amount'] === 10000
             && $greetingsQuote['special_greetings'][0]['note'] === 'Tulis ucapan ulang tahun di kaca'
             && $greetingsQuote['special_greetings_options'][0]['id'] === 'sg_anniversary'
-            && $greetingsQuote['total_amount'] === 490000,
+            && $greetingsQuote['room_amount'] === 500000
+            && $greetingsQuote['nightly_rates'] === ['2027-04-10' => 150000, '2027-04-11' => 100000]
+            && $greetingsQuote['total_amount'] === 590000,
         'Special Greetings notes should be snapshotted without changing per-room pricing.'
+    );
+    $stopSellQuote = maxone_room_booking_quote(
+        $pdo,
+        1,
+        new DateTimeImmutable('2027-04-12', $timezone),
+        new DateTimeImmutable('2027-04-13', $timezone)
+    );
+    room_reschedule_assert(
+        $stopSellQuote['available_rooms'] === 0,
+        'A daily Stop Sell override should close the room type for that date.'
     );
     $legacyGreetingSnapshot = maxone_room_booking_decode_special_greetings_snapshot(
         '[{"id":"cake","name":"Cake","description":"Cake in room","price":30000,"quantity":1,"amount":30000}]'

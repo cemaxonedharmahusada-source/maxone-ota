@@ -59,6 +59,24 @@ CREATE TABLE integration_settings(id TINYINT UNSIGNED NOT NULL PRIMARY KEY, paym
 INSERT INTO integration_settings(id) VALUES(1);
 INSERT INTO settings(id,hotel_name,logo,restaurant_logo,hero_image,tagline,tagline_en,tagline_zh,city,phone,landline,address,maps_query,email,visitor_athlete,visitor_business,visitor_government,visitor_health,breakfast_rate,transport_rate,transport_hiace_rate,extra_bed_rate) VALUES(1,'MAXONE Hotel Dharmahusada',NULL,NULL,NULL,'Menginap Lebih. Merasakan Lebih.','Stay More. Feel More.','住得更多，感受更多。','Surabaya, Indonesia','+62 811-3309-958','031 5957230','Jl. Dharmahusada No.189, Mojo, Kec. Gubeng, Surabaya, Jawa Timur 60285','MAXONE Hotel Dharmahusada, Jl. Dharmahusada No.189, Mojo, Gubeng, Surabaya, Jawa Timur 60285, Indonesia','reservation.maxonedharmahusada@gmail.com',250000,400000,200000,150000,80000,200000,500000,0);
 CREATE TABLE promos(id INT AUTO_INCREMENT PRIMARY KEY, tag VARCHAR(100), tag_en VARCHAR(100), tag_zh VARCHAR(100), title VARCHAR(180), title_en VARCHAR(180), title_zh VARCHAR(180), description TEXT, description_en TEXT, description_zh TEXT, amenities_json TEXT NULL, image VARCHAR(255), price_per_night BIGINT UNSIGNED NOT NULL DEFAULT 0, breakfast_rate BIGINT UNSIGNED NOT NULL DEFAULT 80000, breakfast_guests SMALLINT UNSIGNED NOT NULL DEFAULT 2, max_adults SMALLINT UNSIGNED NOT NULL DEFAULT 6, inventory_count SMALLINT UNSIGNED NOT NULL DEFAULT 0, is_available TINYINT(1) NOT NULL DEFAULT 1, dedge_room_code VARCHAR(64) NULL, dedge_rate_plan_code VARCHAR(64) NULL, sort_order INT DEFAULT 0);
+CREATE TABLE room_inventory_overrides (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  room_type_id INT NOT NULL,
+  stay_date DATE NOT NULL,
+  units_total SMALLINT UNSIGNED NULL,
+  price BIGINT UNSIGNED NULL,
+  stop_sell TINYINT(1) NOT NULL DEFAULT 0,
+  source VARCHAR(16) NOT NULL DEFAULT 'admin',
+  updated_by_admin_id INT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_room_inventory_overrides_room_date (room_type_id, stay_date),
+  KEY idx_room_inventory_overrides_date (stay_date),
+  CONSTRAINT fk_room_inventory_overrides_room_type
+    FOREIGN KEY (room_type_id) REFERENCES promos(id) ON DELETE CASCADE,
+  CONSTRAINT fk_room_inventory_overrides_admin
+    FOREIGN KEY (updated_by_admin_id) REFERENCES admins(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE TABLE room_images (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   room_type_id INT NOT NULL,
@@ -102,6 +120,7 @@ CREATE TABLE room_bookings (
   transport_pickup_time TIME NULL,
   transport_maps_pin VARCHAR(1000) NULL,
   special_greetings_json LONGTEXT NULL,
+  nightly_rates_json LONGTEXT NULL,
   promo_code_snapshot VARCHAR(32) NULL,
   promo_discount_amount BIGINT UNSIGNED NOT NULL DEFAULT 0,
   amount BIGINT UNSIGNED NOT NULL,

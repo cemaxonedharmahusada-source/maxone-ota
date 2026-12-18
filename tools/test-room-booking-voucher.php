@@ -32,6 +32,21 @@ try {
     $invalidDatesRejected = true;
 }
 room_booking_voucher_assert($invalidDatesRejected, 'Invalid booking dates should not produce a nightly room breakdown.');
+$dailyRates = ['2027-04-10' => 125000, '2027-04-11' => 175000];
+$dailyBreakdown = maxone_room_booking_nightly_breakdown(
+    '2027-04-10',
+    '2027-04-12',
+    2,
+    150000,
+    $dailyRates
+);
+room_booking_voucher_assert(
+    $dailyBreakdown[0]['price_per_room'] === 125000
+        && $dailyBreakdown[1]['price_per_room'] === 175000
+        && array_sum(array_column($dailyBreakdown, 'subtotal')) === 600000
+        && maxone_room_booking_decode_nightly_rates(json_encode($dailyRates, JSON_THROW_ON_ERROR)) === $dailyRates,
+    'Daily rate snapshots should preserve the exact per-night voucher breakdown.'
+);
 
 $pdo = new PDO('sqlite::memory:', null, null, [
     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
@@ -54,7 +69,8 @@ $pdo->exec(
         breakfast_rate INTEGER, breakfast_guest_count INTEGER, special_requests TEXT, payment_url TEXT,
         transport_addon INTEGER, transport_vehicle TEXT, transport_rate INTEGER, transport_capacity INTEGER,
         transport_pickup_name TEXT, transport_pickup_whatsapp TEXT, transport_pickup_address TEXT,
-        transport_pickup_time TEXT, transport_maps_pin TEXT, special_greetings_json TEXT, promo_code_snapshot TEXT,
+        transport_pickup_time TEXT, transport_maps_pin TEXT, special_greetings_json TEXT, nightly_rates_json TEXT,
+        promo_code_snapshot TEXT,
         promo_discount_amount INTEGER, amount INTEGER, price_per_night INTEGER, currency TEXT, created_at TEXT,
         payment_status TEXT, booking_status TEXT, payment_provider TEXT, payment_expires_at TEXT,
         provider_txn_id TEXT, paid_at TEXT

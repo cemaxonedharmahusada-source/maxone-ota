@@ -19,7 +19,7 @@ function maxone_room_booking_document_details(PDO $pdo, string $invoice): ?array
                 b.transport_capacity, b.transport_pickup_name, b.transport_pickup_whatsapp,
                 b.transport_pickup_address, b.transport_pickup_time, b.transport_maps_pin,
                 b.special_greetings_json,
-                b.promo_code_snapshot, b.promo_discount_amount, b.amount, b.price_per_night,
+                b.promo_code_snapshot, b.promo_discount_amount, b.amount, b.price_per_night, b.nightly_rates_json,
                 b.currency, b.created_at,
                 b.payment_status, b.booking_status, b.payment_provider, b.payment_expires_at,
                 b.provider_txn_id, b.paid_at, s.hotel_name, s.city, s.address, s.phone, s.landline,
@@ -135,13 +135,16 @@ function maxone_room_booking_pdf_render(PDO $pdo, string $invoice, bool $require
 
     $roomCount = max(1, (int)$booking['room_count']);
     $breakfastGuestCount = max(0, (int)$booking['breakfast_guest_count']);
-    $roomAmount = (int)$booking['price_per_night'] * $nights * $roomCount;
     $nightlyBreakdown = maxone_room_booking_nightly_breakdown(
         (string)$booking['checkin'],
         (string)$booking['checkout'],
         $roomCount,
-        (int)$booking['price_per_night']
+        (int)$booking['price_per_night'],
+        maxone_room_booking_decode_nightly_rates(
+            is_string($booking['nightly_rates_json'] ?? null) ? $booking['nightly_rates_json'] : null
+        )
     );
+    $roomAmount = array_sum(array_column($nightlyBreakdown, 'subtotal'));
     $breakfastAmount = (int)$booking['include_breakfast'] * (int)$booking['breakfast_rate'] * $nights * $breakfastGuestCount;
     $extraBedAmount = (int)$booking['extra_bed'] * (int)$booking['extra_bed_rate'] * $nights * $roomCount;
     $transportAmount = (int)$booking['transport_addon'] * (int)$booking['transport_rate'];
@@ -192,7 +195,7 @@ function maxone_room_booking_pdf_render(PDO $pdo, string $invoice, bool $require
     $paymentRows = [];
     $paymentRows[] = [
         'Kamar · ' . (string)$booking['room_name'],
-        $money((int)$booking['price_per_night']) . ' × ' . $nights . ' malam × ' . $roomCount . ' kamar',
+        $nights . ' malam × ' . $roomCount . ' kamar · tarif per malam sesuai rincian di atas',
         $roomAmount,
     ];
     if ($breakfastAmount > 0) {

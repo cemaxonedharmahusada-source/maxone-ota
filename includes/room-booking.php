@@ -534,11 +534,34 @@ function maxone_room_booking_reschedule_dates(
     return ['checkin' => $checkin, 'checkout' => $checkout];
 }
 
+function maxone_room_booking_decode_nightly_rates(?string $nightlyRatesJson): array
+{
+    if ($nightlyRatesJson === null || $nightlyRatesJson === '') {
+        return [];
+    }
+
+    $nightlyRates = json_decode($nightlyRatesJson, true, 512, JSON_THROW_ON_ERROR);
+    if (!is_array($nightlyRates)) {
+        throw new UnexpectedValueException('Snapshot harga harian reservasi tidak valid.');
+    }
+    foreach ($nightlyRates as $stayDate => $price) {
+        if (!is_string($stayDate)
+            || preg_match('/^\d{4}-\d{2}-\d{2}$/D', $stayDate) !== 1
+            || !is_int($price)
+            || $price < 0) {
+            throw new UnexpectedValueException('Snapshot harga harian reservasi tidak valid.');
+        }
+    }
+
+    return $nightlyRates;
+}
+
 function maxone_room_booking_nightly_breakdown(
     string $checkinValue,
     string $checkoutValue,
     int $roomCount,
-    int $pricePerNight
+    int $pricePerNight,
+    array $nightlyRates = []
 ): array {
     $timezone = new DateTimeZone('Asia/Jakarta');
     $checkin = DateTimeImmutable::createFromFormat('!Y-m-d', $checkinValue, $timezone);
@@ -554,16 +577,19 @@ function maxone_room_booking_nightly_breakdown(
 
     $rows = [];
     $nights = (int)$checkout->diff($checkin)->days;
-    if ($pricePerNight > intdiv(999999999999, $roomCount * $nights)) {
-        throw new InvalidArgumentException('Total rincian harga kamar melebihi batas pembayaran.');
-    }
     for ($index = 0; $index < $nights; $index++) {
         $night = $checkin->modify('+' . $index . ' days');
+        $stayDate = $night->format('Y-m-d');
+        $nightPrice = $nightlyRates[$stayDate] ?? $pricePerNight;
+        if (!is_int($nightPrice) || $nightPrice < 0
+            || $nightPrice > intdiv(999999999999, $roomCount)) {
+            throw new InvalidArgumentException('Total rincian harga kamar melebihi batas pembayaran.');
+        }
         $rows[] = [
             'date' => $night->format('d/m/Y'),
             'room_count' => $roomCount,
-            'price_per_room' => $pricePerNight,
-            'subtotal' => $pricePerNight * $roomCount,
+            'price_per_room' => $nightPrice,
+            'subtotal' => $nightPrice * $roomCount,
         ];
     }
 
@@ -897,15 +923,56 @@ function maxone_room_booking_quote(
         static fn($image):bool=>is_string($image)&&$image!==''
     ));
 
-    $pricePerNight = (int)$room['price_per_night'];
+    $defaultPricePerNight = (int)$room['price_per_night'];
     $nights = (int)$checkout->diff($checkin)->days;
     if ($nights < 1 || $nights > 365) {
         throw new DomainException('Total harga kamar melebihi batas pembayaran.');
     }
     $priceMultiplier = $nights * $roomCount;
-    if ($pricePerNight < 1 || $priceMultiplier < 1 || $pricePerNight > intdiv(999999999999, $priceMultiplier)) {
+    $overrideSql = 'SELECT stay_date, units_total, price, stop_sell
+                    FROM room_inventory_overrides
+                    WHERE room_type_id=? AND stay_date>=? AND stay_date<?'
+        . ($lockRoom && $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql' ? ' FOR UPDATE' : '');
+    $overrideQuery = $pdo->prepare($overrideSql);
+    $overrideQuery->execute([
+        $roomTypeId,
+        $checkin->format('Y-m-d'),
+        $checkout->format('Y-m-d'),
+    ]);
+    $inventoryOverrides = [];
+    foreach ($overrideQuery->fetchAll(PDO::FETCH_ASSOC) as $override) {
+        $inventoryOverrides[(string)$override['stay_date']] = $override;
+    }
+
+    $nightlyRates = [];
+    $effectiveUnitsByDate = [];
+    $stopSellByDate = [];
+    $roomAmount = 0;
+    for ($night = $checkin; $night < $checkout; $night = $night->modify('+1 day')) {
+        $date = $night->format('Y-m-d');
+        $override = $inventoryOverrides[$date] ?? null;
+        $nightlyPrice = is_array($override) && $override['price'] !== null
+            ? (int)$override['price']
+            : $defaultPricePerNight;
+        $effectiveUnitsByDate[$date] = is_array($override) && $override['units_total'] !== null
+            ? (int)$override['units_total']
+            : (int)$room['inventory_count'];
+        $stopSellByDate[$date] = is_array($override) && (int)$override['stop_sell'] === 1;
+        if ($nightlyPrice < 1 || $priceMultiplier < 1
+            || $nightlyPrice > intdiv(999999999999, $roomCount)) {
+            throw new DomainException('Harga kamar belum diatur.');
+        }
+        $nightlyAmount = $nightlyPrice * $roomCount;
+        if ($roomAmount > 999999999999 - $nightlyAmount) {
+            throw new DomainException('Total harga kamar melebihi batas pembayaran.');
+        }
+        $roomAmount += $nightlyAmount;
+        $nightlyRates[$date] = $nightlyPrice;
+    }
+    if ($roomAmount < 1) {
         throw new DomainException('Harga kamar belum diatur.');
     }
+    $pricePerNight = intdiv($roomAmount, $priceMultiplier);
     if (!in_array($transportVehicle, ['avanza', 'hiace'], true)) {
         throw new InvalidArgumentException('Pilihan kendaraan penjemputan tidak valid.');
     }
@@ -931,7 +998,6 @@ function maxone_room_booking_quote(
     ];
     $transportRate = $transportRates[$transportVehicle];
     $extraBedRate = is_array($settings) ? (int)$settings['extra_bed_rate'] : 0;
-    $roomAmount = $pricePerNight * $priceMultiplier;
     $breakfastMultiplier = $nights * $breakfastGuestCount;
     if ($includeBreakfast && $breakfastRate > intdiv(999999999999, $breakfastMultiplier)) {
         throw new DomainException('Total harga sarapan melebihi batas pembayaran.');
@@ -1004,7 +1070,7 @@ function maxone_room_booking_quote(
            )"
         . ($lockOccupiedBookings ? ' FOR UPDATE' : '');
     $occupiedQuery = $pdo->prepare($occupiedSql);
-    $availableRooms = (int)$room['inventory_count'];
+    $availableRooms = $effectiveUnitsByDate[$checkin->format('Y-m-d')];
     for ($night = $checkin; $night < $checkout; $night = $night->modify('+1 day')) {
         $date = $night->format('Y-m-d');
         $occupiedParams = [$roomTypeId, $date, $date];
@@ -1016,7 +1082,11 @@ function maxone_room_booking_quote(
         while ($occupiedBooking = $occupiedQuery->fetch(PDO::FETCH_ASSOC)) {
             $occupiedRooms += (int)$occupiedBooking['room_count'];
         }
-        $availableRooms = min($availableRooms, max(0, (int)$room['inventory_count'] - $occupiedRooms));
+        $nightAvailability = max(0, $effectiveUnitsByDate[$date] - $occupiedRooms);
+        if ($stopSellByDate[$date]) {
+            $nightAvailability = 0;
+        }
+        $availableRooms = min($availableRooms, $nightAvailability);
     }
 
     return [
@@ -1040,6 +1110,7 @@ function maxone_room_booking_quote(
         'adult_capacity' => $adultCapacity,
         'adult_capacity_ok' => $adultCapacityOk,
         'price_per_night' => $pricePerNight,
+        'nightly_rates' => $nightlyRates,
         'room_amount' => $roomAmount,
         'include_breakfast' => $includeBreakfast,
         'breakfast_rate' => $breakfastRate,

@@ -209,13 +209,12 @@ function maxone_doku_room_checkout_line_items(array $quote, int $roomCount, int 
     $discountedRoomAmount = $roomAmount - $promoDiscount;
     $lineItems = [];
     if ($discountedRoomAmount > 0) {
-        $hasDiscount = $promoDiscount > 0;
         $roomItemName = (string)$quote['room_name'] . ' ' . $nights . ' malam ' . $roomCount . ' kamar';
         $lineItems[] = [
             'id' => (string)$quote['room_id'],
             'name' => maxone_doku_checkout_item_name($roomItemName),
-            'price' => $hasDiscount ? $discountedRoomAmount : $pricePerNight * $nights,
-            'quantity' => $hasDiscount ? 1 : $roomCount,
+            'price' => $discountedRoomAmount,
+            'quantity' => 1,
         ];
     }
     if (!empty($quote['include_breakfast']) && (int)($quote['breakfast_amount'] ?? 0) > 0) {

@@ -396,6 +396,10 @@ try {
         $quote['special_greetings'],
         JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
     );
+    $nightlyRatesJson = json_encode(
+        $quote['nightly_rates'],
+        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
+    );
     $insert = $pdo->prepare(
         "INSERT INTO room_bookings
             (invoice_number, guest_account_id, guest_name_snapshot, guest_email_snapshot, guest_phone_snapshot,
@@ -406,13 +410,15 @@ try {
              special_greetings_json,
              promo_code_snapshot,
              promo_discount_amount, amount, price_per_night, payment_provider,
-             checkout_idempotency_key, checkout_payload_hash, payment_status, booking_status, payment_expires_at)
+             checkout_idempotency_key, checkout_payload_hash, payment_status, booking_status, payment_expires_at,
+             nightly_rates_json)
          VALUES (
              ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
              ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
              ?,
              'pending', 'pending',
-             DATE_ADD(UTC_TIMESTAMP(), INTERVAL 15 MINUTE))"
+             DATE_ADD(UTC_TIMESTAMP(), INTERVAL 15 MINUTE),
+             ?)"
     );
     $insert->execute([
         $invoice,
@@ -455,6 +461,7 @@ try {
         $paymentProvider,
         $idempotencyKey,
         $checkoutPayloadHash,
+        $nightlyRatesJson,
     ]);
     $bookingId = (int)$pdo->lastInsertId();
     $expiryQuery = $pdo->prepare(

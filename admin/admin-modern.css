@@ -541,7 +541,7 @@
 
 .admin-module-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1.1rem;
 }
 
@@ -599,6 +599,11 @@
   background: var(--bs-primary-bg-subtle);
   color: var(--bs-primary);
   font-size: 1.4rem;
+}
+
+.admin-module-card[data-permission-code="room_inventory.manage"] .admin-module-icon {
+  background: transparent;
+  color: var(--bs-heading-color);
 }
 
 .admin-module-label {
@@ -2351,6 +2356,10 @@ video.banner-current-preview {
   .admin-module-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+
+  .admin-module-grid > .admin-module-card:last-child:nth-child(3n + 1) {
+    grid-column: 2;
+  }
 }
 
 @media (max-width: 575.98px) {
@@ -2385,6 +2394,12 @@ video.banner-current-preview {
 
   .admin-module-card {
     min-height: 8.5rem;
+  }
+
+  .admin-module-grid > .admin-module-card:last-child:nth-child(2n + 1) {
+    grid-column: 1 / -1;
+    width: calc(50% - 0.375rem);
+    justify-self: center;
   }
 
   .admin-access-permission-grid {
@@ -2702,5 +2717,262 @@ video.banner-current-preview {
 
   .admin-menu-header-actions {
     flex-wrap: wrap;
+  }
+}
+
+.room-allotment-filter-card {
+  padding: 1.1rem 1.25rem;
+}
+
+.room-allotment-filter-form {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.6fr) repeat(2, minmax(110px, 0.6fr)) auto;
+  align-items: end;
+  gap: 0.85rem;
+}
+
+.room-allotment-filter-form .form-group {
+  min-width: 0;
+  margin: 0;
+}
+
+.room-allotment-calendar-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1.5rem 0 0.85rem;
+}
+
+.room-allotment-calendar-heading h2 {
+  margin: 0;
+  color: var(--bs-heading-color);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.room-allotment-calendar-heading p {
+  margin: 0.3rem 0 0;
+  color: var(--bs-secondary-color);
+  font-size: 0.8rem;
+}
+
+.room-allotment-month-navigation {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--bs-secondary-color);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.room-allotment-month-navigation .btn {
+  display: inline-flex;
+  width: 2.25rem;
+  height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.room-allotment-calendar-scroll {
+  overflow-x: auto;
+  padding: 0.15rem 0.1rem 0.75rem;
+}
+
+.room-allotment-calendar {
+  display: grid;
+  min-width: 1050px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.room-allotment-weekday {
+  padding: 0.45rem 0.25rem;
+  color: var(--bs-secondary-color);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.room-allotment-day {
+  min-width: 0;
+  min-height: 15.5rem;
+  padding: 0.65rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.75rem;
+  background: var(--bs-paper-bg, var(--bs-body-bg));
+}
+
+.room-allotment-day-empty {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.room-allotment-day.is-today {
+  border-color: var(--bs-primary);
+}
+
+.room-allotment-day.is-stop-sell {
+  background: var(--bs-danger-bg-subtle, rgba(220, 53, 69, 0.07));
+}
+
+.room-allotment-day-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem;
+  color: var(--bs-heading-color);
+}
+
+.room-allotment-day-heading strong {
+  font-size: 0.9rem;
+}
+
+.room-allotment-day-heading span,
+.room-allotment-day-booked {
+  color: var(--bs-secondary-color);
+  font-size: 0.62rem;
+}
+
+.room-allotment-day-weekday {
+  display: none;
+}
+
+.room-allotment-day.is-stop-sell .room-allotment-day-availability {
+  color: var(--bs-danger-text-emphasis, #b02a37);
+}
+
+.room-allotment-day-availability,
+.room-allotment-day-price {
+  margin: 0.35rem 0 0;
+  color: var(--bs-heading-color);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.room-allotment-day-price {
+  color: var(--bs-primary);
+}
+
+.room-allotment-day-booked {
+  display: block;
+  margin-top: 0.1rem;
+}
+
+.room-allotment-day-form {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+}
+
+.room-allotment-day-form > label:not(.room-allotment-stop-sell) {
+  display: grid;
+  gap: 0.15rem;
+  color: var(--bs-secondary-color);
+  font-size: 0.62rem;
+}
+
+.room-allotment-day-form .form-control {
+  min-height: 1.9rem;
+  padding: 0.25rem 0.4rem;
+  font-size: 0.68rem;
+}
+
+.room-allotment-stop-sell,
+.room-allotment-bulk-option {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  color: var(--bs-secondary-color);
+  font-size: 0.68rem;
+}
+
+.room-allotment-stop-sell input,
+.room-allotment-bulk-option input {
+  flex: 0 0 auto;
+  accent-color: var(--bs-primary);
+}
+
+.room-allotment-day-form .btn {
+  width: 100%;
+}
+
+.room-allotment-bulk-card {
+  margin-top: 0.75rem;
+}
+
+.room-allotment-bulk-form {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: end;
+  gap: 0.85rem;
+}
+
+.room-allotment-bulk-form .form-group {
+  min-width: 0;
+  margin: 0;
+}
+
+.room-allotment-bulk-option {
+  min-height: 2.4rem;
+  align-self: end;
+  padding-bottom: 0.55rem;
+}
+
+@media (max-width: 991.98px) {
+  .room-allotment-filter-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .room-allotment-calendar {
+    min-width: 720px;
+  }
+
+  .room-allotment-bulk-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575.98px) {
+  .room-allotment-filter-form,
+  .room-allotment-bulk-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .room-allotment-filter-card {
+    padding: 0.85rem;
+  }
+
+  .room-allotment-calendar-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .room-allotment-calendar {
+    min-width: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .room-allotment-weekday,
+  .room-allotment-day-empty {
+    display: none;
+  }
+
+  .room-allotment-day {
+    min-height: 0;
+  }
+
+  .room-allotment-day-weekday {
+    display: inline;
+  }
+
+  .room-allotment-month-navigation {
+    align-self: stretch;
+    justify-content: space-between;
   }
 }

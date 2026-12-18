@@ -77,6 +77,7 @@ try {
         'ok' => true,
         'quote' => [
             'price_per_night' => $quote['price_per_night'],
+            'nightly_rates' => $quote['nightly_rates'],
             'room_amount' => $quote['room_amount'],
             'breakfast_rate' => $quote['breakfast_rate'],
             'breakfast_guest_count' => $quote['breakfast_guest_count'],

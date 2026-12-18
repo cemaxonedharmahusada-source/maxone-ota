@@ -163,6 +163,10 @@ if (in_array('sqlite', PDO::getAvailableDrivers(), true)) {
         CREATE TABLE room_images (
             id INTEGER PRIMARY KEY, room_type_id INTEGER, image TEXT, sort_order INTEGER
         );
+        CREATE TABLE room_inventory_overrides (
+            room_type_id INTEGER, stay_date TEXT, units_total INTEGER, price INTEGER, stop_sell INTEGER,
+            UNIQUE(room_type_id, stay_date)
+        );
         CREATE TABLE settings (
             id INTEGER PRIMARY KEY, transport_rate INTEGER,
             transport_hiace_rate INTEGER, extra_bed_rate INTEGER,

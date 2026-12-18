@@ -64,6 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $bookingLock = $pdo->prepare(
                     'SELECT id, room_type_id, invoice_number, room_count, guests, adults, include_breakfast,
                             transport_addon, transport_vehicle, extra_bed, checkin, checkout,
+                            price_per_night, nightly_rates_json,
                             payment_status, booking_status, cancellation_status
                      FROM room_bookings WHERE invoice_number=? FOR UPDATE'
                 );
@@ -111,13 +112,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     throw new DomainException('Kamar tidak tersedia untuk tanggal baru yang dipilih.');
                 }
 
+                $originalNightlyRates = maxone_room_booking_decode_nightly_rates(
+                    is_string($booking['nightly_rates_json'] ?? null) ? $booking['nightly_rates_json'] : null
+                );
+                $originalNightlyBreakdown = maxone_room_booking_nightly_breakdown(
+                    $previousCheckin,
+                    $previousCheckout,
+                    (int)$booking['room_count'],
+                    (int)$booking['price_per_night'],
+                    $originalNightlyRates
+                );
+                $roomAmount = array_sum(array_column($originalNightlyBreakdown, 'subtotal'));
+                $roomAmountPerRoom = intdiv($roomAmount, (int)$booking['room_count']);
+                $newNightCount = (int)$newDates['checkout']->diff($newDates['checkin'])->days;
+                $baseNightlyRate = intdiv($roomAmountPerRoom, $newNightCount);
+                $nightlyRateRemainder = $roomAmountPerRoom % $newNightCount;
+                $rescheduledNightlyRates = [];
+                for ($nightIndex = 0; $nightIndex < $newNightCount; $nightIndex++) {
+                    $stayDate = $newDates['checkin']->modify('+' . $nightIndex . ' days')->format('Y-m-d');
+                    $rescheduledNightlyRates[$stayDate] = $baseNightlyRate
+                        + ($nightIndex < $nightlyRateRemainder ? 1 : 0);
+                }
+                $rescheduledNightlyRatesJson = json_encode(
+                    $rescheduledNightlyRates,
+                    JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
+                );
                 $update = $pdo->prepare(
                     "UPDATE room_bookings
-                     SET checkin=?, checkout=?
+                     SET checkin=?, checkout=?, nightly_rates_json=?
                      WHERE id=? AND payment_status='paid' AND booking_status='confirmed'
                        AND cancellation_status IS NULL"
                 );
-                $update->execute([$newCheckin, $newCheckout, (int)$booking['id']]);
+                $update->execute([$newCheckin, $newCheckout, $rescheduledNightlyRatesJson, (int)$booking['id']]);
                 if ($update->rowCount() !== 1) {
                     throw new RuntimeException('Status reservasi berubah sebelum reschedule disimpan.');
                 }

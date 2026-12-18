@@ -5,6 +5,7 @@ function maxone_admin_permission_catalog(): array
 {
     return [
         'room_types.manage' => 'Tipe Kamar',
+        'room_inventory.manage' => 'Allotment & Harga',
         'gallery.manage' => 'Galeri',
         'restaurant_menu.manage' => 'Menu Restoran',
         'restaurant_orders.manage' => 'Pesanan Restoran',

@@ -21,7 +21,7 @@ $statement = $pdo->prepare(
             b.include_breakfast, b.breakfast_rate, b.breakfast_guest_count,
             b.transport_addon, b.transport_vehicle, b.transport_rate,
             b.transport_capacity, b.transport_pickup_name, b.transport_pickup_whatsapp, b.transport_pickup_address, b.transport_pickup_time, b.transport_maps_pin,
-            b.special_greetings_json,
+            b.special_greetings_json, b.nightly_rates_json,
             b.promo_code_snapshot, b.promo_discount_amount, b.amount,
             b.currency, b.payment_status, b.booking_status, b.payment_provider, b.provider_txn_id,
             b.paid_at, b.created_at, b.price_per_night, p.title AS current_room_name,
@@ -70,11 +70,13 @@ $nightlyBreakdown = maxone_room_booking_nightly_breakdown(
     (string)$booking['checkin'],
     (string)$booking['checkout'],
     max(1, (int)$booking['room_count']),
-    (int)$booking['price_per_night']
+    (int)$booking['price_per_night'],
+    maxone_room_booking_decode_nightly_rates(
+        is_string($booking['nightly_rates_json'] ?? null) ? $booking['nightly_rates_json'] : null
+    )
 );
 $roomName = (string)($booking['room_name_snapshot'] ?: $booking['current_room_name'] ?: 'Kamar');
-$unitPrice = (int)$booking['price_per_night'];
-$roomAmount = $unitPrice * $nights * (int)$booking['room_count'];
+$roomAmount = array_sum(array_column($nightlyBreakdown, 'subtotal'));
 $breakfastGuestCount = max(0, (int)$booking['breakfast_guest_count']);
 $breakfastAmount = (int)$booking['include_breakfast'] * (int)$booking['breakfast_rate'] * $nights * $breakfastGuestCount;
 $extraBedAmount = (int)$booking['extra_bed'] * (int)$booking['extra_bed_rate'] * $nights * (int)$booking['room_count'];
@@ -205,7 +207,7 @@ include __DIR__ . '/includes/guest-page-header.php';
         <tbody>
           <tr>
             <td><?=h($roomName)?></td>
-            <td><?=h($checkinDisplay)?> – <?=h($checkoutDisplay)?> · <?=h($nights)?> malam · <?=h($booking['room_count'])?> kamar · <?=h($booking['guests'])?> tamu<?= $unitPrice > 0 ? '<br>Rp ' . number_format($unitPrice, 0, ',', '.') . ' / kamar / malam × ' . h($nights) . ' malam × ' . h($booking['room_count']) . ' kamar' : '' ?></td>
+            <td><?=h($checkinDisplay)?> – <?=h($checkoutDisplay)?> · <?=h($nights)?> malam · <?=h($booking['room_count'])?> kamar · <?=h($booking['guests'])?> tamu<br>Tarif setiap malam tercantum pada rincian kamar di atas.</td>
             <td class="room-document-number">Rp <?=number_format($roomAmount, 0, ',', '.')?></td>
           </tr>
           <?php if ((int)$booking['include_breakfast'] === 1): ?>

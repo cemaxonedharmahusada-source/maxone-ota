@@ -151,6 +151,19 @@ try {
         'DOKU line item names should contain only plain letters, numbers, and spaces.'
     );
 
+    $varyingNightRateQuote = array_merge($baseQuote, [
+        'nights' => 2,
+        'room_count' => 2,
+        'price_per_night' => 100000,
+        'room_amount' => 400002,
+        'total_amount' => 400002,
+    ]);
+    $items = maxone_doku_room_checkout_line_items($varyingNightRateQuote, 2, 2);
+    doku_test_assert(
+        doku_test_line_total($items) === 400002 && $items[0]['price'] === 400002,
+        'DOKU room items should preserve exact totals when daily rates do not average to an integer.'
+    );
+
     $multiRoomQuote = array_merge($baseQuote, [
         'nights' => 3,
         'price_per_night' => 10000,
