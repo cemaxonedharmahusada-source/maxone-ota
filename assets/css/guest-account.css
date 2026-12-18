@@ -41,7 +41,7 @@
 .guest-phone-country-option:hover,.guest-phone-country-option[aria-checked="true"]{background:rgba(var(--brand-blue-rgb),.1);color:var(--brand-blue-deep)}
 .guest-account-form textarea{min-height:86px;resize:vertical}
 .guest-account-form .button{width:100%;min-height:46px;margin-top:3px}
-.guest-password-reset-login{width:100%;min-height:46px}
+.guest-password-reset-login-notice{margin:0 0 14px;padding:8px 10px;font-size:11px}
 .guest-account-message{margin:0 0 16px;padding:11px 13px;border:1px solid #f1c7c7;border-radius:10px;background:#fff1f1;color:#8e2d2d;font-size:12px;line-height:1.5}
 .guest-account-success{border-color:#b9ddcd;background:#edf8f1;color:#286247}
 .guest-password-reset-submit:disabled{opacity:.5;filter:grayscale(.2);cursor:not-allowed}

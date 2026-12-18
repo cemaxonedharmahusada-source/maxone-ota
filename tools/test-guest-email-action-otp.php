@@ -48,8 +48,8 @@ guest_email_action_otp_assert(
     strpos(guest_auth_translate('password_reset_intro'), 'email akun') !== false
         && strpos(guest_auth_translate('password_reset_code_intro'), 'kode 6 digit') !== false
         && strpos(guest_auth_translate('password_reset_new_password_intro'), 'buat kata sandi baru') !== false
-        && strpos(guest_auth_translate('password_reset_success_heading'), 'Kata sandi berhasil diubah') !== false,
-    'Password reset instructions must match the email, OTP, new-password, and success steps.'
+        && strpos(guest_auth_translate('password_reset_success'), 'Silakan masuk') !== false,
+    'Password reset instructions and success notice must match each flow step.'
 );
 
 $code = guest_auth_create_email_action_otp($pdo, 1, 'password_reset');

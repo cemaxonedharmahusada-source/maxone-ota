@@ -10,6 +10,10 @@ if (guest_auth_current_user($pdo) !== null) {
     exit;
 }
 
+$passwordResetNotice = is_string($_SESSION['password_reset_login_notice'] ?? null)
+    ? $_SESSION['password_reset_login_notice']
+    : '';
+unset($_SESSION['password_reset_login_notice']);
 $error = '';
 $email = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -63,6 +67,7 @@ include __DIR__ . '/includes/guest-page-header.php';
 <section class="guest-account-card" aria-labelledby="guestLoginTitle">
   <h1 id="guestLoginTitle"><?=h(guest_auth_translate('login_heading'))?></h1>
   <p class="guest-account-intro"><?=h(guest_auth_translate('login_intro'))?></p>
+  <?php if ($passwordResetNotice !== ''): ?><p class="guest-account-message guest-account-success guest-password-reset-login-notice" role="status"><?=h($passwordResetNotice)?></p><?php endif; ?>
   <?php if ($error !== ''): ?><p class="guest-account-message" role="alert"><?=h($error)?></p><?php endif; ?>
   <form class="guest-account-form" method="post" action="guest-login.php" autocomplete="off">
     <input type="hidden" name="csrf" value="<?=h(csrf())?>">

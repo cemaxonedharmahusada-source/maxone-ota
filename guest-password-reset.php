@@ -34,11 +34,8 @@ try {
     $resetStorageAvailable = false;
 }
 $error = $resetStorageAvailable ? '' : guest_auth_translate('password_reset_setup_required');
-$passwordResetCompleted = $resetStorageAvailable
-    && ($_SESSION['password_reset_completed'] ?? false) === true;
-$success = $passwordResetCompleted ? guest_auth_translate('password_reset_success') : '';
+$success = '';
 $otpRequested = $resetStorageAvailable
-    && !$passwordResetCompleted
     && ($_SESSION['password_reset_requested'] ?? false) === true;
 $otpVerified = false;
 $passwordResetVerifiedAt = filter_var($_SESSION['password_reset_otp_verified_at'] ?? null, FILTER_VALIDATE_INT);
@@ -76,8 +73,6 @@ if (!$resetStorageAvailable) {
     $action = guest_auth_post_string('action');
 
     if ($action === 'request_otp') {
-        unset($_SESSION['password_reset_completed']);
-        $passwordResetCompleted = false;
         unset($_SESSION['password_reset_otp_verified_at']);
         $otpVerified = false;
         $_SESSION['password_reset_last_request_at'] = time();
@@ -184,12 +179,11 @@ if (!$resetStorageAvailable) {
                     $_SESSION['password_reset_guest_id'],
                     $_SESSION['password_reset_requested'],
                     $_SESSION['password_reset_last_request_at'],
-                    $_SESSION['password_reset_otp_verified_at']
+                    $_SESSION['password_reset_otp_verified_at'],
+                    $_SESSION['password_reset_completed']
                 );
-                $otpRequested = false;
-                $otpVerified = false;
-                $_SESSION['password_reset_completed'] = true;
-                header('Location: guest-password-reset.php');
+                $_SESSION['password_reset_login_notice'] = guest_auth_translate('password_reset_success');
+                header('Location: guest-login.php');
                 exit;
             } else {
                 $error = guest_auth_translate('password_reset_invalid');
@@ -218,20 +212,16 @@ $guestPageTitle = guest_auth_translate('title_password_reset');
 include __DIR__ . '/includes/guest-page-header.php';
 ?>
 <section class="guest-account-card" aria-labelledby="guestPasswordResetTitle">
-  <h1 id="guestPasswordResetTitle"><?=h(guest_auth_translate($passwordResetCompleted ? 'password_reset_success_heading' : 'password_reset_heading'))?></h1>
-  <?php if (!$passwordResetCompleted): ?>
-    <?php
-    $introKey = $otpVerified
-        ? 'password_reset_new_password_intro'
-        : ($otpRequested ? 'password_reset_code_intro' : 'password_reset_intro');
-    ?>
-    <p class="guest-account-intro"><?=h(guest_auth_translate($introKey))?></p>
-  <?php endif; ?>
+  <h1 id="guestPasswordResetTitle"><?=h(guest_auth_translate('password_reset_heading'))?></h1>
+  <?php
+  $introKey = $otpVerified
+      ? 'password_reset_new_password_intro'
+      : ($otpRequested ? 'password_reset_code_intro' : 'password_reset_intro');
+  ?>
+  <p class="guest-account-intro"><?=h(guest_auth_translate($introKey))?></p>
   <?php if ($success !== ''): ?><p class="guest-account-message guest-account-success" role="status"><?=h($success)?></p><?php endif; ?>
   <?php if ($error !== ''): ?><p class="guest-account-message" role="alert" <?php if (!$resetStorageAvailable): ?>id="passwordResetSetupError"<?php endif; ?>><?=h($error)?></p><?php endif; ?>
-  <?php if ($passwordResetCompleted): ?>
-    <a class="button guest-password-reset-login" href="guest-login.php"><?=h(guest_auth_translate('login_link'))?></a>
-  <?php elseif (!$otpRequested): ?>
+  <?php if (!$otpRequested): ?>
     <form class="guest-account-form" method="post" action="guest-password-reset.php">
       <input type="hidden" name="csrf" value="<?=h(csrf())?>">
       <input type="hidden" name="action" value="request_otp">
@@ -278,8 +268,6 @@ include __DIR__ . '/includes/guest-page-header.php';
       <button class="button" type="submit"><?=h(guest_auth_translate('password_reset_submit'))?></button>
     </form>
   <?php endif; ?>
-  <?php if (!$passwordResetCompleted): ?>
-    <p class="guest-account-links"><a href="<?=$signedIn ? 'guest-profile.php' : 'guest-login.php'?>"><?=h($signedIn ? guest_auth_translate('profile_heading') : guest_auth_translate('login_link'))?></a></p>
-  <?php endif; ?>
+  <p class="guest-account-links"><a href="<?=$signedIn ? 'guest-profile.php' : 'guest-login.php'?>"><?=h($signedIn ? guest_auth_translate('profile_heading') : guest_auth_translate('login_link'))?></a></p>
 </section>
 <?php include __DIR__ . '/includes/guest-page-footer.php'; ?>
