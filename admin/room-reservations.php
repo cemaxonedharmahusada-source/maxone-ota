@@ -31,7 +31,7 @@ $paymentStatusLabels = [
 $adminId = (int)$_SESSION['admin_id'];
 $timezone = new DateTimeZone('Asia/Jakarta');
 $todayDate = (new DateTimeImmutable('today', $timezone))->format('Y-m-d');
-$minimumRescheduleDate = (new DateTimeImmutable('tomorrow', $timezone))->format('Y-m-d');
+$minimumRescheduleDate = $todayDate;
 $message = '';
 $messageClass = 'info';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -77,8 +77,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     || $booking['cancellation_status'] !== null) {
                     throw new DomainException('Reschedule hanya tersedia untuk reservasi lunas dan terkonfirmasi.');
                 }
-                if ((string)$booking['checkin'] <= $todayDate) {
-                    throw new DomainException('Reschedule hanya dapat dilakukan sebelum tanggal check-in.');
+                if ((string)$booking['checkin'] < $todayDate) {
+                    throw new DomainException('Reschedule hanya dapat dilakukan sampai tanggal check-in.');
                 }
 
                 $previousCheckin = (string)$booking['checkin'];
@@ -389,7 +389,7 @@ include __DIR__ . '/layout-header.php';
                 $canReschedule = $paymentStatus === 'paid'
                     && $bookingStatus === 'confirmed'
                     && $reservation['cancellation_status'] === null
-                    && (string)$reservation['checkin'] > $todayDate;
+                    && (string)$reservation['checkin'] >= $todayDate;
                 $specialGreetings = maxone_room_booking_decode_special_greetings_snapshot(
                     is_string($reservation['special_greetings_json'] ?? null) ? $reservation['special_greetings_json'] : null
                 );
@@ -442,7 +442,7 @@ include __DIR__ . '/layout-header.php';
                         </form>
                       </details>
                     <?php else: ?>
-                      <small class="text-muted">Tersedia untuk reservasi lunas dan terkonfirmasi sebelum check-in.</small>
+                      <small class="text-muted">Tersedia untuk reservasi lunas dan terkonfirmasi hingga tanggal check-in.</small>
                     <?php endif; ?>
                   </td>
                 </tr>

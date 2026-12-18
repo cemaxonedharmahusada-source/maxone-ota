@@ -524,8 +524,8 @@ function maxone_room_booking_reschedule_dates(
     $today = $today === null
         ? new DateTimeImmutable('today', $timezone)
         : $today->setTimezone($timezone)->setTime(0, 0);
-    if ($checkin <= $today || $checkout <= $checkin) {
-        throw new InvalidArgumentException('Tanggal check-in baru harus setelah hari ini dan check-out harus sesudah check-in.');
+    if ($checkin < $today || $checkout <= $checkin) {
+        throw new InvalidArgumentException('Tanggal check-in baru tidak boleh sebelum hari ini dan check-out harus sesudah check-in.');
     }
     if ($checkout->diff($checkin)->days > 365) {
         throw new InvalidArgumentException('Durasi reschedule tidak boleh lebih dari 365 malam.');

@@ -49,7 +49,12 @@ room_reschedule_assert(
         && $dates['checkout']->format('Y-m-d') === '2027-04-12',
     'Valid future reschedule dates should be returned unchanged.'
 );
-room_reschedule_rejects_dates('2027-04-01', '2027-04-03', $today);
+$sameDayDates = maxone_room_booking_reschedule_dates('2027-04-01', '2027-04-02', $today);
+room_reschedule_assert(
+    $sameDayDates['checkin']->format('Y-m-d') === '2027-04-01',
+    'Rescheduling to today should remain available through the current check-in date.'
+);
+room_reschedule_rejects_dates('2027-03-31', '2027-04-02', $today);
 room_reschedule_rejects_dates('2027-04-10', '2027-04-10', $today);
 room_reschedule_rejects_dates('2027-04-10', '2028-04-11', $today);
 room_reschedule_rejects_dates('2027-02-30', '2027-03-02', $today);
