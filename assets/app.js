@@ -3432,10 +3432,10 @@ guestAuthContent?.addEventListener('click',event=>{
   const link=event.target.closest('.guest-account-links a,.guest-account-forgot');
   if(!link)return;
   event.preventDefault();
-  const href=link.getAttribute('href')||'';
-  const view=href.endsWith('guest-register.php')
+  const path=new URL(link.href,window.location.href).pathname;
+  const view=path.endsWith('/guest-register.php')
     ?'register'
-    :href.endsWith('guest-password-reset.php')
+    :path.endsWith('/guest-password-reset.php')
       ?'password-reset'
       :'login';
   void showGuestAuth(view);
