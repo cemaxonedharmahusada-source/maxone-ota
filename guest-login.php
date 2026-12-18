@@ -76,7 +76,7 @@ include __DIR__ . '/includes/guest-page-header.php';
         <button class="guest-password-toggle" type="button" data-password-toggle aria-controls="guestPassword" aria-pressed="false" data-show-label="<?=h(guest_auth_translate('show_password'))?>" data-hide-label="<?=h(guest_auth_translate('hide_password'))?>" aria-label="<?=h(guest_auth_translate('show_password'))?>"><?=h(guest_auth_translate('show_password'))?></button>
       </span>
     </div>
-    <a class="guest-account-forgot" href="guest-password-reset.php"><?=h(guest_auth_translate('forgot_password'))?></a>
+    <a class="guest-account-forgot" href="guest-password-reset.php?start=1"><?=h(guest_auth_translate('forgot_password'))?></a>
     <button class="button" type="submit"><?=h(guest_auth_translate('login_submit'))?></button>
   </form>
   <p class="guest-account-links guest-account-switch"><?=h(guest_auth_translate('register_question'))?> <a href="guest-register.php"><?=h(guest_auth_translate('register_link'))?></a></p>
