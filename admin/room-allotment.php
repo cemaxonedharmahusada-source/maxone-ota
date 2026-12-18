@@ -14,9 +14,15 @@ $roomTypes = $pdo->query(
     'SELECT id, title, inventory_count, price_per_night
      FROM promos WHERE is_available=1 ORDER BY sort_order, id'
 )->fetchAll(PDO::FETCH_ASSOC);
+$auditRoomTypes = $pdo->query('SELECT id, title FROM promos ORDER BY sort_order, id')
+    ->fetchAll(PDO::FETCH_ASSOC);
 $roomTypeIds = array_fill_keys(array_map(
     static fn(array $roomType): int => (int)$roomType['id'],
     $roomTypes
+), true);
+$auditRoomTypeIds = array_fill_keys(array_map(
+    static fn(array $roomType): int => (int)$roomType['id'],
+    $auditRoomTypes
 ), true);
 
 $requestedMonth = filter_var($_POST['month'] ?? $_GET['month'] ?? null, FILTER_VALIDATE_INT);
@@ -36,9 +42,29 @@ $selectedRoomTypeId = $requestedRoomTypeId !== false
     && isset($roomTypeIds[$requestedRoomTypeId])
         ? (int)$requestedRoomTypeId
         : (int)($roomTypes[0]['id'] ?? 0);
+$selectedRoomType = null;
+foreach ($roomTypes as $roomType) {
+    if ((int)$roomType['id'] === $selectedRoomTypeId) {
+        $selectedRoomType = $roomType;
+        break;
+    }
+}
 
 $message = '';
 $messageClass = 'info';
+$bulkSubmitted = false;
+$bulkWeekdaysInvalid = false;
+$bulkFormValues = [
+    'date_from' => '',
+    'date_through' => '',
+    'apply_units' => false,
+    'bulk_units_total' => '',
+    'apply_price' => false,
+    'bulk_price' => '',
+    'apply_stop_sell' => false,
+    'bulk_stop_sell' => '0',
+];
+$bulkWeekdays = [1, 2, 3, 4, 5, 6, 7];
 $flash = $_SESSION['admin_flash'] ?? null;
 if (is_array($flash)) {
     unset($_SESSION['admin_flash']);
@@ -50,6 +76,32 @@ if (is_array($flash)) {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     check_csrf();
+    $bulkSubmitted = ($_POST['action'] ?? null) === 'bulk_update';
+    if ($bulkSubmitted) {
+        foreach (['date_from', 'date_through', 'bulk_units_total', 'bulk_price', 'bulk_stop_sell'] as $field) {
+            $value = $_POST[$field] ?? '';
+            $bulkFormValues[$field] = is_string($value) ? $value : '';
+        }
+        foreach (['apply_units', 'apply_price', 'apply_stop_sell'] as $field) {
+            $bulkFormValues[$field] = ($_POST[$field] ?? null) === '1';
+        }
+        $bulkWeekdays = [];
+        $postedWeekdays = $_POST['weekdays'] ?? [];
+        if (is_array($postedWeekdays)) {
+            foreach ($postedWeekdays as $weekdayValue) {
+                if (is_string($weekdayValue) && preg_match('/^[1-7]$/D', $weekdayValue) === 1) {
+                    $weekday = (int)$weekdayValue;
+                    if (!in_array($weekday, $bulkWeekdays, true)) {
+                        $bulkWeekdays[] = $weekday;
+                    }
+                } else {
+                    $bulkWeekdaysInvalid = true;
+                }
+            }
+        } else {
+            $bulkWeekdaysInvalid = true;
+        }
+    }
     try {
         if ($requestedRoomTypeId === false || $requestedRoomTypeId === null
             || !isset($roomTypeIds[$requestedRoomTypeId])) {
@@ -90,14 +142,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $unitsTotal,
                 $price,
                 $stopSellValue === '1',
-                $adminId
+                $adminId,
+                (string)$selectedRoomType['title']
             );
             $successMessage = 'Allotment dan harga harian berhasil disimpan.';
         } elseif ($action === 'bulk_update') {
             $from = maxone_room_allotment_parse_date($_POST['date_from'] ?? null);
             $through = maxone_room_allotment_parse_date($_POST['date_through'] ?? null);
+            if ($bulkWeekdaysInvalid) {
+                throw new InvalidArgumentException('Pilihan hari bulk update tidak valid.');
+            }
             $fields = [];
-            if (($_POST['apply_units'] ?? null) === '1') {
+            if ($bulkFormValues['apply_units']) {
                 $fields['units_total'] = maxone_room_allotment_integer(
                     $_POST['bulk_units_total'] ?? null,
                     0,
@@ -105,7 +161,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'Allotment bulk harus berupa bilangan 0–65.535.'
                 );
             }
-            if (($_POST['apply_price'] ?? null) === '1') {
+            if ($bulkFormValues['apply_price']) {
                 $fields['price'] = maxone_room_allotment_integer(
                     $_POST['bulk_price'] ?? null,
                     1,
@@ -113,11 +169,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'Harga bulk harus berupa angka Rupiah positif.'
                 );
             }
-            if (($_POST['apply_stop_sell'] ?? null) === '1') {
+            if ($bulkFormValues['apply_stop_sell']) {
                 $stopSellValue = $_POST['bulk_stop_sell'] ?? null;
                 if (!is_string($stopSellValue) || !in_array($stopSellValue, ['0', '1'], true)) {
                     throw new InvalidArgumentException('Status Stop Sell bulk tidak valid.');
                 }
+                $bulkFormValues['bulk_stop_sell'] = $stopSellValue;
                 $fields['stop_sell'] = (int)$stopSellValue;
             }
 
@@ -127,9 +184,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $from,
                 $through,
                 $fields,
-                $adminId
+                $adminId,
+                $bulkWeekdays,
+                (string)$selectedRoomType['title']
             );
-            $successMessage = number_format($updatedDays) . ' tanggal berhasil diperbarui.';
+            $successMessage = number_format($updatedDays) . ' tanggal yang cocok dengan hari terpilih berhasil diperbarui.';
         } else {
             throw new InvalidArgumentException('Aksi allotment tidak dikenal.');
         }
@@ -155,13 +214,94 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$selectedRoomType = null;
-foreach ($roomTypes as $roomType) {
-    if ((int)$roomType['id'] === $selectedRoomTypeId) {
-        $selectedRoomType = $roomType;
-        break;
+$historyFilterMessage = '';
+$historyFrom = '';
+$historyThrough = '';
+$historyRoomTypeId = 0;
+$requestedHistoryRoomTypeId = filter_var($_GET['history_room_type_id'] ?? '0', FILTER_VALIDATE_INT);
+if ($requestedHistoryRoomTypeId === false || $requestedHistoryRoomTypeId < 0
+    || ($requestedHistoryRoomTypeId > 0 && !isset($auditRoomTypeIds[$requestedHistoryRoomTypeId]))) {
+    $historyFilterMessage = 'Filter tipe kamar riwayat tidak valid.';
+} else {
+    $historyRoomTypeId = (int)$requestedHistoryRoomTypeId;
+}
+
+foreach (['history_from', 'history_through'] as $filterName) {
+    $rawFilterValue = $_GET[$filterName] ?? '';
+    if (!is_string($rawFilterValue) || $rawFilterValue === '') {
+        continue;
+    }
+    try {
+        $parsedFilterValue = maxone_room_allotment_parse_date($rawFilterValue)->format('Y-m-d');
+        if ($filterName === 'history_from') {
+            $historyFrom = $parsedFilterValue;
+        } else {
+            $historyThrough = $parsedFilterValue;
+        }
+    } catch (InvalidArgumentException $e) {
+        $historyFilterMessage = 'Filter tanggal riwayat tidak valid.';
     }
 }
+if ($historyFilterMessage === '' && $historyFrom !== '' && $historyThrough !== ''
+    && $historyFrom > $historyThrough) {
+    $historyFilterMessage = 'Tanggal awal riwayat tidak boleh melewati tanggal akhir.';
+}
+
+$auditWhere = [];
+$auditParams = [];
+if ($historyFilterMessage === '') {
+    if ($historyRoomTypeId > 0) {
+        $auditWhere[] = 'ria.room_type_id=?';
+        $auditParams[] = $historyRoomTypeId;
+    }
+    if ($historyFrom !== '') {
+        $auditWhere[] = 'ria.stay_date>=?';
+        $auditParams[] = $historyFrom;
+    }
+    if ($historyThrough !== '') {
+        $auditWhere[] = 'ria.stay_date<=?';
+        $auditParams[] = $historyThrough;
+    }
+}
+$auditFilterSql = $auditWhere === [] ? '' : ' WHERE ' . implode(' AND ', $auditWhere);
+$auditEntries = [];
+$totalAuditEntries = 0;
+$auditPageSize = 100;
+$historyPage = 1;
+$historyPageCount = 1;
+if ($historyFilterMessage === '') {
+    $auditCountQuery = $pdo->prepare(
+        'SELECT COUNT(*) FROM room_inventory_admin_audit ria' . $auditFilterSql
+    );
+    $auditCountQuery->execute($auditParams);
+    $totalAuditEntries = (int)$auditCountQuery->fetchColumn();
+    $historyPageCount = max(1, (int)ceil($totalAuditEntries / $auditPageSize));
+    $requestedHistoryPage = filter_var($_GET['history_page'] ?? '1', FILTER_VALIDATE_INT);
+    if ($requestedHistoryPage !== false && $requestedHistoryPage !== null && $requestedHistoryPage > 0) {
+        $historyPage = min((int)$requestedHistoryPage, $historyPageCount);
+    }
+    $auditOffset = ($historyPage - 1) * $auditPageSize;
+    $auditSql = 'SELECT ria.room_type_title, ria.stay_date, ria.admin_id, ria.action,
+                        ria.changes_json, ria.created_at, account.username
+                 FROM room_inventory_admin_audit ria
+                 LEFT JOIN admins account ON account.id=ria.admin_id'
+        . $auditFilterSql
+        . ' ORDER BY ria.created_at DESC, ria.id DESC LIMIT ' . $auditPageSize . ' OFFSET ' . $auditOffset;
+    $auditQuery = $pdo->prepare($auditSql);
+    $auditQuery->execute($auditParams);
+    $auditEntries = $auditQuery->fetchAll(PDO::FETCH_ASSOC);
+}
+$firstAuditEntry = $totalAuditEntries === 0 ? 0 : (($historyPage - 1) * $auditPageSize) + 1;
+$lastAuditEntry = min($historyPage * $auditPageSize, $totalAuditEntries);
+$historyPageParams = [
+    'room_type_id' => $selectedRoomTypeId,
+    'month' => $month,
+    'year' => $year,
+    'history_room_type_id' => $historyRoomTypeId,
+    'history_from' => $historyFrom,
+    'history_through' => $historyThrough,
+];
+
 $monthStart = new DateTimeImmutable(sprintf('%04d-%02d-01', $year, $month), $timezone);
 $monthEnd = $monthStart->modify('+1 month');
 $monthNames = [
@@ -295,11 +435,89 @@ include __DIR__ . '/layout-header.php';
         <p><?=h($monthNames[$month])?> <?=$year?> · <?=number_format((int)$selectedRoomType['inventory_count'])?> kamar default · Rp <?=number_format((int)$selectedRoomType['price_per_night'], 0, ',', '.')?> / malam</p>
       </div>
       <div class="room-allotment-month-navigation">
+        <a class="btn btn-outline-secondary" href="#roomAllotmentBulk"><i class="fas fa-layer-group mr-1" aria-hidden="true"></i>Bulk update</a>
+        <a class="btn btn-outline-secondary" href="#roomAllotmentHistory"><i class="fas fa-history mr-1" aria-hidden="true"></i>Riwayat</a>
         <a class="btn btn-outline-secondary" href="room-allotment.php?room_type_id=<?=$selectedRoomTypeId?>&month=<?=$monthStart->modify('-1 month')->format('n')?>&year=<?=$monthStart->modify('-1 month')->format('Y')?>" aria-label="Bulan sebelumnya"><i class="fas fa-chevron-left" aria-hidden="true"></i></a>
         <span><?=number_format($stopSellDateCount)?> tanggal Stop Sell</span>
         <a class="btn btn-outline-secondary" href="room-allotment.php?room_type_id=<?=$selectedRoomTypeId?>&month=<?=$monthEnd->format('n')?>&year=<?=$monthEnd->format('Y')?>" aria-label="Bulan berikutnya"><i class="fas fa-chevron-right" aria-hidden="true"></i></a>
       </div>
     </div>
+
+    <details class="card admin-settings-card room-allotment-bulk-card" id="roomAllotmentBulk" <?=($bulkSubmitted && $messageClass === 'danger') ? 'open' : ''?>>
+      <summary class="card-header room-allotment-bulk-summary">
+        <span>
+          <strong>Bulk update</strong>
+          <small>Terapkan kuota, harga, atau Stop Sell hanya pada tanggal dan hari yang dipilih.</small>
+        </span>
+        <i class="fas fa-chevron-down" aria-hidden="true"></i>
+      </summary>
+      <form method="post">
+        <input type="hidden" name="csrf" value="<?=h(csrf())?>">
+        <input type="hidden" name="action" value="bulk_update">
+        <input type="hidden" name="room_type_id" value="<?=$selectedRoomTypeId?>">
+        <input type="hidden" name="month" value="<?=$month?>">
+        <input type="hidden" name="year" value="<?=$year?>">
+        <div class="card-body room-allotment-bulk-form">
+          <div class="form-group">
+            <label for="allotmentDateFrom">Dari tanggal</label>
+            <input class="form-control" id="allotmentDateFrom" name="date_from" type="date" value="<?=h($bulkFormValues['date_from'] !== '' ? $bulkFormValues['date_from'] : $monthStart->format('Y-m-d'))?>" required>
+          </div>
+          <div class="form-group">
+            <label for="allotmentDateThrough">Sampai tanggal</label>
+            <input class="form-control" id="allotmentDateThrough" name="date_through" type="date" value="<?=h($bulkFormValues['date_through'] !== '' ? $bulkFormValues['date_through'] : $monthEnd->modify('-1 day')->format('Y-m-d'))?>" required>
+          </div>
+          <fieldset class="room-allotment-weekday-fieldset">
+            <legend>Hari yang diterapkan</legend>
+            <div class="room-allotment-weekday-presets" role="group" aria-label="Pilih cepat hari">
+              <button class="btn btn-sm btn-outline-secondary" type="button" data-weekday-preset="all">Pilih semua</button>
+              <button class="btn btn-sm btn-outline-secondary" type="button" data-weekday-preset="weekday">Weekday</button>
+              <button class="btn btn-sm btn-outline-secondary" type="button" data-weekday-preset="weekend">Weekend</button>
+            </div>
+            <div class="room-allotment-weekday-options">
+              <?php foreach ($weekdayNames as $weekdayIndex => $weekdayName): ?>
+                <?php $weekdayValue = $weekdayIndex + 1; ?>
+                <label><input type="checkbox" name="weekdays[]" value="<?=$weekdayValue?>" <?=in_array($weekdayValue, $bulkWeekdays, true) ? 'checked' : ''?>><span><?=h($weekdayName)?></span></label>
+              <?php endforeach; ?>
+            </div>
+          </fieldset>
+          <div class="room-allotment-bulk-field">
+            <label class="room-allotment-bulk-option" for="allotmentApplyUnits">
+              <input id="allotmentApplyUnits" type="checkbox" name="apply_units" value="1" <?=$bulkFormValues['apply_units'] ? 'checked' : ''?>>
+              <span>Atur kuota</span>
+            </label>
+            <label for="allotmentBulkUnits">Kuota total</label>
+            <input class="form-control" id="allotmentBulkUnits" name="bulk_units_total" type="number" min="0" max="65535" value="<?=h($bulkFormValues['bulk_units_total'])?>" placeholder="0–65.535">
+          </div>
+          <div class="room-allotment-bulk-field">
+            <label class="room-allotment-bulk-option" for="allotmentApplyPrice">
+              <input id="allotmentApplyPrice" type="checkbox" name="apply_price" value="1" <?=$bulkFormValues['apply_price'] ? 'checked' : ''?>>
+              <span>Atur harga</span>
+            </label>
+            <label for="allotmentBulkPrice">Harga per malam (Rp)</label>
+            <input class="form-control" id="allotmentBulkPrice" name="bulk_price" type="number" min="1" max="999999999999" step="1" value="<?=h($bulkFormValues['bulk_price'])?>" placeholder="Harga dalam Rupiah">
+          </div>
+          <div class="room-allotment-bulk-field">
+            <label class="room-allotment-bulk-option" for="allotmentApplyStopSell">
+              <input id="allotmentApplyStopSell" type="checkbox" name="apply_stop_sell" value="1" <?=$bulkFormValues['apply_stop_sell'] ? 'checked' : ''?>>
+              <span>Atur status Stop Sell</span>
+            </label>
+            <label for="allotmentBulkStopSell">Status</label>
+            <select class="form-control" id="allotmentBulkStopSell" name="bulk_stop_sell">
+              <option value="0" <?=$bulkFormValues['bulk_stop_sell'] === '0' ? 'selected' : ''?>>Tidak Stop Sell</option>
+              <option value="1" <?=$bulkFormValues['bulk_stop_sell'] === '1' ? 'selected' : ''?>>Stop Sell</option>
+            </select>
+          </div>
+        </div>
+        <div class="room-allotment-bulk-notice">
+          Kuota allotment adalah kuota khusus website direct booking, bukan otomatis kapasitas fisik seluruh hotel.
+          Bulk update tidak mengubah jumlah kamar terjual atau reservasi yang sudah tercatat; hanya field yang dipilih yang diperbarui.
+        </div>
+        <div class="card-footer admin-form-actions">
+          <span class="room-allotment-range-note">Maksimal 366 hari dalam satu pembaruan.</span>
+          <button class="btn btn-primary" type="submit"><i class="fas fa-layer-group mr-2" aria-hidden="true"></i>Terapkan bulk update</button>
+        </div>
+      </form>
+    </details>
 
     <div class="room-allotment-calendar-scroll">
       <div class="room-allotment-calendar">
@@ -314,12 +532,25 @@ include __DIR__ . '/layout-header.php';
             $dayOverride = $day['override'];
             $hasOverride = $dayOverride !== [];
             $isToday = $day['date_key'] === $today->format('Y-m-d');
+            $availabilityClass = $day['stop_sell']
+                ? 'is-stop-sell'
+                : ($day['available_units'] === 0
+                    ? 'is-sold-out'
+                    : ($day['available_units'] <= 2 ? 'is-low' : 'is-available'));
+            $availabilityLabel = $day['stop_sell']
+                ? 'Stop Sell'
+                : ($day['available_units'] === 0
+                    ? 'Habis'
+                    : ($day['available_units'] <= 2 ? 'Menipis' : 'Tersedia'));
           ?>
-          <article class="room-allotment-day<?=$day['stop_sell'] ? ' is-stop-sell' : ''?><?=$isToday ? ' is-today' : ''?>">
+          <article class="room-allotment-day <?=$availabilityClass?><?=$isToday ? ' is-today' : ''?>">
             <div class="room-allotment-day-heading">
               <strong><?=h($day['date']->format('j'))?></strong>
               <span class="room-allotment-day-weekday"><?=h($weekdayNames[(int)$day['date']->format('N') - 1])?></span>
-              <?php if ($isToday): ?><span>Hari ini</span><?php elseif ($hasOverride): ?><span>Diatur</span><?php else: ?><span>Default</span><?php endif; ?>
+              <span class="room-allotment-day-markers">
+                <span class="room-allotment-status-badge"><?=$availabilityLabel?></span>
+                <?php if ($isToday): ?><span class="room-allotment-today-label">Hari ini</span><?php elseif ($hasOverride): ?><span>Diatur</span><?php else: ?><span>Default</span><?php endif; ?>
+              </span>
             </div>
             <p class="room-allotment-day-availability">
               <?=$day['stop_sell'] ? 'Stop Sell' : 'Sisa ' . number_format($day['available_units']) . ' / ' . number_format($day['total_units'])?>
@@ -350,59 +581,123 @@ include __DIR__ . '/layout-header.php';
       </div>
     </div>
 
-    <section class="card admin-settings-card room-allotment-bulk-card">
-      <div class="card-header">
-        <h2 class="card-title">Bulk update</h2>
-        <p class="mb-0 mt-2 text-muted">Terapkan satu atau beberapa nilai ke rentang tanggal (maksimal 366 hari).</p>
+    <section class="card room-allotment-history-card" id="roomAllotmentHistory">
+      <div class="card-header room-allotment-history-header">
+        <div>
+          <h2>Riwayat Perubahan</h2>
+          <p>Perubahan kuota, harga, dan Stop Sell yang tersimpan oleh admin.</p>
+        </div>
+        <span class="room-allotment-history-count">
+          Menampilkan <?=number_format($firstAuditEntry)?>–<?=number_format($lastAuditEntry)?> dari <?=number_format($totalAuditEntries)?>
+        </span>
       </div>
-      <form method="post">
-        <input type="hidden" name="csrf" value="<?=h(csrf())?>">
-        <input type="hidden" name="action" value="bulk_update">
+      <form method="get" class="room-allotment-history-filter" aria-label="Filter riwayat perubahan">
         <input type="hidden" name="room_type_id" value="<?=$selectedRoomTypeId?>">
         <input type="hidden" name="month" value="<?=$month?>">
         <input type="hidden" name="year" value="<?=$year?>">
-        <div class="card-body room-allotment-bulk-form">
-          <div class="form-group">
-            <label for="allotmentDateFrom">Dari tanggal</label>
-            <input class="form-control" id="allotmentDateFrom" name="date_from" type="date" value="<?=$monthStart->format('Y-m-d')?>" required>
-          </div>
-          <div class="form-group">
-            <label for="allotmentDateThrough">Sampai tanggal</label>
-            <input class="form-control" id="allotmentDateThrough" name="date_through" type="date" value="<?=$monthEnd->modify('-1 day')->format('Y-m-d')?>" required>
-          </div>
-          <label class="room-allotment-bulk-option">
-            <input type="checkbox" name="apply_units" value="1">
-            <span>Atur kuota</span>
-          </label>
-          <div class="form-group">
-            <label for="allotmentBulkUnits">Kuota total</label>
-            <input class="form-control" id="allotmentBulkUnits" name="bulk_units_total" type="number" min="0" max="65535" value="">
-          </div>
-          <label class="room-allotment-bulk-option">
-            <input type="checkbox" name="apply_price" value="1">
-            <span>Atur harga</span>
-          </label>
-          <div class="form-group">
-            <label for="allotmentBulkPrice">Harga per malam (Rp)</label>
-            <input class="form-control" id="allotmentBulkPrice" name="bulk_price" type="number" min="1" max="999999999999" step="1" value="">
-          </div>
-          <label class="room-allotment-bulk-option">
-            <input type="checkbox" name="apply_stop_sell" value="1">
-            <span>Atur status Stop Sell</span>
-          </label>
-          <div class="form-group">
-            <label for="allotmentBulkStopSell">Status</label>
-            <select class="form-control" id="allotmentBulkStopSell" name="bulk_stop_sell">
-              <option value="0">Tidak Stop Sell</option>
-              <option value="1">Stop Sell</option>
-            </select>
-          </div>
+        <div class="form-group">
+          <label for="allotmentHistoryRoomType">Tipe kamar</label>
+          <select class="form-control" id="allotmentHistoryRoomType" name="history_room_type_id">
+            <option value="0">Semua tipe kamar</option>
+            <?php foreach ($auditRoomTypes as $auditRoomType): ?>
+              <option value="<?=(int)$auditRoomType['id']?>" <?=(int)$auditRoomType['id'] === $historyRoomTypeId ? 'selected' : ''?>><?=h($auditRoomType['title'])?></option>
+            <?php endforeach; ?>
+          </select>
         </div>
-        <div class="card-footer admin-form-actions">
-          <button class="btn btn-primary" type="submit"><i class="fas fa-layer-group mr-2" aria-hidden="true"></i>Terapkan bulk update</button>
+        <div class="form-group">
+          <label for="allotmentHistoryFrom">Dari tanggal menginap</label>
+          <input class="form-control" id="allotmentHistoryFrom" name="history_from" type="date" value="<?=h($historyFrom)?>">
         </div>
+        <div class="form-group">
+          <label for="allotmentHistoryThrough">Sampai tanggal menginap</label>
+          <input class="form-control" id="allotmentHistoryThrough" name="history_through" type="date" value="<?=h($historyThrough)?>">
+        </div>
+        <button class="btn btn-outline-primary" type="submit"><i class="fas fa-filter mr-1" aria-hidden="true"></i>Filter riwayat</button>
       </form>
+      <div class="card-body">
+        <?php if ($historyFilterMessage !== ''): ?>
+          <div class="alert alert-danger" role="alert"><?=h($historyFilterMessage)?></div>
+        <?php elseif ($auditEntries === []): ?>
+          <p class="room-allotment-history-empty" role="status">Belum ada riwayat perubahan yang cocok dengan filter.</p>
+        <?php else: ?>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle room-allotment-history-table">
+              <thead>
+                <tr>
+                  <th scope="col">Waktu perubahan</th>
+                  <th scope="col">Admin</th>
+                  <th scope="col">Tipe kamar</th>
+                  <th scope="col">Tanggal menginap</th>
+                  <th scope="col">Aksi</th>
+                  <th scope="col">Ringkasan perubahan</th>
+                </tr>
+              </thead>
+              <tbody>
+                <?php foreach ($auditEntries as $auditEntry): ?>
+                  <?php
+                    $decodedChanges = json_decode((string)$auditEntry['changes_json'], true);
+                    $changeLabels = [
+                        'units_total' => 'Kuota',
+                        'price' => 'Harga',
+                        'stop_sell' => 'Stop Sell',
+                    ];
+                    $changeSummary = [];
+                    if (is_array($decodedChanges)) {
+                        foreach ($changeLabels as $changeField => $changeLabel) {
+                            if (!isset($decodedChanges[$changeField]) || !is_array($decodedChanges[$changeField])) {
+                                continue;
+                            }
+                            $change = $decodedChanges[$changeField];
+                            $formatChangeValue = static function (string $field, $value): string {
+                                if ($field === 'units_total') {
+                                    return $value === null ? 'Default' : number_format((int)$value) . ' kamar';
+                                }
+                                if ($field === 'price') {
+                                    return $value === null ? 'Default' : 'Rp ' . number_format((int)$value, 0, ',', '.');
+                                }
+                                return (int)$value === 1 ? 'Stop Sell' : 'Tidak Stop Sell';
+                            };
+                            $changeSummary[] = $changeLabel . ': '
+                                . $formatChangeValue($changeField, $change['before'] ?? null)
+                                . ' → ' . $formatChangeValue($changeField, $change['after'] ?? null);
+                        }
+                    }
+                    $auditDateTime = new DateTimeImmutable((string)$auditEntry['created_at'], new DateTimeZone('UTC'));
+                    $auditDateTime = $auditDateTime->setTimezone($timezone);
+                  ?>
+                  <tr>
+                    <td><?=h($auditDateTime->format('d/m/Y H:i'))?> WIB</td>
+                    <td><?=h($auditEntry['username'] ?? 'Admin dihapus')?></td>
+                    <td><?=h($auditEntry['room_type_title'])?></td>
+                    <td><?=h($auditEntry['stay_date'])?></td>
+                    <td><?=$auditEntry['action'] === 'bulk' ? 'Bulk update' : 'Per tanggal'?></td>
+                    <td><?=h($changeSummary === [] ? 'Ringkasan perubahan tidak tersedia.' : implode(' · ', $changeSummary))?></td>
+                  </tr>
+                <?php endforeach; ?>
+              </tbody>
+            </table>
+          </div>
+          <?php if ($historyPageCount > 1): ?>
+            <?php
+              $previousHistoryParams = $historyPageParams;
+              $previousHistoryParams['history_page'] = $historyPage - 1;
+              $nextHistoryParams = $historyPageParams;
+              $nextHistoryParams['history_page'] = $historyPage + 1;
+            ?>
+            <nav class="room-allotment-history-pagination" aria-label="Halaman riwayat perubahan">
+              <?php if ($historyPage > 1): ?>
+                <a class="btn btn-sm btn-outline-secondary" href="?<?=h(http_build_query($previousHistoryParams))?>">Sebelumnya</a>
+              <?php endif; ?>
+              <span>Halaman <?=number_format($historyPage)?> dari <?=number_format($historyPageCount)?></span>
+              <?php if ($historyPage < $historyPageCount): ?>
+                <a class="btn btn-sm btn-outline-secondary" href="?<?=h(http_build_query($nextHistoryParams))?>">Berikutnya</a>
+              <?php endif; ?>
+            </nav>
+          <?php endif; ?>
+        <?php endif; ?>
+      </div>
     </section>
   <?php endif; ?>
 </section>
+<script src="room-allotment.js?v=<?=filemtime(__DIR__ . '/room-allotment.js')?>" defer></script>
 <?php include __DIR__ . '/layout-footer.php'; ?>
