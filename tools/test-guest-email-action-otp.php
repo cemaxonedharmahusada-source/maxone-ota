@@ -73,6 +73,19 @@ guest_email_action_otp_assert(
         && $waitSeconds <= 90,
     'Password reset OTPs must have a 90-second lifetime and resend cooldown.'
 );
+$failedDeliveryCode = $code;
+guest_email_action_otp_assert(
+    guest_auth_clear_failed_email_action_otp($pdo, 1, 'password_reset', $failedDeliveryCode)
+        && guest_auth_email_action_otp_resend_wait($pdo, 1, 'password_reset') === 0,
+    'A failed OTP email delivery must clear the unusable code and its cooldown.'
+);
+$code = guest_auth_create_email_action_otp($pdo, 1, 'password_reset');
+guest_email_action_otp_assert(
+    is_string($code)
+        && !guest_auth_clear_failed_email_action_otp($pdo, 1, 'password_reset', $failedDeliveryCode)
+        && guest_auth_email_action_otp_resend_wait($pdo, 1, 'password_reset') > 0,
+    'A delayed delivery failure must not invalidate a newer OTP.'
+);
 guest_email_action_otp_assert(
     strpos(guest_auth_email_otp_content($code, 'password_reset')['plain'], '90 detik') !== false,
     'Password reset email must state the 90-second OTP lifetime.'

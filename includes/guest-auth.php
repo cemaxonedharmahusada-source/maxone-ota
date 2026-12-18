@@ -682,6 +682,31 @@ function guest_auth_create_email_action_otp(PDO $pdo, int $guestId, string $purp
     return $code;
 }
 
+function guest_auth_clear_failed_email_action_otp(PDO $pdo, int $guestId, string $purpose, string $code): bool
+{
+    $purpose = guest_auth_email_action_purpose($purpose);
+    if (preg_match('/^[0-9]{6}$/D', $code) !== 1) {
+        throw new InvalidArgumentException('Email action OTP must contain six digits.');
+    }
+
+    $query = $pdo->prepare(
+        'SELECT code_hash FROM guest_email_action_otps WHERE guest_account_id=? AND purpose=? LIMIT 1'
+    );
+    $query->execute([$guestId, $purpose]);
+    $codeHash = $query->fetchColumn();
+    if (!is_string($codeHash) || !password_verify($code, $codeHash)) {
+        return false;
+    }
+
+    $update = $pdo->prepare(
+        'UPDATE guest_email_action_otps
+         SET code_hash=NULL, expires_at=NULL, sent_at=NULL, attempts=0
+         WHERE guest_account_id=? AND purpose=? AND code_hash=?'
+    );
+    $update->execute([$guestId, $purpose, $codeHash]);
+    return $update->rowCount() === 1;
+}
+
 function guest_auth_email_action_otp_resend_wait(PDO $pdo, int $guestId, string $purpose): int
 {
     $purpose = guest_auth_email_action_purpose($purpose);

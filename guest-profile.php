@@ -176,10 +176,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     guest_auth_send_email_otp($pdo, (string)$user['email'], $code, 'profile_email_change');
                     $success = guest_auth_translate('profile_email_otp_sent');
                 } catch (RuntimeException $exception) {
-                    $pdo->prepare(
-                        'UPDATE guest_email_action_otps SET code_hash=NULL, expires_at=NULL
-                         WHERE guest_account_id=? AND purpose=?'
-                    )->execute([(int)$user['id'], 'profile_email_change']);
+                    guest_auth_clear_failed_email_action_otp($pdo, (int)$user['id'], 'profile_email_change', $code);
                     error_log('Guest profile email-change OTP resend failed: ' . $exception->getMessage());
                     $error = guest_auth_translate('profile_email_otp_send_failed');
                 }
@@ -199,10 +196,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 guest_auth_send_email_otp($pdo, (string)$user['email'], $code, 'password_reset');
                 $success = guest_auth_translate('password_change_otp_sent');
             } catch (RuntimeException $exception) {
-                $pdo->prepare(
-                    'UPDATE guest_email_action_otps SET code_hash=NULL, expires_at=NULL
-                     WHERE guest_account_id=? AND purpose=?'
-                )->execute([(int)$user['id'], 'password_reset']);
+                guest_auth_clear_failed_email_action_otp($pdo, (int)$user['id'], 'password_reset', $code);
                 error_log('Guest profile password-change OTP delivery failed: ' . $exception->getMessage());
                 $error = guest_auth_translate('password_reset_send_failed');
             }
@@ -238,10 +232,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     guest_auth_send_email_otp($pdo, (string)$user['email'], $code, 'password_reset');
                     $success = guest_auth_translate('password_change_otp_sent');
                 } catch (RuntimeException $exception) {
-                    $pdo->prepare(
-                        'UPDATE guest_email_action_otps SET code_hash=NULL, expires_at=NULL
-                         WHERE guest_account_id=? AND purpose=?'
-                    )->execute([(int)$user['id'], 'password_reset']);
+                    guest_auth_clear_failed_email_action_otp($pdo, (int)$user['id'], 'password_reset', $code);
                     error_log('Guest profile password-change OTP resend failed: ' . $exception->getMessage());
                     $error = guest_auth_translate('password_reset_send_failed');
                 }
@@ -304,10 +295,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     guest_auth_send_email_otp($pdo, (string)$user['email'], $code);
                     $success = guest_auth_translate('profile_email_otp_sent');
                 } catch (RuntimeException $exception) {
-                    $pdo->prepare(
-                        'UPDATE guest_email_action_otps SET code_hash=NULL, expires_at=NULL
-                         WHERE guest_account_id=? AND purpose=?'
-                    )->execute([(int)$user['id'], 'profile_email_change']);
+                    guest_auth_clear_failed_email_action_otp($pdo, (int)$user['id'], 'profile_email_change', $code);
                     error_log('Guest profile email-change OTP delivery failed: ' . $exception->getMessage());
                     $error = guest_auth_translate('profile_email_otp_send_failed');
                 }

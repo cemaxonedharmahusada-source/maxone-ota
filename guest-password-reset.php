@@ -122,14 +122,15 @@ if (!$resetStorageAvailable) {
                     guest_auth_send_email_otp($pdo, $email, $code, 'password_reset');
                     $success = guest_auth_translate('password_reset_notice');
                 } catch (RuntimeException $exception) {
-                    $pdo->prepare(
-                        'UPDATE guest_email_action_otps SET code_hash=NULL, expires_at=NULL
-                         WHERE guest_account_id=? AND purpose=?'
-                    )->execute([$guestId, 'password_reset']);
+                    guest_auth_clear_failed_email_action_otp($pdo, $guestId, 'password_reset', $code);
+                    unset($_SESSION['password_reset_last_request_at']);
                     error_log('Guest password reset OTP delivery failed: ' . $exception->getMessage());
                     $success = '';
                     $error = guest_auth_translate('password_reset_send_failed');
                 }
+            } else {
+                $success = '';
+                $error = guest_auth_translate('verification_resend_limited');
             }
         }
     } elseif ($action === 'resend_otp') {
@@ -152,14 +153,15 @@ if (!$resetStorageAvailable) {
                     try {
                         guest_auth_send_email_otp($pdo, $accountEmail, $code, 'password_reset');
                     } catch (RuntimeException $exception) {
-                        $pdo->prepare(
-                            'UPDATE guest_email_action_otps SET code_hash=NULL, expires_at=NULL
-                             WHERE guest_account_id=? AND purpose=?'
-                        )->execute([(int)$guestId, 'password_reset']);
+                        guest_auth_clear_failed_email_action_otp($pdo, (int)$guestId, 'password_reset', $code);
+                        unset($_SESSION['password_reset_last_request_at']);
                         error_log('Guest password reset OTP resend failed: ' . $exception->getMessage());
                         $success = '';
                         $error = guest_auth_translate('password_reset_send_failed');
                     }
+                } else {
+                    $success = '';
+                    $error = guest_auth_translate('verification_resend_limited');
                 }
             }
         }
@@ -231,7 +233,7 @@ if (!$resetStorageAvailable) {
 
 if ($otpRequested && !$otpVerified) {
     $guestId = filter_var($_SESSION['password_reset_guest_id'] ?? null, FILTER_VALIDATE_INT);
-    if ($signedIn && $guestId !== false && $guestId !== null && $guestId > 0) {
+    if ($guestId !== false && $guestId !== null && $guestId > 0) {
         $resendWaitSeconds = guest_auth_email_action_otp_resend_wait($pdo, (int)$guestId, 'password_reset');
     } elseif (!$signedIn) {
         $lastRequestAt = filter_var($_SESSION['password_reset_last_request_at'] ?? null, FILTER_VALIDATE_INT);
