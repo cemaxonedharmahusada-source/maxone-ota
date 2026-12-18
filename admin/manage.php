@@ -320,17 +320,25 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         $vals['is_active']=$isActive;
       }
       if($type==='promos'){
-        $price=filter_var($_POST['price_per_night']??'0',FILTER_VALIDATE_INT,['options'=>['min_range'=>0,'max_range'=>999999999999]]);
+        $masterPriceDefault=0;
+        $masterInventoryDefault=0;
+        if($id>0){
+          $roomDefaultsQuery=$pdo->prepare('SELECT price_per_night,inventory_count FROM promos WHERE id=?');
+          $roomDefaultsQuery->execute([$id]);
+          $roomDefaults=$roomDefaultsQuery->fetch(PDO::FETCH_ASSOC);
+          if(!is_array($roomDefaults))throw new RuntimeException('Tipe kamar yang akan diperbarui tidak ditemukan.');
+          $masterPriceDefault=(int)$roomDefaults['price_per_night'];
+          $masterInventoryDefault=(int)$roomDefaults['inventory_count'];
+        }
         $breakfastRate=filter_var($_POST['breakfast_rate']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>0,'max_range'=>999999999999]]);
         $breakfastGuests=filter_var($_POST['breakfast_guests']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>20]]);
         $maxAdults=filter_var($_POST['max_adults']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>20]]);
-        $inventory=filter_var($_POST['inventory_count']??'0',FILTER_VALIDATE_INT,['options'=>['min_range'=>0,'max_range'=>10000]]);
         $available=filter_var($_POST['is_available']??null,FILTER_VALIDATE_INT);
         $roomCode=trim((string)($_POST['dedge_room_code']??''));
         $ratePlanCode=trim((string)($_POST['dedge_rate_plan_code']??''));
-        if($price===false||$breakfastRate===false||$breakfastGuests===false||$maxAdults===false||$inventory===false||!in_array($available,[0,1],true)
+        if($breakfastRate===false||$breakfastGuests===false||$maxAdults===false||!in_array($available,[0,1],true)
           ||mb_strlen($roomCode)>64||mb_strlen($ratePlanCode)>64){
-          throw new RuntimeException('Harga, jumlah tamu sarapan, batas dewasa, jumlah kamar, status, atau kode D-EDGE tidak valid.');
+          throw new RuntimeException('Harga Breakfast, jumlah tamu sarapan, batas dewasa, status, atau kode D-EDGE tidak valid.');
         }
         $roomAmenitiesInput=$_POST['room_amenities']??[];
         if(($_POST['room_amenities_submitted']??'')!=='1'||!is_array($roomAmenitiesInput)){
@@ -344,11 +352,11 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
           $roomAmenities[]=$amenity;
         }
         $roomAmenities=array_values(array_unique($roomAmenities));
-        $vals['price_per_night']=$price;
+        $vals['price_per_night']=$masterPriceDefault;
         $vals['breakfast_rate']=$breakfastRate;
         $vals['breakfast_guests']=$breakfastGuests;
         $vals['max_adults']=$maxAdults;
-        $vals['inventory_count']=$inventory;
+        $vals['inventory_count']=$masterInventoryDefault;
         $vals['is_available']=$available;
         $vals['amenities_json']=json_encode($roomAmenities,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
         $vals['dedge_room_code']=$roomCode!==''?$roomCode:null;
@@ -592,7 +600,7 @@ include __DIR__ . '/layout-header.php';
     <div>
       <span class="admin-kicker">INVENTARIS &amp; RESERVASI</span>
       <h1>Tipe kamar</h1>
-      <p>Kelola informasi, tarif, ketersediaan, dan foto kamar untuk ditampilkan kepada tamu.</p>
+      <p>Kelola informasi dan foto kamar. Harga harian serta kuota direct booking diatur melalui Allotment &amp; Harga.</p>
     </div>
     <a class="btn btn-primary room-create-button" href="#contentForm" data-room-open>
       <i class="fas fa-plus mr-2" aria-hidden="true"></i>Tambah tipe kamar
@@ -601,7 +609,7 @@ include __DIR__ . '/layout-header.php';
   <div class="room-summary-grid" aria-label="Ringkasan tipe kamar">
     <article class="room-summary-card"><span>Total tipe kamar</span><strong><?=$roomSummary['types']?></strong><small>Jenis kamar terdaftar</small></article>
     <article class="room-summary-card"><span>Aktif untuk reservasi</span><strong><?=$roomSummary['available']?></strong><small>Tipe kamar yang tampil kepada tamu</small></article>
-    <article class="room-summary-card"><span>Total unit</span><strong><?=number_format($roomSummary['units'])?></strong><small>Jumlah kamar dari seluruh tipe</small></article>
+    <article class="room-summary-card"><span>Total kuota default</span><strong><?=number_format($roomSummary['units'])?></strong><small>Nilai fallback tipe kamar, bukan kuota harian</small></article>
   </div>
 </section>
 <section class="content room-type-page">
@@ -719,7 +727,7 @@ include __DIR__ . '/layout-header.php';
 <details class="promo-form-disclosure room-form-disclosure" id="contentForm" <?=$roomFormOpen?'open':''?>>
   <summary class="promo-form-summary room-form-summary">
     <span class="promo-form-summary-icon"><i class="fas <?=$edit?'fa-pen':'fa-bed'?>" aria-hidden="true"></i></span>
-    <span class="promo-form-summary-copy"><strong><?=$edit?'Edit tipe kamar':'Tambah tipe kamar'?></strong><small><?=$edit?'Perbarui informasi dan pengaturan tipe kamar ini.':'Isi informasi kamar, tarif, foto, dan fasilitas.'?></small></span>
+    <span class="promo-form-summary-copy"><strong><?=$edit?'Edit tipe kamar':'Tambah tipe kamar'?></strong><small><?=$edit?'Perbarui informasi tipe kamar. Atur kuota dan harga harian melalui Allotment & Harga.':'Isi informasi kamar, foto, dan fasilitas. Atur kuota dan harga harian melalui Allotment & Harga.'?></small></span>
     <span class="promo-form-summary-action room-form-summary-action" data-open-label="Tutup formulir" data-closed-label="Buka formulir"><?=$roomFormOpen?'Tutup formulir':'Buka formulir'?></span>
   </summary>
 <?php elseif($type==='restaurant_menu_items'):?>
@@ -731,6 +739,7 @@ include __DIR__ . '/layout-header.php';
   </summary>
 <?php endif;?>
 <div class="card card-primary admin-form-card <?=$type==='promo_codes'?'promo-form-card':($type==='promos'?'room-form-card':'')?>" <?=$type==='promo_codes'||$type==='promos'||$type==='restaurant_menu_items'?'':'id="contentForm"'?>><div class="card-header"><h3 class="card-title"><?=$edit?'Edit':'Tambah'?> <?=h(strtolower($typeLabels[$type]))?></h3></div><form method="post" enctype="multipart/form-data"><div class="card-body <?=$type==='promo_codes'?'promo-form-grid':($type==='promos'?'room-form-grid':'')?>"><input type="hidden" name="csrf" value="<?=h(csrf())?>"><input type="hidden" name="id" value="<?=h($edit['id']??'')?>"><input type="hidden" name="action" value="save">
+<?php if($type==='promos'):?><div class="alert alert-info admin-form-wide" role="note">Harga Room Only dan kuota harian dikelola melalui menu Allotment &amp; Harga. Tipe kamar baru memiliki nilai default 0 hingga harga dan kuota harian diatur. Harga Breakfast tetap diatur di formulir ini.</div><?php endif;?>
 <?php
 $selectedDiscountType=$formValues['discount_type']??$edit['discount_type']??'fixed';
 $selectedPromoType=$formValues['promo_type']??$edit['promo_type']??'promo_code';
@@ -739,6 +748,7 @@ $selectedPromoType=$formValues['promo_type']??$edit['promo_type']??'promo_code';
   $locale=null;
   $baseField=$f;
   if(preg_match('/_(en|zh)$/',$f,$match)){$locale=$match[1];$baseField=substr($f,0,-3);}
+  if($type==='promos'&&in_array($baseField,['price_per_night','inventory_count'],true))continue;
   $label=($locale?$languageLabels[$locale].' — ':'').($fieldLabels[$baseField]??ucwords(str_replace('_',' ',$baseField)));
   $inputId=$baseField==='image'
     ?'imageFile'
@@ -1002,7 +1012,7 @@ $selectedPromoType=$formValues['promo_type']??$edit['promo_type']??'promo_code';
   </div>
   <div class="card-body table-responsive room-list-wrap">
     <table class="table table-hover admin-content-table room-type-table">
-      <thead><tr><th scope="col">Tipe kamar</th><th scope="col">Harga &amp; unit</th><th scope="col">Status</th><th scope="col">Deskripsi</th><th scope="col">Integrasi D-EDGE</th><th scope="col"><span class="sr-only">Aksi</span></th></tr></thead>
+      <thead><tr><th scope="col">Tipe kamar</th><th scope="col">Default Room Only &amp; kuota</th><th scope="col">Status</th><th scope="col">Deskripsi</th><th scope="col">Integrasi D-EDGE</th><th scope="col"><span class="sr-only">Aksi</span></th></tr></thead>
       <tbody id="contentRows">
         <?php foreach($rows as $r):?>
         <tr data-content-row>
@@ -1021,8 +1031,8 @@ $selectedPromoType=$formValues['promo_type']??$edit['promo_type']??'promo_code';
             </div>
           </td>
           <td class="room-type-rate">
-            <strong>Rp <?=number_format((int)$r['price_per_night'],0,',','.')?></strong>
-            <small><?=number_format((int)$r['inventory_count'])?> unit</small>
+            <strong>Harga default Rp <?=number_format((int)$r['price_per_night'],0,',','.')?></strong>
+            <small>Kuota default <?=number_format((int)$r['inventory_count'])?> unit</small>
             <small>Breakfast Rp <?=number_format((int)$r['breakfast_rate'],0,',','.')?> / tamu / malam</small>
             <small>Sarapan untuk <?=(int)$r['breakfast_guests']?> tamu / kamar</small>
             <small>Maks. <?=(int)$r['max_adults']?> dewasa / kamar</small>
