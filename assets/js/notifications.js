@@ -4,6 +4,8 @@
     if (!text) return;
 
     let stack = document.getElementById('appToastStack');
+    const activeDialog = document.querySelector('dialog[open]');
+    const host = activeDialog || document.body;
     if (!stack) {
       stack = document.createElement('div');
       stack.id = 'appToastStack';
@@ -12,8 +14,8 @@
       stack.setAttribute('aria-live', 'polite');
       stack.setAttribute('aria-relevant', 'additions');
       stack.setAttribute('aria-label', 'Notifikasi');
-      document.body.append(stack);
     }
+    if (stack.parentElement !== host) host.append(stack);
 
     const toast = document.createElement('div');
     toast.className = 'app-toast';
@@ -54,7 +56,7 @@
   };
 
   const notifySuccessSource = source => {
-    if (source.dataset.appToastShown === 'true' || source.closest('[hidden]')) return;
+    if (source.dataset.appToastShown === 'true' || source.closest('[hidden],dialog[open]')) return;
     const message = source.textContent.trim();
     if (!message) return;
     source.dataset.appToastShown = 'true';
