@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/includes/room-booking.php';
-require_once dirname(__DIR__) . '/includes/room-booking-bill-pdf.php';
+require_once dirname(__DIR__) . '/includes/room-booking-email.php';
 
 function room_booking_voucher_assert(bool $condition, string $message): void
 {
@@ -123,6 +123,24 @@ $pdf = maxone_room_booking_bill_pdf($pdo, $booking['invoice_number']);
 room_booking_voucher_assert(
     str_starts_with($pdf, '%PDF-') && strlen($pdf) > 3000,
     'A confirmed booking should render as a non-empty PDF voucher.'
+);
+$hotelAttachment = maxone_room_booking_hotel_confirmation_pdf_attachment($pdo, $booking['invoice_number']);
+room_booking_voucher_assert(
+    $hotelAttachment['filename'] === 'Voucher-Reservasi-' . $booking['invoice_number'] . '.pdf'
+        && $hotelAttachment['content_type'] === 'application/pdf'
+        && str_starts_with($hotelAttachment['content'], '%PDF-'),
+    'Hotel confirmation emails should receive the confirmed booking voucher as a PDF attachment.'
+);
+$hotelEmailHtml = maxone_room_booking_hotel_email_html(
+    array_merge($booking, [
+        'hotel_name' => 'MAXONE Hotel Dharmahusada',
+        'room_name' => 'Deluxe Room',
+    ]),
+    []
+);
+room_booking_voucher_assert(
+    strpos($hotelEmailHtml, $hotelAttachment['filename']) !== false,
+    'The hotel email should identify the attached voucher by filename.'
 );
 $pdo->exec("UPDATE room_bookings SET payment_status='pending', booking_status='pending' WHERE invoice_number='ROOM270410ABCDEF123456'");
 $reservationPdf = maxone_room_booking_reservation_pdf($pdo, $booking['invoice_number']);

@@ -284,6 +284,7 @@ function maxone_room_booking_hotel_email_html(array $booking, array $inlineImage
             . $background . ';color:#25282a;font-size:13px;font-weight:600;line-height:1.55">'
             . maxone_room_booking_email_escape($row[1]) . '</td></tr>';
     }
+    $attachmentFilename = 'Voucher-Reservasi-' . (string)$booking['invoice_number'] . '.pdf';
 
     return '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         . '<title>Booking confirmed - ' . maxone_room_booking_email_escape((string)$booking['invoice_number']) . '</title>'
@@ -304,6 +305,8 @@ function maxone_room_booking_hotel_email_html(array $booking, array $inlineImage
         . '<p style="margin:0 0 16px;color:#4f5964;font-size:14px;line-height:1.6">Berikut detail reservasi kamar yang telah terkonfirmasi.</p>'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #e0e0e0;border-collapse:collapse">'
         . $details . '</table>'
+        . '<p style="margin:16px 0 0;padding:12px 14px;border:1px solid #d6d6d6;border-radius:8px;background:#f5f5f5;color:#10243d;font-size:13px;line-height:1.55">Voucher reservasi PDF terlampir: <strong>'
+        . maxone_room_booking_email_escape($attachmentFilename) . '</strong>.</p>'
         . '</td></tr><tr><td colspan="2" style="padding:14px 18px;border-top:1px solid #e0e0e0;background:#f5f5f5;color:#6d7476;font-size:11px;line-height:1.5;text-align:center">'
         . $hotelName . ' · Notifikasi otomatis reservasi</td></tr></table>'
         . '</td></tr></table></body></html>';
@@ -651,6 +654,15 @@ function maxone_room_booking_hotel_notification_email(PDO $pdo, ?array $booking 
     return $recipient;
 }
 
+function maxone_room_booking_hotel_confirmation_pdf_attachment(PDO $pdo, string $invoice): array
+{
+    return [
+        'filename' => 'Voucher-Reservasi-' . $invoice . '.pdf',
+        'content_type' => 'application/pdf',
+        'content' => maxone_room_booking_bill_pdf($pdo, $invoice),
+    ];
+}
+
 function maxone_room_booking_send_hotel_confirmation_email(PDO $pdo, string $invoice): bool
 {
     $booking = maxone_room_booking_email_details($pdo, $invoice);
@@ -703,7 +715,10 @@ function maxone_room_booking_send_hotel_confirmation_email(PDO $pdo, string $inv
             }
         }
         $bodyLines[] = '';
+        $bodyLines[] = 'Voucher reservasi terlampir dalam format PDF.';
+        $bodyLines[] = '';
         $bodyLines[] = (string)($booking['hotel_name'] ?: 'MAXONE Hotel Dharmahusada');
+        $attachment = maxone_room_booking_hotel_confirmation_pdf_attachment($pdo, $invoice);
         $inlineImages = maxone_room_booking_email_inline_images();
         $html = maxone_room_booking_hotel_email_html($booking, $inlineImages);
         maxone_smtp_send(
@@ -711,7 +726,7 @@ function maxone_room_booking_send_hotel_confirmation_email(PDO $pdo, string $inv
             $recipient,
             'Booking confirmed - ' . $invoice,
             implode("\r\n", $bodyLines),
-            [],
+            [$attachment],
             $html,
             $inlineImages
         );
