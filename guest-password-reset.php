@@ -270,7 +270,7 @@ include __DIR__ . '/includes/guest-page-header.php';
       <?php endif; ?>
       <button class="button guest-password-reset-submit" type="submit" <?php if (!$resetStorageAvailable): ?>disabled aria-describedby="passwordResetSetupError"<?php endif; ?>><?=h(guest_auth_translate('password_reset_request'))?></button>
     </form>
-    <a class="guest-password-reset-back-link" href="<?=$signedIn ? 'guest-profile.php' : 'guest-login.php'?>"><span aria-hidden="true">&larr;</span> <?=h(guest_auth_translate('password_reset_back'))?></a>
+    <a class="guest-password-reset-back-control" href="<?=$signedIn ? 'guest-profile.php' : 'guest-login.php'?>"><span aria-hidden="true">&larr;</span> <?=h(guest_auth_translate('password_reset_back'))?></a>
   <?php elseif (!$otpVerified): ?>
     <form class="guest-account-form" method="post" action="guest-password-reset.php">
       <input type="hidden" name="csrf" value="<?=h(csrf())?>">
@@ -293,7 +293,7 @@ include __DIR__ . '/includes/guest-page-header.php';
     <form class="guest-account-form guest-password-reset-back-form" method="post" action="guest-password-reset.php">
       <input type="hidden" name="csrf" value="<?=h(csrf())?>">
       <input type="hidden" name="action" value="back_to_email">
-      <button class="button guest-password-reset-back" type="submit"><?=h(guest_auth_translate('password_reset_back'))?></button>
+      <button class="guest-password-reset-back-control" type="submit"><span aria-hidden="true">&larr;</span> <?=h(guest_auth_translate('password_reset_back'))?></button>
     </form>
   <?php elseif ($resetStorageAvailable): ?>
     <form class="guest-account-form" method="post" action="guest-password-reset.php">
@@ -310,7 +310,7 @@ include __DIR__ . '/includes/guest-page-header.php';
     <form class="guest-account-form guest-password-reset-back-form" method="post" action="guest-password-reset.php">
       <input type="hidden" name="csrf" value="<?=h(csrf())?>">
       <input type="hidden" name="action" value="back_to_email">
-      <button class="button guest-password-reset-back" type="submit"><?=h(guest_auth_translate('password_reset_back'))?></button>
+      <button class="guest-password-reset-back-control" type="submit"><span aria-hidden="true">&larr;</span> <?=h(guest_auth_translate('password_reset_back'))?></button>
     </form>
   <?php endif; ?>
 </section>
