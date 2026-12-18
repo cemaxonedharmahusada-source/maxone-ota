@@ -94,7 +94,7 @@ if (!$resetStorageAvailable) {
             $resendWaitSeconds = guest_auth_email_action_otp_resend_wait($pdo, $guestId, 'password_reset');
             if ($code !== null) {
                 try {
-                    guest_auth_send_email_otp($pdo, $email, $code);
+                    guest_auth_send_email_otp($pdo, $email, $code, 'password_reset');
                     $success = guest_auth_translate('password_reset_notice');
                 } catch (RuntimeException $exception) {
                     $pdo->prepare(
@@ -125,7 +125,7 @@ if (!$resetStorageAvailable) {
                 $resendWaitSeconds = guest_auth_email_action_otp_resend_wait($pdo, (int)$guestId, 'password_reset');
                 if ($code !== null) {
                     try {
-                        guest_auth_send_email_otp($pdo, $accountEmail, $code);
+                        guest_auth_send_email_otp($pdo, $accountEmail, $code, 'password_reset');
                     } catch (RuntimeException $exception) {
                         $pdo->prepare(
                             'UPDATE guest_email_action_otps SET code_hash=NULL, expires_at=NULL
@@ -198,7 +198,7 @@ if ($otpRequested) {
         $lastRequestAt = filter_var($_SESSION['password_reset_last_request_at'] ?? null, FILTER_VALIDATE_INT);
         $resendWaitSeconds = $lastRequestAt === false || $lastRequestAt === null
             ? 0
-            : max(0, 180 - (time() - $lastRequestAt));
+            : max(0, guest_auth_email_action_otp_lifetime_seconds('password_reset') - (time() - $lastRequestAt));
     }
 }
 

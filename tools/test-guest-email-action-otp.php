@@ -39,7 +39,8 @@ $pdo->exec(
         (2,'unverified@example.com',NULL,'" . password_hash('oldpassword', PASSWORD_DEFAULT) . "'),
         (3,'attempts@example.com','2026-01-01 00:00:00','" . password_hash('oldpassword', PASSWORD_DEFAULT) . "'),
         (4,'expired@example.com','2026-01-01 00:00:00','" . password_hash('oldpassword', PASSWORD_DEFAULT) . "'),
-        (5,'profile-password@example.com','2026-01-01 00:00:00','" . password_hash('oldpassword', PASSWORD_DEFAULT) . "')"
+        (5,'profile-password@example.com','2026-01-01 00:00:00','" . password_hash('oldpassword', PASSWORD_DEFAULT) . "'),
+        (6,'expired-password@example.com','2026-01-01 00:00:00','" . password_hash('oldpassword', PASSWORD_DEFAULT) . "')"
 );
 
 $code = guest_auth_create_email_action_otp($pdo, 1, 'password_reset');
@@ -55,7 +56,21 @@ guest_email_action_otp_assert(
     'The action OTP must be stored as a password hash.'
 );
 $waitSeconds = guest_auth_email_action_otp_resend_wait($pdo, 1, 'password_reset');
-guest_email_action_otp_assert($waitSeconds > 0 && $waitSeconds <= 180, 'Action OTP resend must have a three-minute cooldown.');
+guest_email_action_otp_assert(
+    guest_auth_email_action_otp_lifetime_seconds('password_reset') === 90
+        && $waitSeconds > 0
+        && $waitSeconds <= 90,
+    'Password reset OTPs must have a 90-second lifetime and resend cooldown.'
+);
+guest_email_action_otp_assert(
+    strpos(guest_auth_email_otp_content($code, 'password_reset')['plain'], '90 detik') !== false,
+    'Password reset email must state the 90-second OTP lifetime.'
+);
+guest_email_action_otp_assert(
+    guest_auth_email_action_otp_lifetime_seconds('profile_email_change') === 180
+        && strpos(guest_auth_email_otp_content($code, 'profile_email_change')['plain'], '3 menit') !== false,
+    'Profile email-change OTPs must retain their three-minute lifetime.'
+);
 guest_email_action_otp_assert(
     guest_auth_create_email_action_otp($pdo, 1, 'password_reset') === null,
     'An action OTP must not be reissued during its cooldown.'
@@ -134,6 +149,18 @@ $pdo->prepare(
 guest_email_action_otp_assert(
     guest_auth_verify_email_action_otp($pdo, 4, 'profile_email_change', $expiredCode) === 'expired',
     'An OTP should never remain valid beyond three minutes from send time.'
+);
+
+$expiredPasswordCode = guest_auth_create_email_action_otp($pdo, 6, 'password_reset');
+guest_email_action_otp_assert(is_string($expiredPasswordCode), 'A password reset OTP should be issued for expiry testing.');
+$sentAt = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('-91 seconds')->format('Y-m-d H:i:s');
+$expiry = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('+3 minutes')->format('Y-m-d H:i:s');
+$pdo->prepare(
+    "UPDATE guest_email_action_otps SET sent_at=?, expires_at=? WHERE guest_account_id=6 AND purpose='password_reset'"
+)->execute([$sentAt, $expiry]);
+guest_email_action_otp_assert(
+    guest_auth_verify_email_action_otp($pdo, 6, 'password_reset', $expiredPasswordCode) === 'expired',
+    'A password reset OTP must expire after 90 seconds even if its stored expiry is later.'
 );
 
 echo "Guest email action OTP tests passed.\n";

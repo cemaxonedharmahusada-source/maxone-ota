@@ -27,7 +27,7 @@ function guest_auth_translate(string $key): string
         'login_submit' => ['Masuk ke akun', 'Sign in', '登录账户'],
         'forgot_password' => ['Lupa kata sandi?', 'Forgot password?', '忘记密码？'],
         'password_reset_heading' => ['Atur ulang kata sandi', 'Reset your password', '重置密码'],
-        'password_reset_intro' => ['Masukkan email akun Anda. Kami akan mengirim OTP 6 digit ke email Anda.', 'Enter your account email. If an account matches, we will send a 6-digit OTP valid for 3 minutes.', '请输入账户邮箱。如账户匹配，我们将发送有效期为 3 分钟的 6 位验证码。'],
+        'password_reset_intro' => ['Masukkan email akun Anda. Kami akan mengirim OTP 6 digit yang berlaku selama 90 detik.', 'Enter your account email. If an account matches, we will send a 6-digit OTP valid for 90 seconds.', '请输入账户邮箱。如账户匹配，我们将发送有效期为 90 秒的 6 位验证码。'],
         'password_reset_request' => ['Kirim OTP', 'Send OTP', '发送验证码'],
         'password_reset_notice' => ['Jika email cocok dengan akun terverifikasi, OTP akan dikirim bila tidak sedang cooldown. Periksa kotak masuk atau folder spam, lalu coba lagi setelah hitung mundur selesai.', 'If the email matches a verified account, an OTP will be sent when it is not in cooldown. Check your inbox or spam folder, then try again after the countdown.', '如果邮箱对应已验证账户且不在冷却期内，我们会发送验证码。请检查收件箱或垃圾邮件文件夹，并在倒计时结束后重试。'],
         'password_reset_send_failed' => ['OTP belum dapat dikirim. Periksa konfigurasi email atau coba kirim ulang setelah hitung mundur selesai.', 'The OTP could not be sent. Check the email configuration or try resending after the countdown.', '验证码无法发送，请检查邮件配置或在倒计时结束后重试。'],
@@ -577,9 +577,15 @@ function guest_auth_email_action_purpose(string $purpose): string
     return $purpose;
 }
 
+function guest_auth_email_action_otp_lifetime_seconds(string $purpose): int
+{
+    return guest_auth_email_action_purpose($purpose) === 'password_reset' ? 90 : 180;
+}
+
 function guest_auth_create_email_action_otp(PDO $pdo, int $guestId, string $purpose): ?string
 {
     $purpose = guest_auth_email_action_purpose($purpose);
+    $lifetimeSeconds = guest_auth_email_action_otp_lifetime_seconds($purpose);
     $accountQuery = $pdo->prepare(
         'SELECT email_verified_at FROM guest_accounts WHERE id=? LIMIT 1'
     );
@@ -596,7 +602,7 @@ function guest_auth_create_email_action_otp(PDO $pdo, int $guestId, string $purp
     $otpQuery->execute([$guestId, $purpose]);
     $otp = $otpQuery->fetch(PDO::FETCH_ASSOC);
     $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
-    $cutoff = $now->modify('-180 seconds');
+    $cutoff = $now->modify('-' . $lifetimeSeconds . ' seconds');
     $windowStart = is_array($otp) ? ($otp['send_window_started_at'] ?? null) : null;
     $sendCount = is_array($otp) ? (int)$otp['send_count'] : 0;
     if (is_string($windowStart) && $windowStart !== '') {
@@ -634,7 +640,7 @@ function guest_auth_create_email_action_otp(PDO $pdo, int $guestId, string $purp
         );
         $updateQuery->execute([
             $codeHash,
-            $now->modify('+3 minutes')->format('Y-m-d H:i:s'),
+            $now->modify('+' . $lifetimeSeconds . ' seconds')->format('Y-m-d H:i:s'),
             $nowValue,
             $now->modify('-24 hours')->format('Y-m-d H:i:s'),
             $now->modify('-24 hours')->format('Y-m-d H:i:s'),
@@ -657,7 +663,7 @@ function guest_auth_create_email_action_otp(PDO $pdo, int $guestId, string $purp
             $guestId,
             $purpose,
             $codeHash,
-            $now->modify('+3 minutes')->format('Y-m-d H:i:s'),
+            $now->modify('+' . $lifetimeSeconds . ' seconds')->format('Y-m-d H:i:s'),
             $nowValue,
             $nowValue,
         ]);
@@ -673,6 +679,7 @@ function guest_auth_create_email_action_otp(PDO $pdo, int $guestId, string $purp
 function guest_auth_email_action_otp_resend_wait(PDO $pdo, int $guestId, string $purpose): int
 {
     $purpose = guest_auth_email_action_purpose($purpose);
+    $cooldownSeconds = guest_auth_email_action_otp_lifetime_seconds($purpose);
     $statement = $pdo->prepare(
         'SELECT sent_at, send_count, send_window_started_at
          FROM guest_email_action_otps WHERE guest_account_id=? AND purpose=? LIMIT 1'
@@ -690,7 +697,7 @@ function guest_auth_email_action_otp_resend_wait(PDO $pdo, int $guestId, string 
         if ($lastSent === false) {
             throw new RuntimeException('Waktu pengiriman OTP tersimpan tidak valid.');
         }
-        $waitSeconds = max($waitSeconds, 180 - ($now->getTimestamp() - $lastSent->getTimestamp()));
+        $waitSeconds = max($waitSeconds, $cooldownSeconds - ($now->getTimestamp() - $lastSent->getTimestamp()));
     }
     if ((int)$otp['send_count'] >= 5
         && is_string($otp['send_window_started_at'] ?? null)
@@ -711,6 +718,7 @@ function guest_auth_email_action_otp_resend_wait(PDO $pdo, int $guestId, string 
 function guest_auth_verify_email_action_otp(PDO $pdo, int $guestId, string $purpose, string $code): string
 {
     $purpose = guest_auth_email_action_purpose($purpose);
+    $lifetimeSeconds = guest_auth_email_action_otp_lifetime_seconds($purpose);
     if (preg_match('/^[0-9]{6}$/D', $code) !== 1) {
         return 'invalid';
     }
@@ -732,7 +740,7 @@ function guest_auth_verify_email_action_otp(PDO $pdo, int $guestId, string $purp
         throw new RuntimeException('Waktu pengiriman OTP tersimpan tidak valid.');
     }
     $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
-    if (min($otp['expires_at'], $sentAt->modify('+3 minutes')->format('Y-m-d H:i:s')) <= $now) {
+    if (min($otp['expires_at'], $sentAt->modify('+' . $lifetimeSeconds . ' seconds')->format('Y-m-d H:i:s')) <= $now) {
         $pdo->prepare(
             'UPDATE guest_email_action_otps SET code_hash=NULL, expires_at=NULL, attempts=0
              WHERE guest_account_id=? AND purpose=? AND code_hash=?'
@@ -886,11 +894,17 @@ function guest_auth_verify_email_otp(PDO $pdo, string $email, string $code): str
     return $verifiedAt !== false && $verifiedAt !== null ? 'already_verified' : 'expired';
 }
 
-function guest_auth_email_otp_content(string $code): array
+function guest_auth_email_otp_content(string $code, string $purpose = 'email_verification'): array
 {
     if (preg_match('/^[0-9]{6}$/D', $code) !== 1) {
         throw new InvalidArgumentException('Email verification code must contain six digits.');
     }
+    if (!in_array($purpose, ['email_verification', 'password_reset', 'profile_email_change'], true)) {
+        throw new InvalidArgumentException('Email OTP purpose is not supported.');
+    }
+    $expiryText = $purpose === 'password_reset'
+        ? ['Kode ini berlaku selama 90 detik sejak dikirim.', 'This code is valid for 90 seconds after it is sent.', '验证码自发送起 90 秒内有效。']
+        : ['Kode ini berlaku selama 3 menit sejak dikirim.', 'This code is valid for 3 minutes after it is sent.', '验证码自发送起 3 分钟内有效。'];
     $messages = [
         'id' => [
             'subject' => 'Kode OTP akun MAXONE',
@@ -899,7 +913,7 @@ function guest_auth_email_otp_content(string $code): array
             'title' => 'Kode OTP akun Anda',
             'intro' => 'Gunakan kode berikut untuk melanjutkan proses akun MAXONE Anda.',
             'code_label' => 'KODE OTP',
-            'expiry' => 'Kode ini berlaku selama 3 menit sejak dikirim.',
+            'expiry' => $expiryText[0],
             'security' => 'Demi keamanan, jangan bagikan kode ini kepada siapa pun.',
             'ignore' => 'Jika Anda tidak meminta kode ini, abaikan email ini.',
             'footer' => 'Email otomatis dari MAXONE Hotel Dharmahusada. Mohon jangan membalas email ini.',
@@ -911,7 +925,7 @@ function guest_auth_email_otp_content(string $code): array
             'title' => 'Your account OTP',
             'intro' => 'Use the following code to continue your MAXONE account request.',
             'code_label' => 'ONE-TIME CODE',
-            'expiry' => 'This code is valid for 3 minutes after it is sent.',
+            'expiry' => $expiryText[1],
             'security' => 'For your security, do not share this code with anyone.',
             'ignore' => 'If you did not request this code, you can ignore this email.',
             'footer' => 'Automated email from MAXONE Hotel Dharmahusada. Please do not reply.',
@@ -923,7 +937,7 @@ function guest_auth_email_otp_content(string $code): array
             'title' => '您的账户验证码',
             'intro' => '请使用以下验证码继续处理您的 MAXONE 账户请求。',
             'code_label' => '一次性验证码',
-            'expiry' => '验证码自发送起 3 分钟内有效。',
+            'expiry' => $expiryText[2],
             'security' => '为了您的账户安全，请勿与任何人分享此验证码。',
             'ignore' => '如果您没有请求此验证码，请忽略此邮件。',
             'footer' => 'MAXONE Dharmahusada 酒店自动发送的邮件，请勿直接回复。',
@@ -982,10 +996,10 @@ function guest_auth_email_otp_content(string $code): array
     ];
 }
 
-function guest_auth_send_email_otp(PDO $pdo, string $email, string $code): void
+function guest_auth_send_email_otp(PDO $pdo, string $email, string $code, string $purpose = 'email_verification'): void
 {
     require_once __DIR__ . '/smtp-mailer.php';
-    $content = guest_auth_email_otp_content($code);
+    $content = guest_auth_email_otp_content($code, $purpose);
     maxone_smtp_send($pdo, $email, $content['subject'], $content['plain'], [], $content['html']);
 }
 

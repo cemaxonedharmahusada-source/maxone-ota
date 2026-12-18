@@ -173,7 +173,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = guest_auth_translate('verification_resend_limited');
             } else {
                 try {
-                    guest_auth_send_email_otp($pdo, (string)$user['email'], $code);
+                    guest_auth_send_email_otp($pdo, (string)$user['email'], $code, 'profile_email_change');
                     $success = guest_auth_translate('profile_email_otp_sent');
                 } catch (RuntimeException $exception) {
                     $pdo->prepare(
@@ -196,7 +196,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = guest_auth_translate('verification_resend_limited');
         } else {
             try {
-                guest_auth_send_email_otp($pdo, (string)$user['email'], $code);
+                guest_auth_send_email_otp($pdo, (string)$user['email'], $code, 'password_reset');
                 $success = guest_auth_translate('password_change_otp_sent');
             } catch (RuntimeException $exception) {
                 $pdo->prepare(
@@ -235,7 +235,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = guest_auth_translate('verification_resend_limited');
             } else {
                 try {
-                    guest_auth_send_email_otp($pdo, (string)$user['email'], $code);
+                    guest_auth_send_email_otp($pdo, (string)$user['email'], $code, 'password_reset');
                     $success = guest_auth_translate('password_change_otp_sent');
                 } catch (RuntimeException $exception) {
                     $pdo->prepare(
