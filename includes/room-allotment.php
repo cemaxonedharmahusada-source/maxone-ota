@@ -52,6 +52,123 @@ function maxone_room_allotment_get_override(PDO $pdo, int $roomTypeId, string $s
     ];
 }
 
+function maxone_room_allotment_booked_rooms_for_date(array $bookings, string $stayDate): int
+{
+    $stayDate = maxone_room_allotment_parse_date($stayDate)->format('Y-m-d');
+    $bookedRooms = 0;
+    foreach ($bookings as $booking) {
+        if ((string)$booking['checkin'] <= $stayDate && (string)$booking['checkout'] > $stayDate) {
+            $bookedRooms += (int)$booking['room_count'];
+        }
+    }
+
+    return $bookedRooms;
+}
+
+function maxone_room_allotment_availability_state(int $availableRooms, bool $stopSell): string
+{
+    if ($stopSell) {
+        return 'stop_sell';
+    }
+    if ($availableRooms <= 0) {
+        return 'sold_out';
+    }
+    if ($availableRooms <= 2) {
+        return 'low';
+    }
+
+    return 'available';
+}
+
+function maxone_room_allotment_history(
+    PDO $pdo,
+    int $roomTypeId,
+    ?string $from,
+    ?string $through,
+    int $page,
+    int $pageSize = 100
+): array {
+    if ($roomTypeId < 0 || $page < 1 || $pageSize < 1 || $pageSize > 500) {
+        throw new InvalidArgumentException('Filter riwayat allotment tidak valid.');
+    }
+    $from = $from === null || $from === ''
+        ? null
+        : maxone_room_allotment_parse_date($from)->format('Y-m-d');
+    $through = $through === null || $through === ''
+        ? null
+        : maxone_room_allotment_parse_date($through)->format('Y-m-d');
+    if ($from !== null && $through !== null && $from > $through) {
+        throw new InvalidArgumentException('Tanggal awal riwayat tidak boleh melewati tanggal akhir.');
+    }
+
+    $allotmentConditions = [];
+    $bookingConditions = [];
+    $parameters = [];
+    if ($roomTypeId > 0) {
+        $allotmentConditions[] = 'ria.room_type_id=?';
+        $bookingConditions[] = 'booking.room_type_id=?';
+        $parameters[] = $roomTypeId;
+    }
+    if ($from !== null) {
+        $allotmentConditions[] = 'ria.stay_date>=?';
+        $bookingConditions[] = 'booking.checkout>?';
+        $parameters[] = $from;
+    }
+    if ($through !== null) {
+        $allotmentConditions[] = 'ria.stay_date<=?';
+        $bookingConditions[] = 'booking.checkin<=?';
+        $parameters[] = $through;
+    }
+
+    $allotmentWhere = $allotmentConditions === [] ? '' : ' WHERE ' . implode(' AND ', $allotmentConditions);
+    $bookingWhere = $bookingConditions === [] ? '' : ' WHERE ' . implode(' AND ', $bookingConditions);
+    $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+    $bookingCreatedAtUtc = $driver === 'mysql'
+        ? 'DATE_SUB(booking.created_at, INTERVAL TIMESTAMPDIFF(SECOND, UTC_TIMESTAMP(), CURRENT_TIMESTAMP()) SECOND)'
+        : 'booking.created_at';
+    $historyRowsSql = "SELECT 'allotment' AS event_type, ria.id AS event_id, ria.room_type_id,
+                              ria.room_type_title, ria.stay_date AS stay_from, ria.stay_date AS stay_through,
+                              ria.admin_id, ria.action, ria.changes_json, NULL AS room_count,
+                              NULL AS booking_status, NULL AS payment_status, ria.created_at
+                       FROM room_inventory_admin_audit ria"
+        . $allotmentWhere
+        . " UNION ALL
+           SELECT 'booking' AS event_type, booking.id AS event_id, booking.room_type_id,
+                  COALESCE(NULLIF(booking.room_name_snapshot, ''), room_type.title) AS room_type_title,
+                  booking.checkin AS stay_from, booking.checkout AS stay_through, NULL AS admin_id,
+                  'booking' AS action, NULL AS changes_json, booking.room_count,
+                  booking.booking_status, booking.payment_status, " . $bookingCreatedAtUtc . " AS created_at
+           FROM room_bookings booking
+           LEFT JOIN promos room_type ON room_type.id=booking.room_type_id"
+        . $bookingWhere;
+
+    $countQuery = $pdo->prepare('SELECT COUNT(*) FROM (' . $historyRowsSql . ') allotment_history');
+    $countQuery->execute(array_merge($parameters, $parameters));
+    $total = (int)$countQuery->fetchColumn();
+    $pageCount = max(1, (int)ceil($total / $pageSize));
+    $page = min($page, $pageCount);
+    $offset = ($page - 1) * $pageSize;
+
+    $historyQuery = $pdo->prepare(
+        'SELECT history.*, account.username
+         FROM (' . $historyRowsSql . ') history
+         LEFT JOIN admins account ON account.id=history.admin_id
+         ORDER BY history.created_at DESC, history.event_type ASC, history.event_id DESC
+         LIMIT ' . $pageSize . ' OFFSET ' . $offset
+    );
+    $historyQuery->execute(array_merge($parameters, $parameters));
+    $entries = $historyQuery->fetchAll(PDO::FETCH_ASSOC);
+
+    return [
+        'entries' => $entries,
+        'total' => $total,
+        'page' => $page,
+        'page_count' => $pageCount,
+        'first' => $total === 0 ? 0 : $offset + 1,
+        'last' => min($offset + $pageSize, $total),
+    ];
+}
+
 function maxone_room_allotment_record_audit(
     PDO $pdo,
     int $roomTypeId,

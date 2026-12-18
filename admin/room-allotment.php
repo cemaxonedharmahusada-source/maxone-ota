@@ -247,52 +247,31 @@ if ($historyFilterMessage === '' && $historyFrom !== '' && $historyThrough !== '
     $historyFilterMessage = 'Tanggal awal riwayat tidak boleh melewati tanggal akhir.';
 }
 
-$auditWhere = [];
-$auditParams = [];
-if ($historyFilterMessage === '') {
-    if ($historyRoomTypeId > 0) {
-        $auditWhere[] = 'ria.room_type_id=?';
-        $auditParams[] = $historyRoomTypeId;
-    }
-    if ($historyFrom !== '') {
-        $auditWhere[] = 'ria.stay_date>=?';
-        $auditParams[] = $historyFrom;
-    }
-    if ($historyThrough !== '') {
-        $auditWhere[] = 'ria.stay_date<=?';
-        $auditParams[] = $historyThrough;
-    }
-}
-$auditFilterSql = $auditWhere === [] ? '' : ' WHERE ' . implode(' AND ', $auditWhere);
 $auditEntries = [];
 $totalAuditEntries = 0;
 $auditPageSize = 100;
 $historyPage = 1;
 $historyPageCount = 1;
 if ($historyFilterMessage === '') {
-    $auditCountQuery = $pdo->prepare(
-        'SELECT COUNT(*) FROM room_inventory_admin_audit ria' . $auditFilterSql
-    );
-    $auditCountQuery->execute($auditParams);
-    $totalAuditEntries = (int)$auditCountQuery->fetchColumn();
-    $historyPageCount = max(1, (int)ceil($totalAuditEntries / $auditPageSize));
     $requestedHistoryPage = filter_var($_GET['history_page'] ?? '1', FILTER_VALIDATE_INT);
     if ($requestedHistoryPage !== false && $requestedHistoryPage !== null && $requestedHistoryPage > 0) {
-        $historyPage = min((int)$requestedHistoryPage, $historyPageCount);
+        $historyPage = (int)$requestedHistoryPage;
     }
-    $auditOffset = ($historyPage - 1) * $auditPageSize;
-    $auditSql = 'SELECT ria.room_type_title, ria.stay_date, ria.admin_id, ria.action,
-                        ria.changes_json, ria.created_at, account.username
-                 FROM room_inventory_admin_audit ria
-                 LEFT JOIN admins account ON account.id=ria.admin_id'
-        . $auditFilterSql
-        . ' ORDER BY ria.created_at DESC, ria.id DESC LIMIT ' . $auditPageSize . ' OFFSET ' . $auditOffset;
-    $auditQuery = $pdo->prepare($auditSql);
-    $auditQuery->execute($auditParams);
-    $auditEntries = $auditQuery->fetchAll(PDO::FETCH_ASSOC);
+    $history = maxone_room_allotment_history(
+        $pdo,
+        $historyRoomTypeId,
+        $historyFrom,
+        $historyThrough,
+        $historyPage,
+        $auditPageSize
+    );
+    $auditEntries = $history['entries'];
+    $totalAuditEntries = $history['total'];
+    $historyPage = $history['page'];
+    $historyPageCount = $history['page_count'];
 }
-$firstAuditEntry = $totalAuditEntries === 0 ? 0 : (($historyPage - 1) * $auditPageSize) + 1;
-$lastAuditEntry = min($historyPage * $auditPageSize, $totalAuditEntries);
+$firstAuditEntry = $historyFilterMessage === '' ? $history['first'] : 0;
+$lastAuditEntry = $historyFilterMessage === '' ? $history['last'] : 0;
 $historyPageParams = [
     'room_type_id' => $selectedRoomTypeId,
     'month' => $month,
@@ -350,12 +329,7 @@ if ($selectedRoomType !== null) {
     for ($stayDate = $monthStart; $stayDate < $monthEnd; $stayDate = $stayDate->modify('+1 day')) {
         $dateKey = $stayDate->format('Y-m-d');
         $override = $calendarOverrides[$dateKey] ?? [];
-        $occupied = 0;
-        foreach ($occupiedBookings as $booking) {
-            if ((string)$booking['checkin'] <= $dateKey && (string)$booking['checkout'] > $dateKey) {
-                $occupied += (int)$booking['room_count'];
-            }
-        }
+        $occupied = maxone_room_allotment_booked_rooms_for_date($occupiedBookings, $dateKey);
         $totalUnits = array_key_exists('units_total', $override) && $override['units_total'] !== null
             ? (int)$override['units_total']
             : (int)$selectedRoomType['inventory_count'];
@@ -532,16 +506,18 @@ include __DIR__ . '/layout-header.php';
             $dayOverride = $day['override'];
             $hasOverride = $dayOverride !== [];
             $isToday = $day['date_key'] === $today->format('Y-m-d');
-            $availabilityClass = $day['stop_sell']
-                ? 'is-stop-sell'
-                : ($day['available_units'] === 0
-                    ? 'is-sold-out'
-                    : ($day['available_units'] <= 2 ? 'is-low' : 'is-available'));
-            $availabilityLabel = $day['stop_sell']
-                ? 'Stop Sell'
-                : ($day['available_units'] === 0
-                    ? 'Habis'
-                    : ($day['available_units'] <= 2 ? 'Menipis' : 'Tersedia'));
+            $availabilityState = maxone_room_allotment_availability_state(
+                (int)$day['available_units'],
+                (bool)$day['stop_sell']
+            );
+            $availabilityPresentation = [
+                'available' => ['class' => 'is-available', 'label' => 'Tersedia'],
+                'low' => ['class' => 'is-low', 'label' => 'Menipis'],
+                'sold_out' => ['class' => 'is-sold-out', 'label' => 'Habis'],
+                'stop_sell' => ['class' => 'is-stop-sell', 'label' => 'Stop Sell'],
+            ][$availabilityState];
+            $availabilityClass = $availabilityPresentation['class'];
+            $availabilityLabel = $availabilityPresentation['label'];
           ?>
           <article class="room-allotment-day <?=$availabilityClass?><?=$isToday ? ' is-today' : ''?>">
             <div class="room-allotment-day-heading">
@@ -585,7 +561,7 @@ include __DIR__ . '/layout-header.php';
       <div class="card-header room-allotment-history-header">
         <div>
           <h2>Riwayat Perubahan</h2>
-          <p>Perubahan kuota, harga, dan Stop Sell yang tersimpan oleh admin.</p>
+          <p>Perubahan kuota, harga, Stop Sell, dan reservasi kamar.</p>
         </div>
         <span class="room-allotment-history-count">
           Menampilkan <?=number_format($firstAuditEntry)?>–<?=number_format($lastAuditEntry)?> dari <?=number_format($totalAuditEntries)?>
@@ -635,43 +611,73 @@ include __DIR__ . '/layout-header.php';
               <tbody>
                 <?php foreach ($auditEntries as $auditEntry): ?>
                   <?php
-                    $decodedChanges = json_decode((string)$auditEntry['changes_json'], true);
-                    $changeLabels = [
-                        'units_total' => 'Kuota',
-                        'price' => 'Harga',
-                        'stop_sell' => 'Stop Sell',
-                    ];
-                    $changeSummary = [];
-                    if (is_array($decodedChanges)) {
-                        foreach ($changeLabels as $changeField => $changeLabel) {
-                            if (!isset($decodedChanges[$changeField]) || !is_array($decodedChanges[$changeField])) {
-                                continue;
+                    $isBooking = $auditEntry['event_type'] === 'booking';
+                    $changeSummary = '';
+                    $stayFromDate = new DateTimeImmutable((string)$auditEntry['stay_from'], $timezone);
+                    $stayThroughDate = new DateTimeImmutable((string)$auditEntry['stay_through'], $timezone);
+                    if ($isBooking) {
+                        $stayThroughDate = $stayThroughDate->modify('-1 day');
+                        $bookingStatusLabels = [
+                            'pending' => 'Menunggu pembayaran',
+                            'confirmed' => 'Terkonfirmasi',
+                            'manual_review' => 'Tinjauan manual',
+                            'cancelled' => 'Dibatalkan',
+                        ];
+                        $paymentStatusLabels = [
+                            'pending' => 'Pembayaran menunggu',
+                            'paid' => 'Lunas',
+                            'unknown' => 'Pembayaran diverifikasi',
+                            'expired' => 'Pembayaran kedaluwarsa',
+                            'failed' => 'Pembayaran gagal',
+                        ];
+                        $bookingStatusLabel = $bookingStatusLabels[$auditEntry['booking_status']]
+                            ?? (string)$auditEntry['booking_status'];
+                        $paymentStatusLabel = $paymentStatusLabels[$auditEntry['payment_status']]
+                            ?? (string)$auditEntry['payment_status'];
+                        $changeSummary = number_format((int)$auditEntry['room_count']) . ' kamar dipesan · '
+                            . $bookingStatusLabel . ' · ' . $paymentStatusLabel;
+                    } else {
+                        $decodedChanges = json_decode((string)$auditEntry['changes_json'], true);
+                        $changeLabels = [
+                            'units_total' => 'Kuota',
+                            'price' => 'Harga',
+                            'stop_sell' => 'Stop Sell',
+                        ];
+                        $changeParts = [];
+                        if (is_array($decodedChanges)) {
+                            foreach ($changeLabels as $changeField => $changeLabel) {
+                                if (!isset($decodedChanges[$changeField]) || !is_array($decodedChanges[$changeField])) {
+                                    continue;
+                                }
+                                $change = $decodedChanges[$changeField];
+                                $formatChangeValue = static function (string $field, $value): string {
+                                    if ($field === 'units_total') {
+                                        return $value === null ? 'Default' : number_format((int)$value) . ' kamar';
+                                    }
+                                    if ($field === 'price') {
+                                        return $value === null ? 'Default' : 'Rp ' . number_format((int)$value, 0, ',', '.');
+                                    }
+                                    return (int)$value === 1 ? 'Stop Sell' : 'Tidak Stop Sell';
+                                };
+                                $changeParts[] = $changeLabel . ': '
+                                    . $formatChangeValue($changeField, $change['before'] ?? null)
+                                    . ' → ' . $formatChangeValue($changeField, $change['after'] ?? null);
                             }
-                            $change = $decodedChanges[$changeField];
-                            $formatChangeValue = static function (string $field, $value): string {
-                                if ($field === 'units_total') {
-                                    return $value === null ? 'Default' : number_format((int)$value) . ' kamar';
-                                }
-                                if ($field === 'price') {
-                                    return $value === null ? 'Default' : 'Rp ' . number_format((int)$value, 0, ',', '.');
-                                }
-                                return (int)$value === 1 ? 'Stop Sell' : 'Tidak Stop Sell';
-                            };
-                            $changeSummary[] = $changeLabel . ': '
-                                . $formatChangeValue($changeField, $change['before'] ?? null)
-                                . ' → ' . $formatChangeValue($changeField, $change['after'] ?? null);
                         }
+                        $changeSummary = $changeParts === []
+                            ? 'Ringkasan perubahan tidak tersedia.'
+                            : implode(' · ', $changeParts);
                     }
                     $auditDateTime = new DateTimeImmutable((string)$auditEntry['created_at'], new DateTimeZone('UTC'));
                     $auditDateTime = $auditDateTime->setTimezone($timezone);
                   ?>
                   <tr>
                     <td><?=h($auditDateTime->format('d/m/Y H:i'))?> WIB</td>
-                    <td><?=h($auditEntry['username'] ?? 'Admin dihapus')?></td>
+                    <td><?=h($isBooking ? 'Sistem reservasi' : ($auditEntry['username'] ?? 'Admin dihapus'))?></td>
                     <td><?=h($auditEntry['room_type_title'])?></td>
-                    <td><?=h($auditEntry['stay_date'])?></td>
-                    <td><?=$auditEntry['action'] === 'bulk' ? 'Bulk update' : 'Per tanggal'?></td>
-                    <td><?=h($changeSummary === [] ? 'Ringkasan perubahan tidak tersedia.' : implode(' · ', $changeSummary))?></td>
+                    <td><?=h($stayFromDate->format('d/m/Y'))?><?=$stayFromDate->format('Y-m-d') !== $stayThroughDate->format('Y-m-d') ? '–' . h($stayThroughDate->format('d/m/Y')) : ''?></td>
+                    <td><?=$isBooking ? 'Reservasi' : ($auditEntry['action'] === 'bulk' ? 'Bulk update' : 'Per tanggal')?></td>
+                    <td><?=h($changeSummary)?></td>
                   </tr>
                 <?php endforeach; ?>
               </tbody>
