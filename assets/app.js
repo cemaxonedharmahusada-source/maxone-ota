@@ -3429,7 +3429,7 @@ document.querySelectorAll('[data-voucher-copy]').forEach(button=>{
   });
 });
 guestAuthContent?.addEventListener('click',event=>{
-  const link=event.target.closest('.guest-account-links a,.guest-account-forgot,.guest-password-reset-back[href]');
+  const link=event.target.closest('.guest-account-links a,.guest-account-forgot,.guest-password-reset-back[href],.guest-password-reset-back-link[href]');
   if(!link)return;
   event.preventDefault();
   const path=new URL(link.href,window.location.href).pathname;
