@@ -65,10 +65,10 @@ $guestHideBrand = true;
 include __DIR__ . '/includes/guest-page-header.php';
 ?>
 <section class="guest-account-card" aria-labelledby="guestLoginTitle">
-  <h1 id="guestLoginTitle"><?=h(guest_auth_translate('login_heading'))?></h1>
-  <p class="guest-account-intro"><?=h(guest_auth_translate('login_intro'))?></p>
   <?php if ($passwordResetNotice !== ''): ?><p class="guest-account-message guest-account-success guest-password-reset-login-notice" role="status"><?=h($passwordResetNotice)?></p><?php endif; ?>
   <?php if ($error !== ''): ?><p class="guest-account-message" role="alert"><?=h($error)?></p><?php endif; ?>
+  <h1 id="guestLoginTitle"><?=h(guest_auth_translate('login_heading'))?></h1>
+  <p class="guest-account-intro"><?=h(guest_auth_translate('login_intro'))?></p>
   <form class="guest-account-form" method="post" action="guest-login.php" autocomplete="off">
     <input type="hidden" name="csrf" value="<?=h(csrf())?>">
     <label for="guestEmail"><?=h(guest_auth_translate('email'))?>

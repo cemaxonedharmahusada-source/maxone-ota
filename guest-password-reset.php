@@ -20,9 +20,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && ($_GET['start'] ?? '') === '1') {
         $_SESSION['password_reset_requested'],
         $_SESSION['password_reset_otp_verified_at'],
         $_SESSION['password_reset_last_request_at'],
-        $_SESSION['password_reset_completed']
+        $_SESSION['password_reset_completed'],
+        $_SESSION['password_reset_email']
     );
 }
+$email = $signedIn
+    ? (string)$currentUser['email']
+    : (is_string($_SESSION['password_reset_email'] ?? null) ? $_SESSION['password_reset_email'] : '');
 $resetStorageAvailable = true;
 try {
     $pdo->query('SELECT 1 FROM guest_email_action_otps LIMIT 0');
@@ -58,7 +62,8 @@ if (!$resetStorageAvailable) {
         $_SESSION['password_reset_requested'],
         $_SESSION['password_reset_last_request_at'],
         $_SESSION['password_reset_otp_verified_at'],
-        $_SESSION['password_reset_completed']
+        $_SESSION['password_reset_completed'],
+        $_SESSION['password_reset_email']
     );
 }
 
@@ -75,25 +80,41 @@ if (!$resetStorageAvailable) {
     if ($action === 'request_otp') {
         unset($_SESSION['password_reset_otp_verified_at']);
         $otpVerified = false;
-        $_SESSION['password_reset_last_request_at'] = time();
         $email = $signedIn ? (string)$currentUser['email'] : strtolower(trim(guest_auth_post_string('email')));
+        $_SESSION['password_reset_email'] = $email;
         $guestId = null;
         if ($signedIn) {
             $guestId = (int)$currentUser['id'];
-        } elseif (filter_var($email, FILTER_VALIDATE_EMAIL) !== false && strlen($email) <= 254) {
+        } elseif (filter_var($email, FILTER_VALIDATE_EMAIL) === false || strlen($email) > 254) {
+            $error = guest_auth_translate('password_reset_invalid_email');
+        } else {
             $accountQuery = $pdo->prepare(
-                'SELECT id FROM guest_accounts WHERE email=? AND email_verified_at IS NOT NULL LIMIT 1'
+                'SELECT id, email_verified_at FROM guest_accounts WHERE email=? LIMIT 1'
             );
             $accountQuery->execute([$email]);
-            $accountId = $accountQuery->fetchColumn();
-            $guestId = $accountId === false ? null : (int)$accountId;
+            $account = $accountQuery->fetch(PDO::FETCH_ASSOC);
+            if (!is_array($account)) {
+                $error = guest_auth_translate('password_reset_email_not_registered');
+            } elseif ($account['email_verified_at'] === null) {
+                $error = guest_auth_translate('password_reset_email_not_verified');
+            } else {
+                $guestId = (int)$account['id'];
+            }
         }
 
-        $_SESSION['password_reset_requested'] = true;
-        $_SESSION['password_reset_guest_id'] = $guestId;
-        $otpRequested = true;
-        $success = guest_auth_translate('password_reset_notice');
-        if ($guestId !== null) {
+        if ($guestId === null) {
+            unset(
+                $_SESSION['password_reset_guest_id'],
+                $_SESSION['password_reset_requested'],
+                $_SESSION['password_reset_last_request_at']
+            );
+            $otpRequested = false;
+        } else {
+            $_SESSION['password_reset_last_request_at'] = time();
+            $_SESSION['password_reset_requested'] = true;
+            $_SESSION['password_reset_guest_id'] = $guestId;
+            $otpRequested = true;
+            $success = guest_auth_translate('password_reset_notice');
             $code = guest_auth_create_email_action_otp($pdo, $guestId, 'password_reset');
             $resendWaitSeconds = guest_auth_email_action_otp_resend_wait($pdo, $guestId, 'password_reset');
             if ($code !== null) {
@@ -180,7 +201,8 @@ if (!$resetStorageAvailable) {
                     $_SESSION['password_reset_requested'],
                     $_SESSION['password_reset_last_request_at'],
                     $_SESSION['password_reset_otp_verified_at'],
-                    $_SESSION['password_reset_completed']
+                    $_SESSION['password_reset_completed'],
+                    $_SESSION['password_reset_email']
                 );
                 $_SESSION['password_reset_login_notice'] = guest_auth_translate('password_reset_success');
                 header('Location: guest-login.php');
@@ -189,6 +211,18 @@ if (!$resetStorageAvailable) {
                 $error = guest_auth_translate('password_reset_invalid');
             }
         }
+    } elseif ($action === 'back_to_email') {
+        unset(
+            $_SESSION['password_reset_guest_id'],
+            $_SESSION['password_reset_requested'],
+            $_SESSION['password_reset_last_request_at'],
+            $_SESSION['password_reset_otp_verified_at']
+        );
+        $otpRequested = false;
+        $otpVerified = false;
+        $resendWaitSeconds = 0;
+        $success = '';
+        $error = '';
     } else {
         http_response_code(400);
         exit(guest_auth_translate('invalid_request'));
@@ -212,6 +246,8 @@ $guestPageTitle = guest_auth_translate('title_password_reset');
 include __DIR__ . '/includes/guest-page-header.php';
 ?>
 <section class="guest-account-card" aria-labelledby="guestPasswordResetTitle">
+  <?php if ($success !== ''): ?><p class="guest-account-message guest-account-success" role="status"><?=h($success)?></p><?php endif; ?>
+  <?php if ($error !== ''): ?><p class="guest-account-message" role="alert" <?php if (!$resetStorageAvailable): ?>id="passwordResetSetupError"<?php endif; ?>><?=h($error)?></p><?php endif; ?>
   <h1 id="guestPasswordResetTitle"><?=h(guest_auth_translate('password_reset_heading'))?></h1>
   <?php
   $introKey = $otpVerified
@@ -219,8 +255,6 @@ include __DIR__ . '/includes/guest-page-header.php';
       : ($otpRequested ? 'password_reset_code_intro' : 'password_reset_intro');
   ?>
   <p class="guest-account-intro"><?=h(guest_auth_translate($introKey))?></p>
-  <?php if ($success !== ''): ?><p class="guest-account-message guest-account-success" role="status"><?=h($success)?></p><?php endif; ?>
-  <?php if ($error !== ''): ?><p class="guest-account-message" role="alert" <?php if (!$resetStorageAvailable): ?>id="passwordResetSetupError"<?php endif; ?>><?=h($error)?></p><?php endif; ?>
   <?php if (!$otpRequested): ?>
     <form class="guest-account-form" method="post" action="guest-password-reset.php">
       <input type="hidden" name="csrf" value="<?=h(csrf())?>">
@@ -236,6 +270,7 @@ include __DIR__ . '/includes/guest-page-header.php';
       <?php endif; ?>
       <button class="button guest-password-reset-submit" type="submit" <?php if (!$resetStorageAvailable): ?>disabled aria-describedby="passwordResetSetupError"<?php endif; ?>><?=h(guest_auth_translate('password_reset_request'))?></button>
     </form>
+    <a class="button guest-password-reset-back" href="<?=$signedIn ? 'guest-profile.php' : 'guest-login.php'?>"><?=h(guest_auth_translate('password_reset_back'))?></a>
   <?php elseif (!$otpVerified): ?>
     <form class="guest-account-form" method="post" action="guest-password-reset.php">
       <input type="hidden" name="csrf" value="<?=h(csrf())?>">
@@ -255,6 +290,11 @@ include __DIR__ . '/includes/guest-page-header.php';
         <?php if ($resendWaitSeconds > 0): ?>disabled<?php endif; ?>
       ><?=h(guest_auth_translate('password_reset_resend'))?></button>
     </form>
+    <form class="guest-account-form guest-password-reset-back-form" method="post" action="guest-password-reset.php">
+      <input type="hidden" name="csrf" value="<?=h(csrf())?>">
+      <input type="hidden" name="action" value="back_to_email">
+      <button class="button guest-password-reset-back" type="submit"><?=h(guest_auth_translate('password_reset_back'))?></button>
+    </form>
   <?php elseif ($resetStorageAvailable): ?>
     <form class="guest-account-form" method="post" action="guest-password-reset.php">
       <input type="hidden" name="csrf" value="<?=h(csrf())?>">
@@ -267,7 +307,11 @@ include __DIR__ . '/includes/guest-page-header.php';
       </label>
       <button class="button" type="submit"><?=h(guest_auth_translate('password_reset_submit'))?></button>
     </form>
+    <form class="guest-account-form guest-password-reset-back-form" method="post" action="guest-password-reset.php">
+      <input type="hidden" name="csrf" value="<?=h(csrf())?>">
+      <input type="hidden" name="action" value="back_to_email">
+      <button class="button guest-password-reset-back" type="submit"><?=h(guest_auth_translate('password_reset_back'))?></button>
+    </form>
   <?php endif; ?>
-  <p class="guest-account-links"><a href="<?=$signedIn ? 'guest-profile.php' : 'guest-login.php'?>"><?=h($signedIn ? guest_auth_translate('profile_heading') : guest_auth_translate('login_link'))?></a></p>
 </section>
 <?php include __DIR__ . '/includes/guest-page-footer.php'; ?>

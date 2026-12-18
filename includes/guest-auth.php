@@ -30,6 +30,10 @@ function guest_auth_translate(string $key): string
         'password_reset_intro' => ['Masukkan email akun Anda untuk menerima kode OTP.', 'Enter your account email to receive an OTP.', '请输入账户邮箱以接收验证码。'],
         'password_reset_code_intro' => ['Jika OTP telah dikirim ke email Anda, masukkan kode 6 digit di bawah. Kode berlaku selama 90 detik.', 'If an OTP was sent to your email, enter the 6-digit code below. It is valid for 90 seconds.', '如果验证码已发送到您的邮箱，请在下方输入 6 位验证码。验证码有效期为 90 秒。'],
         'password_reset_new_password_intro' => ['OTP terverifikasi. Silakan buat kata sandi baru untuk akun Anda.', 'OTP verified. Please create a new password for your account.', '验证码已通过，请为您的账户设置新密码。'],
+        'password_reset_invalid_email' => ['Format email tidak valid. Periksa kembali alamat email Anda.', 'The email format is invalid. Check the email address and try again.', '邮箱格式无效，请检查后重试。'],
+        'password_reset_email_not_registered' => ['Periksa kembali email Anda. Email ini belum terdaftar.', 'Check the email address. This email is not registered.', '请检查邮箱地址，此邮箱尚未注册。'],
+        'password_reset_email_not_verified' => ['Email ini belum diverifikasi. Verifikasi email terlebih dahulu sebelum mengatur ulang kata sandi.', 'This email has not been verified. Verify it before resetting your password.', '此邮箱尚未验证，请先完成邮箱验证再重置密码。'],
+        'password_reset_back' => ['Kembali', 'Back', '返回'],
         'password_reset_request' => ['Kirim OTP', 'Send OTP', '发送验证码'],
         'password_reset_notice' => ['Jika email cocok dengan akun terverifikasi, OTP akan dikirim bila tidak sedang cooldown. Periksa kotak masuk atau folder spam, lalu coba lagi setelah hitung mundur selesai.', 'If the email matches a verified account, an OTP will be sent when it is not in cooldown. Check your inbox or spam folder, then try again after the countdown.', '如果邮箱对应已验证账户且不在冷却期内，我们会发送验证码。请检查收件箱或垃圾邮件文件夹，并在倒计时结束后重试。'],
         'password_reset_send_failed' => ['OTP belum dapat dikirim. Periksa konfigurasi email atau coba kirim ulang setelah hitung mundur selesai.', 'The OTP could not be sent. Check the email configuration or try resending after the countdown.', '验证码无法发送，请检查邮件配置或在倒计时结束后重试。'],
@@ -767,10 +771,13 @@ function guest_auth_verify_email_action_otp(PDO $pdo, int $guestId, string $purp
     }
 
     $consumeQuery = $pdo->prepare(
-        'UPDATE guest_email_action_otps SET code_hash=NULL, expires_at=NULL, attempts=0
+        'UPDATE guest_email_action_otps
+         SET code_hash=NULL, expires_at=NULL,
+             sent_at=CASE WHEN purpose=? THEN NULL ELSE sent_at END,
+             attempts=0
          WHERE guest_account_id=? AND purpose=? AND code_hash=? AND attempts<5 AND expires_at>?'
     );
-    $consumeQuery->execute([$guestId, $purpose, $otp['code_hash'], $now]);
+    $consumeQuery->execute(['password_reset', $guestId, $purpose, $otp['code_hash'], $now]);
     return $consumeQuery->rowCount() === 1 ? 'verified' : 'expired';
 }
 

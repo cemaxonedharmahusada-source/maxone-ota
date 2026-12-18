@@ -48,7 +48,9 @@ guest_email_action_otp_assert(
     strpos(guest_auth_translate('password_reset_intro'), 'email akun') !== false
         && strpos(guest_auth_translate('password_reset_code_intro'), 'kode 6 digit') !== false
         && strpos(guest_auth_translate('password_reset_new_password_intro'), 'buat kata sandi baru') !== false
-        && strpos(guest_auth_translate('password_reset_success'), 'Silakan masuk') !== false,
+        && strpos(guest_auth_translate('password_reset_success'), 'Silakan masuk') !== false
+        && strpos(guest_auth_translate('password_reset_email_not_registered'), 'belum terdaftar') !== false
+        && guest_auth_translate('password_reset_back') === 'Kembali',
     'Password reset instructions and success notice must match each flow step.'
 );
 
@@ -88,6 +90,13 @@ guest_email_action_otp_assert(
     guest_auth_create_email_action_otp($pdo, 2, 'password_reset') === null,
     'An action OTP must not be issued to an unverified account.'
 );
+guest_email_action_otp_assert(
+    guest_auth_create_email_action_otp($pdo, 999, 'password_reset') === null
+        && (int)$pdo->query(
+            "SELECT COUNT(*) FROM guest_email_action_otps WHERE guest_account_id=999 AND purpose='password_reset'"
+        )->fetchColumn() === 0,
+    'An action OTP must not be stored for an unregistered account.'
+);
 
 $oldPasswordHash = $pdo->query('SELECT password_hash FROM guest_accounts WHERE id=1')->fetchColumn();
 guest_email_action_otp_assert(
@@ -108,6 +117,10 @@ guest_email_action_otp_assert(
     'A correct, unexpired action OTP should update the account password.'
 );
 guest_email_action_otp_assert(
+    guest_auth_email_action_otp_resend_wait($pdo, 1, 'password_reset') === 0,
+    'A successfully verified password-reset OTP should clear its resend cooldown.'
+);
+guest_email_action_otp_assert(
     password_verify(
         'newpassword123',
         (string)$pdo->query('SELECT password_hash FROM guest_accounts WHERE id=1')->fetchColumn()
@@ -117,6 +130,10 @@ guest_email_action_otp_assert(
 guest_email_action_otp_assert(
     guest_auth_complete_password_reset($pdo, 1, $code, 'anotherpassword') === 'expired',
     'A consumed action OTP should not be reusable.'
+);
+guest_email_action_otp_assert(
+    is_string(guest_auth_create_email_action_otp($pdo, 1, 'password_reset')),
+    'A guest returning to the email step after verification should be able to request a fresh OTP.'
 );
 
 $profilePasswordCode = guest_auth_create_email_action_otp($pdo, 5, 'password_reset');
