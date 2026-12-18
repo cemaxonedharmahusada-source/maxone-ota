@@ -5,6 +5,7 @@ require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/includes/guest-auth.php';
 require_once __DIR__ . '/includes/room-booking.php';
 require_once __DIR__ . '/includes/room-booking-access.php';
+require_once __DIR__ . '/includes/room-booking-terms.php';
 guest_auth_no_store();
 $guest = guest_auth_current_user($pdo);
 header('Referrer-Policy: no-referrer');
@@ -65,6 +66,12 @@ $providerLabels = [
 ];
 $providerLabel = $providerLabels[$booking['payment_provider']] ?? 'Pembayaran';
 $nights = (int)(new DateTimeImmutable($booking['checkout']))->diff(new DateTimeImmutable($booking['checkin']))->days;
+$nightlyBreakdown = maxone_room_booking_nightly_breakdown(
+    (string)$booking['checkin'],
+    (string)$booking['checkout'],
+    max(1, (int)$booking['room_count']),
+    (int)$booking['price_per_night']
+);
 $roomName = (string)($booking['room_name_snapshot'] ?: $booking['current_room_name'] ?: 'Kamar');
 $unitPrice = (int)$booking['price_per_night'];
 $roomAmount = $unitPrice * $nights * (int)$booking['room_count'];
@@ -78,7 +85,15 @@ $specialGreetings = maxone_room_booking_decode_special_greetings_snapshot(
 $promoDiscountAmount = (int)$booking['promo_discount_amount'];
 $checkinDisplay = (new DateTimeImmutable($booking['checkin']))->format('d/m/Y');
 $checkoutDisplay = (new DateTimeImmutable($booking['checkout']))->format('d/m/Y');
+$bookingDateDisplay = (new DateTimeImmutable((string)$booking['created_at']))->format('d/m/Y H:i');
 $paymentDateDisplay = (new DateTimeImmutable((string)($booking['paid_at'] ?: $booking['created_at'])))->format('d/m/Y H:i');
+$bookingTerms = maxone_room_booking_terms();
+$cancellationItems = [];
+foreach ($bookingTerms['sections'] as $termSection) {
+    if (strpos($termSection['title'], 'Kebijakan Pembatalan') !== false) {
+        $cancellationItems = $termSection['items'];
+    }
+}
 $guestPageTitle = 'Bill reservasi';
 $guestBodyClass = 'room-document-page room-voucher-page';
 include __DIR__ . '/includes/guest-page-header.php';
@@ -100,9 +115,9 @@ include __DIR__ . '/includes/guest-page-header.php';
         </div>
       </div>
       <div class="room-document-title">
-        <p class="room-document-kicker">BUKTI RESERVASI</p>
+        <p class="room-document-kicker">E-VOUCHER · BUKTI RESERVASI</p>
         <h1 id="roomBillTitle">Voucher Reservasi Kamar</h1>
-        <p class="room-document-subtitle">Ringkasan masa inap, detail tamu, dan pembayaran</p>
+        <p class="room-document-subtitle">Tunjukkan voucher ini saat check-in di hotel.</p>
       </div>
     </div>
     <?php if ($isPaid): ?><span class="room-document-paid">CONFIRMED · LUNAS</span><?php else: ?><span class="room-document-pending">BELUM LUNAS</span><?php endif; ?>
@@ -124,6 +139,7 @@ include __DIR__ . '/includes/guest-page-header.php';
   <?php else: ?>
     <div class="room-document-reference">
       <div><span>Nomor invoice</span><strong><?=h($booking['invoice_number'])?></strong></div>
+      <div><span>Tanggal pemesanan</span><strong><?=h($bookingDateDisplay)?></strong></div>
       <div><span>Tanggal pembayaran</span><strong><?=h($paymentDateDisplay)?></strong></div>
     </div>
     <section class="room-document-section" aria-labelledby="roomGuestDetailsTitle">
@@ -137,14 +153,15 @@ include __DIR__ . '/includes/guest-page-header.php';
     <section class="room-document-section" aria-labelledby="roomReservationDetailsTitle">
       <h2 class="room-document-section-title" id="roomReservationDetailsTitle">Detail reservasi</h2>
       <dl class="room-document-details">
-        <div><dt>Tipe kamar</dt><dd><?=h($roomName)?></dd></div>
-        <div><dt>Tanggal menginap</dt><dd><?=h($checkinDisplay)?> – <?=h($checkoutDisplay)?> · <?=h($nights)?> malam</dd></div>
-        <div><dt>Jumlah kamar</dt><dd><?=h($booking['room_count'])?></dd></div>
+        <div><dt>Tipe dan jumlah kamar</dt><dd><?=h($roomName)?> · <?=h($booking['room_count'])?> kamar</dd></div>
+        <div><dt>Rencana harga</dt><dd><?= (int)$booking['include_breakfast'] === 1 ? 'Include Breakfast' : 'Room Only' ?></dd></div>
+        <div><dt>Tanggal menginap</dt><dd><?=h($checkinDisplay)?> · Check-in mulai 14.00 WIB</dd></div>
+        <div><dt>Check-out</dt><dd><?=h($checkoutDisplay)?> · Maksimal 12.00 WIB · <?=h($nights)?> malam</dd></div>
         <div><dt>Jumlah tamu</dt><dd><?=h($booking['guests'])?></dd></div>
         <div><dt>Dewasa dan anak</dt><dd><?=h($booking['adults'])?> dewasa · <?=h($booking['children'])?> anak</dd></div>
         <?php if ($booking['bed_preference'] !== null): ?><div><dt>Pilihan bed</dt><dd><?=h(maxone_room_bed_preference_label((string)$booking['bed_preference']))?></dd></div><?php endif; ?>
         <?php if ($booking['extra_bed']): ?><div><dt>Extra bed</dt><dd>Ya</dd></div><?php endif; ?>
-        <?php if ($booking['room_preference'] === 'smoking'): ?><div><dt>Preferensi kamar</dt><dd>Smoking</dd></div><?php endif; ?>
+        <?php if (in_array($booking['room_preference'], ['smoking', 'non_smoking'], true)): ?><div><dt>Preferensi kamar</dt><dd><?= $booking['room_preference'] === 'smoking' ? 'Smoking' : 'Non-Smoking' ?></dd></div><?php endif; ?>
         <?php if ((int)$booking['transport_addon'] === 1 && $hasTransportPickupDetails): ?>
           <?php if (!empty($booking['transport_vehicle'])): ?><div><dt>Kendaraan</dt><dd><?=h(ucfirst((string)$booking['transport_vehicle']))?></dd></div><?php endif; ?>
           <div><dt>Nama penjemputan</dt><dd><?=h($booking['transport_pickup_name'])?></dd></div>
@@ -159,6 +176,26 @@ include __DIR__ . '/includes/guest-page-header.php';
         <?php endif; ?>
         <?php if ($booking['special_requests']): ?><div><dt>Permintaan khusus</dt><dd><?=nl2br(h($booking['special_requests']))?></dd></div><?php endif; ?>
       </dl>
+    </section>
+    <section class="room-document-section" aria-labelledby="roomNightlyBreakdownTitle">
+      <h2 class="room-document-section-title" id="roomNightlyBreakdownTitle">Rincian kamar per malam</h2>
+      <p class="room-document-breakdown-note">Tarif yang tercantum adalah harga per kamar per malam sesuai reservasi.</p>
+      <div class="room-document-table-wrap">
+        <table class="room-document-table room-document-nightly-table">
+          <thead><tr><th>Tanggal malam</th><th>Tarif per kamar</th><th>Jumlah kamar</th><th class="room-document-number">Subtotal malam</th></tr></thead>
+          <tbody>
+            <?php foreach ($nightlyBreakdown as $night): ?>
+              <tr>
+                <td><?=h($night['date'])?></td>
+                <td>Rp <?=number_format((int)$night['price_per_room'], 0, ',', '.')?> / kamar</td>
+                <td><?=h($night['room_count'])?></td>
+                <td class="room-document-number">Rp <?=number_format((int)$night['subtotal'], 0, ',', '.')?></td>
+              </tr>
+            <?php endforeach; ?>
+          </tbody>
+          <tfoot><tr><th colspan="3">Subtotal kamar · <?=h($nights)?> malam</th><th class="room-document-number">Rp <?=number_format($roomAmount, 0, ',', '.')?></th></tr></tfoot>
+        </table>
+      </div>
     </section>
     <section class="room-document-section" aria-labelledby="roomPaymentDetailsTitle">
       <h2 class="room-document-section-title" id="roomPaymentDetailsTitle">Rincian pembayaran</h2>
@@ -237,6 +274,14 @@ include __DIR__ . '/includes/guest-page-header.php';
           <div><dt>ID transaksi</dt><dd><?=h($booking['provider_txn_id'])?></dd></div>
         <?php endif; ?>
       </dl>
+    </section>
+    <section class="room-document-section room-document-policy" aria-labelledby="roomCancellationPolicyTitle">
+      <h2 class="room-document-section-title" id="roomCancellationPolicyTitle">Kebijakan pembatalan dan no-show</h2>
+      <ul>
+        <?php foreach ($cancellationItems as $item): ?>
+          <li><?= $item['lead'] !== '' ? '<strong>' . h($item['lead']) . '</strong> ' : '' ?><?=h($item['text'])?></li>
+        <?php endforeach; ?>
+      </ul>
     </section>
     <?php if ($booking['payment_provider'] === 'simulation'): ?>
       <p class="room-document-test-note">Bill ini berasal dari simulasi lokal untuk pengujian. Bukan bukti pembayaran DOKU atau bukti transaksi uang sungguhan.</p>

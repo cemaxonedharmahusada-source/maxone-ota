@@ -158,6 +158,16 @@ body.guest-profile-drawer-page .guest-account-shell{margin:auto}
 .room-document-table thead th{color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.08em}
 .room-document-table .room-document-number{text-align:right;white-space:nowrap}
 .room-document-table tfoot th{border-bottom:0;font-size:13px}
+.room-document-nightly-table{table-layout:fixed}
+.room-document-nightly-table th:first-child,.room-document-nightly-table td:first-child{width:22%}
+.room-document-nightly-table th:nth-child(2),.room-document-nightly-table td:nth-child(2){width:29%}
+.room-document-nightly-table th:nth-child(3),.room-document-nightly-table td:nth-child(3){width:18%}
+.room-document-nightly-table tfoot th{padding-top:10px;font-size:10px}
+.room-document-breakdown-note{margin:0 0 8px;color:var(--muted);font-size:10px}
+.room-document-policy{padding:12px 14px;border:1px solid #e7d8bd;border-left:4px solid #a86f25;border-radius:8px;background:#fffaf2}
+.room-document-policy .room-document-section-title{border-color:#eadfcf}
+.room-document-policy ul{margin:0;padding-left:17px}
+.room-document-policy li{margin:0 0 5px;color:#4f5661;font-size:10px;line-height:1.5}
 .room-document-payment{margin-top:22px}
 .room-document-test-note{padding:12px;border:1px solid #edd5a5;border-radius:10px;background:#fff8e9;color:#765016;font-size:11px;line-height:1.55}
 .room-document-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:24px}
@@ -672,6 +682,7 @@ body.room-voucher-page .guest-account-main {
 }
 
 .room-voucher-page .room-document-reference {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 18px;
   padding: 11px 12px;
@@ -687,6 +698,7 @@ body.room-voucher-page .guest-account-main {
 .room-voucher-page .room-document-reference strong {
   color: #172438;
   font-size: 10px;
+  overflow-wrap: anywhere;
 }
 
 .room-voucher-page .room-document-section {
@@ -764,6 +776,21 @@ body.room-voucher-page .guest-account-main {
   font-size: 9px !important;
 }
 
+.room-voucher-page .room-document-nightly-table th,
+.room-voucher-page .room-document-nightly-table td {
+  padding: 7px 6px;
+  font-size: 8px !important;
+}
+
+.room-voucher-page .room-document-breakdown-note,
+.room-voucher-page .room-document-policy li {
+  font-size: 9px !important;
+}
+
+.room-voucher-page .room-document-policy {
+  padding: 10px 12px;
+}
+
 :root[data-theme="dark"] body.room-voucher-page {
   background: #111827;
 }
@@ -800,6 +827,10 @@ body.room-voucher-page .guest-account-main {
 @media (max-width: 520px) {
   body.room-voucher-page .guest-account-main {
     padding: 20px 12px 32px;
+  }
+
+  .room-voucher-page .room-document-reference {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .room-voucher-page .room-document {
@@ -845,6 +876,15 @@ body.room-voucher-page .guest-account-main {
   body.room-voucher-page .room-document-details dd,
   body.room-voucher-page .room-document-table {
     color: #111 !important;
+  }
+
+  body.room-voucher-page .room-document-policy {
+    border-color: #d7c7ad;
+    background: #fffaf2;
+  }
+
+  body.room-voucher-page .room-document-policy li {
+    color: #333 !important;
   }
 
   body.room-voucher-page .room-transport-whatsapp-notice {

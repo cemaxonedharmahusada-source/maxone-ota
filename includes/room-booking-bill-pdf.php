@@ -13,15 +13,16 @@ function maxone_room_booking_document_details(PDO $pdo, string $invoice): ?array
                 COALESCE(NULLIF(b.guest_phone_snapshot, \'\'), g.phone) AS guest_phone_snapshot,
                 COALESCE(NULLIF(b.room_name_snapshot, \'\'), p.title) AS room_name,
                 b.checkin, b.checkout, b.room_count, b.guests, b.adults, b.children,
-                b.bed_preference, b.extra_bed, b.extra_bed_rate, b.include_breakfast,
+                b.room_preference, b.bed_preference, b.extra_bed, b.extra_bed_rate, b.include_breakfast,
                 b.breakfast_rate, b.breakfast_guest_count, b.special_requests, b.payment_url,
                 b.transport_addon, b.transport_vehicle, b.transport_rate,
                 b.transport_capacity, b.transport_pickup_name, b.transport_pickup_whatsapp,
                 b.transport_pickup_address, b.transport_pickup_time, b.transport_maps_pin,
                 b.special_greetings_json,
                 b.promo_code_snapshot, b.promo_discount_amount, b.amount, b.price_per_night,
+                b.currency, b.created_at,
                 b.payment_status, b.booking_status, b.payment_provider, b.payment_expires_at,
-                b.provider_txn_id, b.paid_at, s.hotel_name,
+                b.provider_txn_id, b.paid_at, s.hotel_name, s.city, s.address, s.phone, s.landline,
                 s.email AS hotel_email
          FROM room_bookings b
          LEFT JOIN promos p ON p.id=b.room_type_id
@@ -135,6 +136,12 @@ function maxone_room_booking_pdf_render(PDO $pdo, string $invoice, bool $require
     $roomCount = max(1, (int)$booking['room_count']);
     $breakfastGuestCount = max(0, (int)$booking['breakfast_guest_count']);
     $roomAmount = (int)$booking['price_per_night'] * $nights * $roomCount;
+    $nightlyBreakdown = maxone_room_booking_nightly_breakdown(
+        (string)$booking['checkin'],
+        (string)$booking['checkout'],
+        $roomCount,
+        (int)$booking['price_per_night']
+    );
     $breakfastAmount = (int)$booking['include_breakfast'] * (int)$booking['breakfast_rate'] * $nights * $breakfastGuestCount;
     $extraBedAmount = (int)$booking['extra_bed'] * (int)$booking['extra_bed_rate'] * $nights * $roomCount;
     $transportAmount = (int)$booking['transport_addon'] * (int)$booking['transport_rate'];
@@ -146,12 +153,19 @@ function maxone_room_booking_pdf_render(PDO $pdo, string $invoice, bool $require
 
     $money = static fn(int $amount): string => 'Rp ' . number_format($amount, 0, ',', '.');
     $date = static fn(string $value): string => (new DateTimeImmutable($value))->format('d/m/Y');
+    $packageName = (int)$booking['include_breakfast'] === 1 ? 'Include Breakfast' : 'Room Only';
     $details = [
-        ['Tipe kamar', (string)$booking['room_name']],
-        ['Durasi', $nights . ' malam · ' . $roomCount . ' kamar'],
-        ['Jumlah tamu', (int)$booking['adults'] . ' dewasa · ' . (int)$booking['children'] . ' anak'],
-        ['Paket', (int)$booking['include_breakfast'] === 1 ? 'Include Breakfast' : 'Room Only'],
+        ['Tipe kamar', (string)$booking['room_name'] . ' · ' . $roomCount . ' kamar'],
+        ['Durasi dan tamu', $nights . ' malam · ' . (int)$booking['adults'] . ' dewasa · '
+            . (int)$booking['children'] . ' anak'],
+        ['Paket harga', $packageName],
     ];
+    if ($booking['bed_preference'] !== null) {
+        $details[] = ['Pilihan bed', maxone_room_bed_preference_label((string)$booking['bed_preference'])];
+    }
+    if (in_array($booking['room_preference'], ['smoking', 'non_smoking'], true)) {
+        $details[] = ['Preferensi kamar', $booking['room_preference'] === 'smoking' ? 'Smoking' : 'Non-Smoking'];
+    }
     if ((int)$booking['extra_bed'] === 1) {
         $details[] = ['Extra bed', 'Ya'];
     }
@@ -223,7 +237,6 @@ function maxone_room_booking_pdf_render(PDO $pdo, string $invoice, bool $require
         ? 'Lunas dan terkonfirmasi'
         : 'Menunggu pembayaran';
     $paymentInfo = [
-        ['Nomor invoice', $invoice],
         ['Status pembayaran', $paymentStatus],
         ['Metode pembayaran', $paymentProviderLabels[$booking['payment_provider']] ?? 'Pembayaran'],
     ];
@@ -255,9 +268,23 @@ function maxone_room_booking_pdf_render(PDO $pdo, string $invoice, bool $require
         }
         return $html;
     };
+    $renderNightRows = static function (array $rows) use ($money): string {
+        $html = '';
+        foreach ($rows as $row) {
+            $html .= '<tr><td>' . maxone_room_booking_pdf_escape((string)$row['date']) . '</td><td>'
+                . maxone_room_booking_pdf_escape($money((int)$row['price_per_room'])) . '</td><td>'
+                . (int)$row['room_count'] . ' kamar</td><td class="amount">'
+                . maxone_room_booking_pdf_escape($money((int)$row['subtotal'])) . '</td></tr>';
+        }
+        return $html;
+    };
     $terms = maxone_room_booking_terms();
+    $cancellationItems = [];
     $termsColumns = ['', ''];
     foreach ($terms['sections'] as $index => $section) {
+        if (strpos($section['title'], 'Kebijakan Pembatalan') !== false) {
+            $cancellationItems = $section['items'];
+        }
         $column = $index < 3 ? 0 : 1;
         $termsColumns[$column] .= '<div class="terms-group"><h3>'
             . maxone_room_booking_pdf_escape($section['title']) . '</h3><ul>';
@@ -284,85 +311,129 @@ function maxone_room_booking_pdf_render(PDO $pdo, string $invoice, bool $require
         $logoAsset['content_type']
     ) . ';base64,' . base64_encode($logoAsset['content']) . '" alt="MAXONE Hotel Dharmahusada">';
     $hotelName = maxone_room_booking_pdf_escape((string)($booking['hotel_name'] ?: 'MAXONE Hotel Dharmahusada'));
+    $hotelContactParts = array_filter([
+        trim((string)($booking['address'] ?? '')),
+        trim((string)($booking['city'] ?? '')),
+        trim((string)($booking['phone'] ?? '')),
+        trim((string)($booking['landline'] ?? '')),
+        trim((string)($booking['hotel_email'] ?? '')),
+    ], static fn(string $part): bool => $part !== '');
+    $hotelContact = maxone_room_booking_pdf_escape(implode(' · ', $hotelContactParts));
     $documentTitle = $isConfirmed ? 'Voucher Reservasi Kamar' : 'Ringkasan Reservasi Kamar';
     $statusClass = $isConfirmed ? 'confirmed' : 'pending';
     $totalLabel = $isConfirmed ? 'Total dibayar' : 'Total tagihan';
     $checkinDate = maxone_room_booking_pdf_escape($date((string)$booking['checkin']));
     $checkoutDate = maxone_room_booking_pdf_escape($date((string)$booking['checkout']));
+    $nightTableRows = $renderNightRows($nightlyBreakdown);
+    $cancellationHtml = '';
+    foreach ($cancellationItems as $item) {
+        $cancellationHtml .= '<li>'
+            . ($item['lead'] !== '' ? '<strong>' . maxone_room_booking_pdf_escape($item['lead']) . '</strong> ' : '')
+            . maxone_room_booking_pdf_escape($item['text']) . '</li>';
+    }
     $html = '<!doctype html><html lang="id"><head><meta charset="utf-8"><style>
-        @page{margin:20px 24px}
+        @page{margin:18px 22px}
         *{box-sizing:border-box}
-        body{margin:0;color:#25282a;font-family:"DejaVu Sans",Arial,sans-serif;font-size:12px;line-height:1.5;background:#fff}
-        .brand-header{width:100%;border-collapse:collapse;table-layout:fixed;background:#fff}
-        .brand-header td{vertical-align:middle}
-        .brand-cell{width:34%;padding:8px;background:#fff;text-align:center}
-        .brand-logo{display:block;width:170px;max-width:100%;height:auto;margin:0 auto}
-        .document-heading{width:66%;padding:10px 14px;text-align:left;background:#fff}
-        .eyebrow{margin:0 0 3px;color:#10243d;font-size:9px;font-weight:bold;letter-spacing:1.1px;text-transform:uppercase}
-        h1{margin:0;color:#25282a;font-size:16px;line-height:1.2}
-        .invoice-number{margin-top:5px;color:#10243d;font-size:15px;font-weight:bold;letter-spacing:.25px}
-        .status{display:inline-block;margin-top:6px;padding:5px 8px;border:1px solid #10243d;border-radius:999px;background:#f5f5f5;color:#10243d;font-size:9px;font-weight:bold;letter-spacing:.3px;text-transform:uppercase}
-        .status.pending{border:1px solid #10243d;background:transparent;color:#10243d}
-        .blue-rule{height:4px;margin:0 0 12px;background:#f5f5f5;border-bottom:2px solid #10243d}
-        .section{margin-top:15px;padding:0}
-        .section-title{margin:0 0 9px;padding:0 0 7px;border-bottom:2px solid #d6d6d6;color:#10243d;font-size:13px;font-weight:bold;letter-spacing:.55px;text-transform:uppercase}
-        table.details,table.payment{width:100%;border-collapse:separate;border-spacing:0}
-        table.details th,table.details td{padding:9px 10px;border-bottom:1px solid #e0e0e0;background:#fff;text-align:left;vertical-align:top;font-size:12px}
-        table.details th{width:31%;color:#666666;font-weight:normal}
-        table.details td{color:#25282a;font-weight:bold}
-        table.details tr:first-child th,table.details tr:first-child td{border-top:1px solid #e0e0e0}
-        table.details tr:first-child th{border-top-left-radius:7px}
-        table.details tr:first-child td{border-top-right-radius:7px}
-        .dates{width:100%;margin:0 0 9px;border-collapse:separate;border-spacing:9px 0}
-        .dates td{width:50%;padding:13px 13px;border:1px solid #d6d6d6;border-radius:8px;background:#f5f5f5;vertical-align:top}
-        .date-label{display:block;margin-bottom:5px;color:#10243d;font-size:10px;font-weight:bold;letter-spacing:.7px;text-transform:uppercase}
-        .date-value{color:#25282a;font-size:15px;font-weight:bold}
-        table.payment th{padding:9px 10px;border-bottom:1px solid #d6d6d6;background:#10243d;color:#fff;text-align:left;font-size:10px;letter-spacing:.35px;text-transform:uppercase}
-        table.payment td{padding:9px 10px;border-bottom:1px solid #e0e0e0;background:#fff;vertical-align:top;font-size:12px}
-        table.payment .amount{text-align:right;white-space:nowrap;font-weight:bold}
-        table.payment tfoot td{padding:12px 10px;border:0;border-top:2px solid #10243d;background:#10243d;color:#fff;font-size:14px;font-weight:bold}
+        body{margin:0;color:#172438;font-family:"DejaVu Sans",Arial,sans-serif;font-size:10px;line-height:1.45;background:#fff}
+        table{width:100%;border-collapse:collapse}
+        .brand-header{margin-bottom:10px;border-bottom:3px solid #10243d}
+        .brand-header td{padding:8px 10px 12px;vertical-align:middle}
+        .brand-cell{width:25%;text-align:left}
+        .brand-logo{display:block;width:135px;max-width:100%;height:auto}
+        .document-heading{width:75%;text-align:right}
+        .eyebrow{margin:0 0 4px;color:#a86f25;font-size:8px;font-weight:bold;letter-spacing:1.2px;text-transform:uppercase}
+        h1{margin:0;color:#10243d;font-size:21px;line-height:1.2}
+        .hotel-name{margin:5px 0 2px;color:#10243d;font-size:11px;font-weight:bold}
+        .hotel-contact{margin:0;color:#687486;font-size:8px}
+        .status-line{margin:8px 0 11px;text-align:right}
+        .status{display:inline-block;padding:5px 9px;border:1px solid #b9ddcd;border-radius:12px;background:#edf8f1;color:#286247;font-size:8px;font-weight:bold;letter-spacing:.45px;text-transform:uppercase}
+        .status.pending{border-color:#edd5a5;background:#fff8e9;color:#765016}
+        .reference{margin:0 0 12px;border:1px solid #dfe5ec;border-radius:5px;background:#f7f9fc}
+        .reference td{width:50%;padding:8px 10px;vertical-align:top}
+        .label{display:block;margin-bottom:3px;color:#687486;font-size:7px;font-weight:bold;letter-spacing:.65px;text-transform:uppercase}
+        .value{color:#172438;font-size:10px;font-weight:bold;overflow-wrap:anywhere}
+        .section{margin-top:12px}
+        .section-title{margin:0 0 7px;padding:0 0 5px;border-bottom:1px solid #dfe5ec;color:#10243d;font-size:10px;font-weight:bold;letter-spacing:.55px;text-transform:uppercase;page-break-after:avoid}
+        .guest-grid{border:1px solid #e2e7ed;border-radius:5px}
+        .guest-grid td{width:33.33%;padding:7px 9px;vertical-align:top}
+        .stay{margin:0 0 8px;border-spacing:8px 0}
+        .stay td{width:50%;padding:9px 10px;border:1px solid #dfe5ec;border-radius:5px;background:#f7f9fc;vertical-align:top}
+        .stay-time{display:block;margin-top:2px;color:#687486;font-size:8px}
+        table.details{border:1px solid #e2e7ed;border-radius:5px}
+        table.details th,table.details td{padding:6px 8px;border-bottom:1px solid #e8ecf1;text-align:left;vertical-align:top}
+        table.details tr:last-child th,table.details tr:last-child td{border-bottom:0}
+        table.details th{width:32%;color:#687486;font-weight:normal}
+        table.details td{color:#172438;font-weight:bold}
+        table.breakdown,table.payment{table-layout:fixed}
+        table.breakdown th,table.payment th{padding:7px 8px;background:#10243d;color:#fff;text-align:left;font-size:7px;letter-spacing:.35px;text-transform:uppercase}
+        table.breakdown td,table.payment td{padding:6px 8px;border-bottom:1px solid #e2e7ed;background:#fff;vertical-align:top;font-size:8px}
+        table.breakdown thead{display:table-header-group}
+        table.breakdown tr{page-break-inside:avoid}
+        table.breakdown .amount,table.payment .amount{text-align:right;white-space:nowrap;font-weight:bold}
+        table.breakdown tfoot td{border-top:1px solid #10243d;background:#f1f4f8;color:#10243d;font-weight:bold}
+        table.payment tfoot td{padding:9px 8px;border:0;background:#10243d;color:#fff;font-size:11px;font-weight:bold}
         table.payment tfoot td.amount{color:#fff}
-        .payment-info table.details th{width:31%}
+        .policy{padding:8px 10px;border:1px solid #e7d8bd;border-left:3px solid #a86f25;border-radius:4px;background:#fffaf2}
+        .policy ul{margin:0;padding-left:14px}
+        .policy li{margin:0 0 3px;color:#4f5661;font-size:8px}
         .terms-page{page-break-before:always;color:#10243d}
         .terms-page .section-title{margin:0 0 7px;padding-bottom:6px;font-size:14px;color:#10243d}
-        .terms-hotel{margin:-3px 0 8px;color:#666666;font-size:10px;font-weight:bold}
-        .terms-intro{margin:0 0 10px;color:#666666;font-size:10px;line-height:1.45}
-        .terms-columns{width:100%;border-collapse:separate;border-spacing:10px 0;table-layout:fixed}
+        .terms-hotel{margin:-3px 0 8px;color:#687486;font-size:9px;font-weight:bold}
+        .terms-intro{margin:0 0 10px;color:#687486;font-size:9px;line-height:1.45}
+        .terms-columns{border-spacing:10px 0;table-layout:fixed}
         .terms-column{width:50%;padding:0;vertical-align:top}
-        .terms-group{page-break-inside:avoid;margin:0 0 8px;padding:8px 9px;border:1px solid #d6d6d6;border-radius:6px;background:#fff}
-        .terms-group h3{margin:0 0 5px;color:#10243d;font-size:10px;line-height:1.35}
+        .terms-group{page-break-inside:avoid;margin:0 0 8px;padding:8px 9px;border:1px solid #dfe5ec;border-radius:5px;background:#fff}
+        .terms-group h3{margin:0 0 5px;color:#10243d;font-size:9px;line-height:1.35}
         .terms-group ul{margin:0;padding-left:13px}
-        .terms-group li{margin:0 0 3px;padding-left:1px;font-size:9px;line-height:1.4}
+        .terms-group li{margin:0 0 3px;padding-left:1px;color:#4f5661;font-size:8px;line-height:1.4}
     </style></head><body>
         <table class="brand-header"><tr>
-          <td class="document-heading"><p class="eyebrow">BUKTI PEMESANAN MAXONE</p>
-            <h1>' . $documentTitle . '</h1>
-            <div class="invoice-number">' . maxone_room_booking_pdf_escape($invoice) . '</div>
-            <span class="status ' . $statusClass . '">' . maxone_room_booking_pdf_escape(strtoupper($paymentStatus)) . '</span>
-          </td>
           <td class="brand-cell">' . $logoHtml . '</td>
+          <td class="document-heading"><p class="eyebrow">MAXONE HOTEL DHARMAHUSADA</p>
+            <h1>' . $documentTitle . '</h1>
+            <p class="hotel-name">' . $hotelName . '</p>
+            <p class="hotel-contact">' . $hotelContact . '</p>
+          </td>
         </tr></table>
-        <div class="blue-rule"></div>
-        <section class="section"><h2 class="section-title">Informasi tamu</h2><table class="details"><tbody>'
-            . $renderRows([
-                ['Nama', (string)$booking['guest_name_snapshot']],
-                ['Email', (string)$booking['guest_email_snapshot']],
-                ['Telepon', (string)$booking['guest_phone_snapshot']],
-            ]) . '</tbody></table></section>
-        <section class="section"><h2 class="section-title">Detail reservasi</h2>
-          <table class="dates"><tr>
-            <td><span class="date-label">Check-in</span><span class="date-value">' . $checkinDate . '</span></td>
-            <td><span class="date-label">Check-out</span><span class="date-value">' . $checkoutDate . '</span></td>
+        <div class="status-line"><span class="status ' . $statusClass . '">'
+            . maxone_room_booking_pdf_escape(strtoupper($paymentStatus)) . '</span></div>
+        <table class="reference"><tr>
+          <td><span class="label">Nomor reservasi</span><span class="value">'
+            . maxone_room_booking_pdf_escape($invoice) . '</span></td>
+          <td><span class="label">Tanggal pemesanan</span><span class="value">'
+            . maxone_room_booking_pdf_escape((new DateTimeImmutable((string)$booking['created_at']))->format('d/m/Y H:i'))
+            . '</span></td>
+        </tr></table>
+        <section class="section"><h2 class="section-title">Informasi tamu utama</h2>
+          <table class="guest-grid"><tr>
+            <td><span class="label">Nama</span><span class="value">'
+            . maxone_room_booking_pdf_escape((string)$booking['guest_name_snapshot']) . '</span></td>
+            <td><span class="label">Email</span><span class="value">'
+            . maxone_room_booking_pdf_escape((string)$booking['guest_email_snapshot']) . '</span></td>
+            <td><span class="label">Telepon</span><span class="value">'
+            . maxone_room_booking_pdf_escape((string)$booking['guest_phone_snapshot']) . '</span></td>
+          </tr></table></section>
+        <section class="section"><h2 class="section-title">Detail masa inap</h2>
+          <table class="stay"><tr>
+            <td><span class="label">Check-in</span><span class="value">' . $checkinDate . '</span><span class="stay-time">Mulai pukul 14.00 WIB</span></td>
+            <td><span class="label">Check-out</span><span class="value">' . $checkoutDate . '</span><span class="stay-time">Maksimal pukul 12.00 WIB</span></td>
           </tr></table>
-          <table class="details"><tbody>'
-            . $renderRows($details) . '</tbody></table></section>
+          <table class="details"><tbody>' . $renderRows($details) . '</tbody></table></section>
+        <section class="section"><h2 class="section-title">Rincian kamar per malam</h2>
+          <table class="breakdown"><thead><tr><th>Tanggal malam</th><th>Tarif per kamar</th><th>Jumlah kamar</th><th class="amount">Subtotal malam</th></tr></thead>
+          <tbody>' . $nightTableRows . '</tbody>
+          <tfoot><tr><td colspan="3">Subtotal kamar · ' . $nights . ' malam</td><td class="amount">'
+            . maxone_room_booking_pdf_escape($money($roomAmount)) . '</td></tr></tfoot></table></section>
         <section class="section"><h2 class="section-title">Rincian pembayaran</h2>
           <table class="payment"><thead><tr><th>Komponen</th><th>Perhitungan</th><th class="amount">Jumlah</th></tr></thead>
           <tbody>' . $renderPaymentRows($paymentRows) . '</tbody>
-          <tfoot><tr><td colspan="2">' . $totalLabel . '</td><td class="amount">' . $money($totalAmount) . '</td></tr></tfoot></table>
+          <tfoot><tr><td colspan="2">' . $totalLabel . '</td><td class="amount">'
+            . maxone_room_booking_pdf_escape($money($totalAmount)) . '</td></tr></tfoot></table>
         </section>
-        <section class="section payment-info"><h2 class="section-title">Informasi pembayaran</h2><table class="details"><tbody>'
-            . $renderRows($paymentInfo) . '</tbody></table></section>'
+        <section class="section"><h2 class="section-title">Informasi pembayaran</h2>
+          <table class="details"><tbody>' . $renderRows($paymentInfo) . '</tbody></table></section>
+        <section class="section"><h2 class="section-title">Kebijakan pembatalan dan no-show</h2>
+          <div class="policy"><ul>' . $cancellationHtml . '</ul></div></section>'
             . $termsHtml . '
     </body></html>';
 

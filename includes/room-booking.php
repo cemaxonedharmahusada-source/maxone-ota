@@ -534,6 +534,42 @@ function maxone_room_booking_reschedule_dates(
     return ['checkin' => $checkin, 'checkout' => $checkout];
 }
 
+function maxone_room_booking_nightly_breakdown(
+    string $checkinValue,
+    string $checkoutValue,
+    int $roomCount,
+    int $pricePerNight
+): array {
+    $timezone = new DateTimeZone('Asia/Jakarta');
+    $checkin = DateTimeImmutable::createFromFormat('!Y-m-d', $checkinValue, $timezone);
+    $checkout = DateTimeImmutable::createFromFormat('!Y-m-d', $checkoutValue, $timezone);
+    if (!$checkin || $checkin->format('Y-m-d') !== $checkinValue
+        || !$checkout || $checkout->format('Y-m-d') !== $checkoutValue
+        || $checkout <= $checkin
+        || $checkout->diff($checkin)->days > 365
+        || $roomCount < 1 || $roomCount > 102
+        || $pricePerNight < 0) {
+        throw new InvalidArgumentException('Rincian harga kamar per malam tidak valid.');
+    }
+
+    $rows = [];
+    $nights = (int)$checkout->diff($checkin)->days;
+    if ($pricePerNight > intdiv(999999999999, $roomCount * $nights)) {
+        throw new InvalidArgumentException('Total rincian harga kamar melebihi batas pembayaran.');
+    }
+    for ($index = 0; $index < $nights; $index++) {
+        $night = $checkin->modify('+' . $index . ' days');
+        $rows[] = [
+            'date' => $night->format('d/m/Y'),
+            'room_count' => $roomCount,
+            'price_per_room' => $pricePerNight,
+            'subtotal' => $pricePerNight * $roomCount,
+        ];
+    }
+
+    return $rows;
+}
+
 function maxone_room_transport_has_pickup_details(array $booking): bool
 {
     foreach (['transport_pickup_name', 'transport_pickup_address', 'transport_pickup_time', 'transport_maps_pin'] as $field) {
