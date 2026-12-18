@@ -43,6 +43,9 @@
 .guest-account-form .button{width:100%;min-height:46px;margin-top:3px}
 .guest-password-reset-login-notice{margin:0 0 14px;padding:8px 10px;font-size:11px}
 .guest-password-reset-back{width:100%;min-height:44px}
+.guest-account-card .guest-password-reset-back-link{display:inline-flex;align-items:center;gap:6px;justify-self:start;margin-top:8px;padding:4px 0;border:0;background:transparent;color:var(--brand-blue-deep);font-size:12px;font-weight:600;text-decoration:none}
+.guest-account-card .guest-password-reset-back-link:hover{text-decoration:underline;text-underline-offset:3px}
+.guest-account-card .guest-password-reset-back-link:focus-visible{border-radius:3px;outline:2px solid var(--brand-blue);outline-offset:3px}
 .guest-account-message{margin:0 0 16px;padding:11px 13px;border:1px solid #f1c7c7;border-radius:10px;background:#fff1f1;color:#8e2d2d;font-size:12px;line-height:1.5}
 .guest-account-success{border-color:#b9ddcd;background:#edf8f1;color:#286247}
 .guest-password-reset-submit:disabled{opacity:.5;filter:grayscale(.2);cursor:not-allowed}
