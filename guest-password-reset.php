@@ -11,6 +11,16 @@ function guest_password_reset_is_missing_otp_table(PDOException $exception): boo
         || (int)($exception->errorInfo[1] ?? 0) === 1146;
 }
 
+function guest_password_reset_format_wait(int $seconds): string
+{
+    $hours = intdiv($seconds, 3600);
+    $minutes = intdiv($seconds % 3600, 60);
+    $remainingSeconds = $seconds % 60;
+    return $hours > 0
+        ? sprintf('%02d:%02d:%02d', $hours, $minutes, $remainingSeconds)
+        : sprintf('%02d:%02d', $minutes, $remainingSeconds);
+}
+
 $currentUser = guest_auth_current_user($pdo);
 $signedIn = $currentUser !== null;
 $email = $signedIn ? (string)$currentUser['email'] : '';
@@ -39,6 +49,7 @@ try {
 }
 $error = $resetStorageAvailable ? '' : guest_auth_translate('password_reset_setup_required');
 $success = '';
+$resendLimitNotice = false;
 $otpRequested = $resetStorageAvailable
     && ($_SESSION['password_reset_requested'] ?? false) === true;
 $otpVerified = false;
@@ -130,7 +141,8 @@ if (!$resetStorageAvailable) {
                 }
             } else {
                 $success = '';
-                $error = guest_auth_translate('verification_resend_limited');
+                $error = guest_auth_translate('password_reset_resend_limited');
+                $resendLimitNotice = true;
             }
         }
     } elseif ($action === 'resend_otp') {
@@ -161,7 +173,8 @@ if (!$resetStorageAvailable) {
                     }
                 } else {
                     $success = '';
-                    $error = guest_auth_translate('verification_resend_limited');
+                    $error = guest_auth_translate('password_reset_resend_limited');
+                    $resendLimitNotice = true;
                 }
             }
         }
@@ -244,12 +257,15 @@ if ($otpRequested && !$otpVerified) {
 }
 
 $guestUseEmailOtpResend = $otpRequested && !$otpVerified;
+$errorDisplayMessage = $resendLimitNotice
+    ? str_replace('{time}', guest_password_reset_format_wait($resendWaitSeconds), $error)
+    : $error;
 $guestPageTitle = guest_auth_translate('title_password_reset');
 include __DIR__ . '/includes/guest-page-header.php';
 ?>
 <section class="guest-account-card" aria-labelledby="guestPasswordResetTitle">
   <?php if ($success !== ''): ?><p class="guest-account-message guest-account-success" role="status"><?=h($success)?></p><?php endif; ?>
-  <?php if ($error !== ''): ?><p class="guest-account-message" role="alert" <?php if (!$resetStorageAvailable): ?>id="passwordResetSetupError"<?php endif; ?>><?=h($error)?></p><?php endif; ?>
+  <?php if ($error !== ''): ?><p class="guest-account-message" role="alert" <?php if (!$resetStorageAvailable): ?>id="passwordResetSetupError"<?php endif; ?><?php if ($resendLimitNotice): ?> data-otp-cooldown-notice data-wait-seconds="<?=(int)$resendWaitSeconds?>" data-wait-template="<?=h($error)?>"<?php endif; ?>><?=h($errorDisplayMessage)?></p><?php endif; ?>
   <h1 id="guestPasswordResetTitle"><?=h(guest_auth_translate('password_reset_heading'))?></h1>
   <?php
   $introKey = $otpVerified

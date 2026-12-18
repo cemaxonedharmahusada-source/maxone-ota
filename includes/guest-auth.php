@@ -45,6 +45,7 @@ function guest_auth_translate(string $key): string
         'password_reset_success' => ['Kata sandi berhasil diubah. Silakan masuk dengan kata sandi baru.', 'Your password has been changed. Sign in with your new password.', '密码已更改，请使用新密码登录。'],
         'password_reset_invalid' => ['Kode OTP tidak cocok, kedaluwarsa, atau batas percobaan tercapai. Minta OTP baru bila perlu.', 'The OTP is incorrect, expired, or has reached its attempt limit. Request a new OTP if needed.', '验证码不正确、已过期或已达到尝试上限。如有需要，请重新申请验证码。'],
         'password_reset_resend' => ['Kirim ulang OTP', 'Resend OTP', '重新发送验证码'],
+        'password_reset_resend_limited' => ['Pengiriman OTP sedang dibatasi. Silakan coba lagi dalam {time}.', 'OTP requests are temporarily limited. Try again in {time}.', '验证码发送暂时受限，请在 {time} 后重试。'],
         'change_password' => ['Ubah kata sandi', 'Change password', '更改密码'],
         'password_change_confirm' => ['Yakin ingin memperbarui kata sandi? Kami akan mengirim OTP ke email akun Anda.', 'Are you sure you want to update your password? We will send an OTP to your account email.', '确定要更新密码吗？我们将向您的账户邮箱发送验证码。'],
         'password_change_send_otp' => ['Ya, kirim kode OTP', 'Yes, send OTP', '是，发送验证码'],

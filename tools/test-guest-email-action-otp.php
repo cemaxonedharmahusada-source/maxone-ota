@@ -40,7 +40,8 @@ $pdo->exec(
         (3,'attempts@example.com','2026-01-01 00:00:00','" . password_hash('oldpassword', PASSWORD_DEFAULT) . "'),
         (4,'expired@example.com','2026-01-01 00:00:00','" . password_hash('oldpassword', PASSWORD_DEFAULT) . "'),
         (5,'profile-password@example.com','2026-01-01 00:00:00','" . password_hash('oldpassword', PASSWORD_DEFAULT) . "'),
-        (6,'expired-password@example.com','2026-01-01 00:00:00','" . password_hash('oldpassword', PASSWORD_DEFAULT) . "')"
+        (6,'expired-password@example.com','2026-01-01 00:00:00','" . password_hash('oldpassword', PASSWORD_DEFAULT) . "'),
+        (7,'daily-limit@example.com','2026-01-01 00:00:00','" . password_hash('oldpassword', PASSWORD_DEFAULT) . "')"
 );
 
 $_SESSION['site_lang'] = 'id';
@@ -50,6 +51,7 @@ guest_email_action_otp_assert(
         && strpos(guest_auth_translate('password_reset_new_password_intro'), 'buat kata sandi baru') !== false
         && strpos(guest_auth_translate('password_reset_success'), 'Silakan masuk') !== false
         && strpos(guest_auth_translate('password_reset_email_not_registered'), 'belum terdaftar') !== false
+        && strpos(guest_auth_translate('password_reset_resend_limited'), '{time}') !== false
         && guest_auth_translate('password_reset_back') === 'Kembali',
     'Password reset instructions and success notice must match each flow step.'
 );
@@ -72,6 +74,21 @@ guest_email_action_otp_assert(
         && $waitSeconds > 0
         && $waitSeconds <= 90,
     'Password reset OTPs must have a 90-second lifetime and resend cooldown.'
+);
+$dailyLimitCode = guest_auth_create_email_action_otp($pdo, 7, 'password_reset');
+$dailyLimitWindowStart = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
+$pdo->prepare(
+    "UPDATE guest_email_action_otps
+     SET send_count=5, send_window_started_at=?
+     WHERE guest_account_id=7 AND purpose='password_reset'"
+)->execute([$dailyLimitWindowStart]);
+$dailyLimitWait = guest_auth_email_action_otp_resend_wait($pdo, 7, 'password_reset');
+guest_email_action_otp_assert(
+    is_string($dailyLimitCode)
+        && $dailyLimitWait > 86300
+        && $dailyLimitWait <= 86400
+        && guest_auth_create_email_action_otp($pdo, 7, 'password_reset') === null,
+    'An account at its daily OTP limit must retain and report the remaining cooldown.'
 );
 $failedDeliveryCode = $code;
 guest_email_action_otp_assert(
