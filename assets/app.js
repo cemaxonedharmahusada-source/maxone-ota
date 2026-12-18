@@ -1542,7 +1542,7 @@ bookingPickupTimePeriodButtons?.addEventListener('click',event=>{
   const period=button.dataset.pickupTimePeriod;
   const hour=pickupTimePeriodFromHour(selectedPickupHour)===period
     ?selectedPickupHour
-    :period==='day'?12:18;
+    :(selectedPickupHour+12)%24;
   bookingPickupTimePeriod.value=period;
   selectedPickupHour=hour;
   setPickupTimeWheelSelection(bookingPickupHourWheel,hour);
