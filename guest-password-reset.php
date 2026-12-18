@@ -201,7 +201,7 @@ if (!$resetStorageAvailable) {
     }
 }
 
-if ($otpRequested) {
+if ($otpRequested && !$otpVerified) {
     $guestId = filter_var($_SESSION['password_reset_guest_id'] ?? null, FILTER_VALIDATE_INT);
     if ($signedIn && $guestId !== false && $guestId !== null && $guestId > 0) {
         $resendWaitSeconds = guest_auth_email_action_otp_resend_wait($pdo, (int)$guestId, 'password_reset');
@@ -213,7 +213,7 @@ if ($otpRequested) {
     }
 }
 
-$guestUseEmailOtpResend = $otpRequested;
+$guestUseEmailOtpResend = $otpRequested && !$otpVerified;
 $guestPageTitle = guest_auth_translate('title_password_reset');
 include __DIR__ . '/includes/guest-page-header.php';
 ?>
@@ -276,16 +276,6 @@ include __DIR__ . '/includes/guest-page-header.php';
         <input id="guestPasswordConfirmation" type="password" name="password_confirmation" minlength="8" maxlength="72" autocomplete="new-password" required>
       </label>
       <button class="button" type="submit"><?=h(guest_auth_translate('password_reset_submit'))?></button>
-    </form>
-    <form class="guest-account-form guest-email-otp-resend-form" method="post" action="guest-password-reset.php">
-      <input type="hidden" name="csrf" value="<?=h(csrf())?>">
-      <input type="hidden" name="action" value="resend_otp">
-      <button class="button guest-email-otp-resend-button" type="submit" data-email-otp-resend
-        data-wait-seconds="<?=(int)$resendWaitSeconds?>"
-        data-wait-template="<?=h(guest_auth_translate('verification_resend_wait'))?>"
-        data-resend-label="<?=h(guest_auth_translate('password_reset_resend'))?>"
-        <?php if ($resendWaitSeconds > 0): ?>disabled<?php endif; ?>
-      ><?=h(guest_auth_translate('password_reset_resend'))?></button>
     </form>
   <?php endif; ?>
   <?php if (!$passwordResetCompleted): ?>
